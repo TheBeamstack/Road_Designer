@@ -220,7 +220,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 9,
+ "next_id": 10,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -446,6 +446,32 @@
     "verify": "bash scripts/verify.sh && systemd-analyze --user verify deploy/keep-alive/*.service deploy/keep-alive/*.timer"
    },
    "status": "done"
+  },
+  "T-009": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "done_when": [
+     "frontends/react/package.json has a test script running vitest once (no watch), and scripts/verify.sh runs it before npm run build",
+     "frontends/react/src/config.ts exports CONSENT_VERSION = 1, CONSENT_MAX_AGE_DAYS = 395, VISIT_GAP_MINUTES = 30, NEWSLETTER_ASK_MAX_SHOWS = 1 and NEWSLETTER_SIGNUP_URL = https://beam-stack.com/#subscribe-form, each on a line carrying TO-CONFIRM",
+     "ContactFooter.tsx imports NEWSLETTER_SIGNUP_URL from src/config.ts and git grep -n subscribe-form frontends/react/src names only config.ts",
+     "one vitest test pins the five config values, and a deliberately failing assertion makes bash scripts/verify.sh exit non-zero",
+     "THIRD-PARTY-NOTICES.md lists every new devDependency whose licence is not MIT, BSD, ISC or Apache-2.0, or the PR body states there is none",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §16.6 (Configuration)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "outcome": "frontends/react has a vitest setup whose tests scripts/verify.sh runs before the build, and frontends/react/src/config.ts exports the five §16.6 constants, each marked TO-CONFIRM, with ContactFooter.tsx reading NEWSLETTER_SIGNUP_URL from it",
+    "risk": "normal",
+    "title": "The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
   }
  },
  "schema": 1

@@ -12,6 +12,7 @@
 | T-006 | done | build_design on the samples runs faster with unchanged outputs: no second cross-section pass, vectorised TN queries | backend | any | normal | T-004 |
 | T-007 | done | The ligne-rouge optimiser evaluates its objective vectorised, so SLSQP finishes faster | backend | any | normal | T-006 |
 | T-008 | done | A systemd timer kept in deploy/keep-alive/ pings the backend at a random 20-120 min, and the GitHub keep-alive workflow is gone | infra | box | normal | T-004 |
+| T-009 | ready | The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts | frontend | any | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -110,6 +111,19 @@
 - verify: bash scripts/verify.sh && systemd-analyze --user verify deploy/keep-alive/*.service deploy/keep-alive/*.timer
 - depends-on: T-004 · area: infra · machine: box · risk: normal
 - milestone: M-roaddesigner-02
+
+### T-009 — The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts
+- outcome: frontends/react has a vitest setup whose tests scripts/verify.sh runs before the build, and frontends/react/src/config.ts exports the five §16.6 constants, each marked TO-CONFIRM, with ContactFooter.tsx reading NEWSLETTER_SIGNUP_URL from it
+- implements: docs/INVARIANTS.md §16.6 (Configuration)
+- done-when: frontends/react/package.json has a test script running vitest once (no watch), and scripts/verify.sh runs it before npm run build
+- done-when: frontends/react/src/config.ts exports CONSENT_VERSION = 1, CONSENT_MAX_AGE_DAYS = 395, VISIT_GAP_MINUTES = 30, NEWSLETTER_ASK_MAX_SHOWS = 1 and NEWSLETTER_SIGNUP_URL = https://beam-stack.com/#subscribe-form, each on a line carrying TO-CONFIRM
+- done-when: ContactFooter.tsx imports NEWSLETTER_SIGNUP_URL from src/config.ts and git grep -n subscribe-form frontends/react/src names only config.ts
+- done-when: one vitest test pins the five config values, and a deliberately failing assertion makes bash scripts/verify.sh exit non-zero
+- done-when: THIRD-PARTY-NOTICES.md lists every new devDependency whose licence is not MIT, BSD, ISC or Apache-2.0, or the PR body states there is none
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: — · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
 
 ## Discovered
 
