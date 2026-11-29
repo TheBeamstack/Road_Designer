@@ -4,11 +4,11 @@ next: builder (any) — T-016
 
 ## Claims
 
-- T-014 zayd on task/T-014-under-consent-only-the-browser-keeps-its
+none
 
 ## Review
 
-none
+- T-014 PR #31 by zayd — reviewer (any): PR #31
 
 ## Awaiting approval (R93)
 
@@ -16,7 +16,7 @@ none
 
 ## BLOCKED
 
-- T-015 — depends on T-014 (claimed)
+- T-015 — depends on T-014 (review)
 
 ## Open blockers
 

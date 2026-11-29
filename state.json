@@ -626,7 +626,7 @@
    "blockers": [],
    "branch": "task/T-014-under-consent-only-the-browser-keeps-its",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 31,
    "spec": {
     "area": "frontend",
     "depends_on": "T-013",
@@ -645,7 +645,7 @@
     "title": "Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-015": {
    "approved": "",
