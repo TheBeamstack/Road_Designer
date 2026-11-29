@@ -81,6 +81,15 @@ describe("§16.2 consent", () => {
     expect(localStorage.getItem("rd.consent")).toBe(stored);
   });
 
+  it("on Refuse removes rd.lang and rd.usage left from an expired accepted choice", async () => {
+    seed(new Date(Date.now() - (CONSENT_MAX_AGE_DAYS + 1) * 86_400_000));
+    localStorage.setItem("rd.lang", "fr");
+    localStorage.setItem("rd.usage", "{}");
+    await load();
+    await click(translate("en", "consent.refuse"));
+    expect(keys()).toEqual(["rd.consent"]);
+  });
+
   it("on Accept records the version, then persists the language and restores it on reload", async () => {
     await load();
     await click(translate("en", "consent.accept"));
