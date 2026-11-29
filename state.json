@@ -551,7 +551,7 @@
    "blockers": [],
    "branch": "task/T-012-the-job-status-and-preview-panels-speak",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 29,
    "spec": {
     "area": "frontend",
     "depends_on": "T-010",
@@ -570,7 +570,7 @@
     "title": "The job status and preview panels speak English or French, and the backend's French stage names show in English",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-013": {
    "approved": "",
