@@ -570,7 +570,7 @@
     "title": "The job status and preview panels speak English or French, and the backend's French stage names show in English",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-013": {
    "approved": "",
