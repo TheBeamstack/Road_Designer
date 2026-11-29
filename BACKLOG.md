@@ -19,6 +19,7 @@
 | T-013 | blocked | A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts | frontend | any | normal | T-010 |
 | T-014 | blocked | Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage | frontend | any | normal | T-013 |
 | T-015 | blocked | A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download | frontend | any | normal | T-012, T-014 |
+| T-016 | blocked | The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner | frontend | any | normal | T-013 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -206,6 +207,20 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-012, T-014 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-016 — The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner
+- outcome: a /privacy route renders a FR/EN notice naming rd.consent and rd.usage and their fields, stating that nothing in them leaves the browser and that uploaded files are processed by the backend and dropped with their job after 30 minutes, and public/_redirects gives Cloudflare Pages its SPA fallback
+- implements: docs/INVARIANTS.md §16.5 (Privacy notice); §15 (30-minute job TTL)
+- done-when: frontends/react/public/_redirects contains the line /* /index.html 200 and npm run build copies it into dist/
+- done-when: a vitest test pins that with window.location.pathname /privacy the app renders the notice and not the design form, and that / renders the form
+- done-when: a vitest test pins that the rendered notice names rd.consent and rd.usage in both languages and states the 30-minute job lifetime, the figure matching backend/app/jobs.py's TTL
+- done-when: SiteFooter.tsx and the consent banner each link to /privacy, pinned by a test
+- done-when: the notice's EN and FR text is marked TO-CONFIRM in en.ts and fr.ts, pending the owner's wording approval
+- done-when: no routing library is added: package.json dependencies are unchanged
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-013 · area: frontend · machine: any · risk: normal
 - milestone: M-roaddesigner-03
 
 ## Discovered

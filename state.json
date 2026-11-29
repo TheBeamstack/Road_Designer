@@ -220,7 +220,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 16,
+ "next_id": 17,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -630,6 +630,34 @@
     "outcome": "clicking one of the four deliverable downloads in JobStatusPanel shows a FR/EN modal when consent is accepted, visits >= 2, generations >= 2 and asked < NEWSLETTER_ASK_MAX_SHOWS; Subscribe opens NEWSLETTER_SIGNUP_URL in a new tab and downloads, No thanks downloads, closing downloads",
     "risk": "normal",
     "title": "A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-016": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-013",
+    "done_when": [
+     "frontends/react/public/_redirects contains the line /* /index.html 200 and npm run build copies it into dist/",
+     "a vitest test pins that with window.location.pathname /privacy the app renders the notice and not the design form, and that / renders the form",
+     "a vitest test pins that the rendered notice names rd.consent and rd.usage in both languages and states the 30-minute job lifetime, the figure matching backend/app/jobs.py's TTL",
+     "SiteFooter.tsx and the consent banner each link to /privacy, pinned by a test",
+     "the notice's EN and FR text is marked TO-CONFIRM in en.ts and fr.ts, pending the owner's wording approval",
+     "no routing library is added: package.json dependencies are unchanged",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §16.5 (Privacy notice); §15 (30-minute job TTL)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "outcome": "a /privacy route renders a FR/EN notice naming rd.consent and rd.usage and their fields, stating that nothing in them leaves the browser and that uploaded files are processed by the backend and dropped with their job after 30 minutes, and public/_redirects gives Cloudflare Pages its SPA fallback",
+    "risk": "normal",
+    "title": "The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
