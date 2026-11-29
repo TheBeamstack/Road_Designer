@@ -16,6 +16,7 @@
 | T-010 | blocked | The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default | frontend | any | normal | T-009 |
 | T-011 | blocked | The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels | frontend | any | normal | T-010 |
 | T-012 | blocked | The job status and preview panels speak English or French, and the backend's French stage names show in English | frontend | any | normal | T-010 |
+| T-013 | blocked | A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts | frontend | any | normal | T-010 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -160,6 +161,21 @@
 - done-when: the stage table is keyed by the seven exact strings build_design passes to progress() (tracé et ligne rouge, profils en travers, cubatures, DXF, XLSX, PDF plan, PDF profils en travers), and a vitest test checks those keys against git grep of road_designer/road_design.py's progress( calls or a list copied from them
 - done-when: a vitest test pins that each known stage maps to its English text when en is active, to the French string when fr is active, and that an unknown stage is returned unchanged in both
 - done-when: the page k / N counter keeps its format in both languages, pinned by a test
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-010 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-013 — A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts
+- outcome: a consent module reads and writes rd.consent as {choice, version, at} in localStorage, a banner with equal Accept and Refuse buttons and a /privacy link shows whenever no valid choice is recorded, and the chosen language is persisted only once consent is accepted
+- implements: docs/INVARIANTS.md §16.2 (Consent); §16.1 last bullet (language persisted only under consent)
+- done-when: a vitest test pins that with empty localStorage the banner shows and no localStorage key exists until a button is clicked
+- done-when: a vitest test pins that Refuse writes only rd.consent with choice refused, and that a later language switch writes nothing
+- done-when: a vitest test pins that Accept writes rd.consent with choice accepted and version CONSENT_VERSION, and that the chosen language is then persisted and restored on reload
+- done-when: a vitest test pins that the banner shows again when at is older than CONSENT_MAX_AGE_DAYS or version differs from CONSENT_VERSION, both read from src/config.ts
+- done-when: Accept and Refuse are the same component with the same classes, the banner text comes from useT() in both languages, and it links to /privacy
+- done-when: git grep -n document.cookie frontends/react/src finds nothing, and index.html loads no third-party script
+- done-when: the banner's EN and FR text is marked TO-CONFIRM in en.ts and fr.ts, pending the owner's wording approval
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-010 · area: frontend · machine: any · risk: normal
