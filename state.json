@@ -471,7 +471,7 @@
     "title": "The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-010": {
    "approved": "",
