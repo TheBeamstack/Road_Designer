@@ -653,7 +653,7 @@
    "blockers": [],
    "branch": "task/T-015-a-repeat-user-s-deliverable-download-fir",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 32,
    "spec": {
     "area": "frontend",
     "depends_on": "T-012, T-014",
@@ -673,7 +673,7 @@
     "title": "A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-016": {
    "approved": "",

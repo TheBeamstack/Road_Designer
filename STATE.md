@@ -4,11 +4,11 @@ next: builder (any) — T-016
 
 ## Claims
 
-- T-015 zayd on task/T-015-a-repeat-user-s-deliverable-download-fir
+none
 
 ## Review
 
-none
+- T-015 PR #32 by zayd — reviewer (any): PR #32
 
 ## Awaiting approval (R93)
 
