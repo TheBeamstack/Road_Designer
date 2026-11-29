@@ -220,7 +220,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 11,
+ "next_id": 12,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -496,6 +496,32 @@
     "outcome": "frontends/react/src/i18n/en.ts and fr.ts hold the UI strings, a useT() hook reads the active language, the header has a FR/EN toggle, the initial language follows navigator.language, html lang follows it, and App, Header, SiteFooter and ContactFooter carry no literal UI string",
     "risk": "normal",
     "title": "The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-011": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-010",
+    "done_when": [
+     "DesignForm.tsx carries no literal user-visible string: every label, hint, placeholder, option text and error message comes from useT()",
+     "the en.ts/fr.ts key-parity test still passes with the new keys",
+     "a vitest test pins that the form's submitted DesignConfigIn/CartoucheInfoIn payload for the sample defaults is identical whichever language is active",
+     "no field name, enum value or option value sent to the backend changed: git diff names no change to src/lib/api.ts or src/lib/types.ts beyond imports",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §16.1 (Interface language), second bullet; §11 (French labels stay French, for on-drawing terms)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "outcome": "every user-visible string in DesignForm.tsx and the src/components/ui primitives it passes text to is read through useT() from en.ts and fr.ts, and the form posts the same request as before",
+    "risk": "normal",
+    "title": "The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

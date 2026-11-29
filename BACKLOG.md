@@ -14,6 +14,7 @@
 | T-008 | done | A systemd timer kept in deploy/keep-alive/ pings the backend at a random 20-120 min, and the GitHub keep-alive workflow is gone | infra | box | normal | T-004 |
 | T-009 | ready | The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts | frontend | any | normal | — |
 | T-010 | blocked | The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default | frontend | any | normal | T-009 |
+| T-011 | blocked | The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels | frontend | any | normal | T-010 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -137,6 +138,18 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-009 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-011 — The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels
+- outcome: every user-visible string in DesignForm.tsx and the src/components/ui primitives it passes text to is read through useT() from en.ts and fr.ts, and the form posts the same request as before
+- implements: docs/INVARIANTS.md §16.1 (Interface language), second bullet; §11 (French labels stay French, for on-drawing terms)
+- done-when: DesignForm.tsx carries no literal user-visible string: every label, hint, placeholder, option text and error message comes from useT()
+- done-when: the en.ts/fr.ts key-parity test still passes with the new keys
+- done-when: a vitest test pins that the form's submitted DesignConfigIn/CartoucheInfoIn payload for the sample defaults is identical whichever language is active
+- done-when: no field name, enum value or option value sent to the backend changed: git diff names no change to src/lib/api.ts or src/lib/types.ts beyond imports
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-010 · area: frontend · machine: any · risk: normal
 - milestone: M-roaddesigner-03
 
 ## Discovered

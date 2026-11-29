@@ -17,6 +17,7 @@ none
 ## BLOCKED
 
 - T-010 — depends on T-009 (ready)
+- T-011 — depends on T-010 (ready)
 
 ## Open blockers
 
