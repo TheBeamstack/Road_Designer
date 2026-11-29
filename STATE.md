@@ -4,11 +4,11 @@ next: builder (any) — T-017
 
 ## Claims
 
-- T-013 zayd on task/T-013-a-fr-en-consent-banner-shows-before-anyt
+none
 
 ## Review
 
-none
+- T-013 PR #30 by zayd — reviewer (any): PR #30
 
 ## Awaiting approval (R93)
 
@@ -16,9 +16,9 @@ none
 
 ## BLOCKED
 
-- T-014 — depends on T-013 (claimed)
+- T-014 — depends on T-013 (review)
 - T-015 — depends on T-014 (ready)
-- T-016 — depends on T-013 (claimed)
+- T-016 — depends on T-013 (review)
 
 ## Open blockers
 
