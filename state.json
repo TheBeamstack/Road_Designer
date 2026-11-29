@@ -450,8 +450,8 @@
   "T-009": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-009-the-react-spa-runs-vitest-unit-tests-ins",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -471,7 +471,7 @@
     "title": "The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-010": {
    "approved": "",
