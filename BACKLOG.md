@@ -15,6 +15,7 @@
 | T-009 | ready | The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts | frontend | any | normal | — |
 | T-010 | blocked | The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default | frontend | any | normal | T-009 |
 | T-011 | blocked | The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels | frontend | any | normal | T-010 |
+| T-012 | blocked | The job status and preview panels speak English or French, and the backend's French stage names show in English | frontend | any | normal | T-010 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -147,6 +148,18 @@
 - done-when: the en.ts/fr.ts key-parity test still passes with the new keys
 - done-when: a vitest test pins that the form's submitted DesignConfigIn/CartoucheInfoIn payload for the sample defaults is identical whichever language is active
 - done-when: no field name, enum value or option value sent to the backend changed: git diff names no change to src/lib/api.ts or src/lib/types.ts beyond imports
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-010 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-012 — The job status and preview panels speak English or French, and the backend's French stage names show in English
+- outcome: JobStatusPanel.tsx and PreviewPanel.tsx read every user-visible string through useT(), and a running job's French stage name is shown through a table keyed by the exact French string, an unknown stage shown as received
+- implements: docs/INVARIANTS.md §16.1 (Interface language), second and third bullets; §15 (build_design progress stages)
+- done-when: JobStatusPanel.tsx, PreviewPanel.tsx and src/components/chart carry no literal user-visible string; all come from useT()
+- done-when: the stage table is keyed by the seven exact strings build_design passes to progress() (tracé et ligne rouge, profils en travers, cubatures, DXF, XLSX, PDF plan, PDF profils en travers), and a vitest test checks those keys against git grep of road_designer/road_design.py's progress( calls or a list copied from them
+- done-when: a vitest test pins that each known stage maps to its English text when en is active, to the French string when fr is active, and that an unknown stage is returned unchanged in both
+- done-when: the page k / N counter keeps its format in both languages, pinned by a test
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-010 · area: frontend · machine: any · risk: normal
