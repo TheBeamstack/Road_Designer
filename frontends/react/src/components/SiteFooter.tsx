@@ -16,21 +16,23 @@
  * Minimum size per the kit is 40px; rendered here at 44px.
  */
 import beamstackMarkUrl from "@/assets/beamstack-mark-full.svg";
+import { useT } from "@/i18n";
 
 const BEAMSTACK_URL = "https://beam-stack.com";
 
 export function SiteFooter() {
+  const { t } = useT();
   return (
     <footer className="border-t border-navy/10 bg-white">
       <div className="mx-auto max-w-6xl px-6 py-6">
         <div
           dir="rtl"
           className="mx-auto max-w-md border-r-2 border-signal/50 pr-3 text-right"
-          aria-label="Sourate Taha 20:114"
+          aria-label={t("footer.verseLabel")}
         >
-          <div className="font-display text-base text-ink">وَقُل رَّبِّ زِدْنِي عِلْمًا</div>
+          <div lang="ar" className="font-display text-base text-ink">{t("footer.verseArabic")}</div>
           <div dir="ltr" className="mt-1 text-xs text-muted">
-            « Seigneur, accrois-moi en science. » — Sourate Taha, 20:114
+            {t("footer.verseTranslation")}
           </div>
         </div>
 
@@ -39,18 +41,20 @@ export function SiteFooter() {
             href={BEAMSTACK_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Powered by Beamstack — opens beam-stack.com in a new tab"
+            aria-label={t("footer.poweredByLabel")}
             className="group inline-flex items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
           >
             <img src={beamstackMarkUrl} alt="" className="h-11 w-11" />
             <span className="flex flex-col leading-tight">
-              <span className="text-xs text-muted">Powered by</span>
+              <span className="text-xs text-muted">{t("footer.poweredBy")}</span>
               <span className="font-display text-lg font-bold text-navy group-hover:text-signal">
-                Beamstack
+                {t("footer.beamstack")}
               </span>
             </span>
           </a>
-          <span className="font-mono text-xs text-muted">Road Designer v{__APP_VERSION__}</span>
+          <span className="font-mono text-xs text-muted">
+            {t("footer.version", { version: __APP_VERSION__ })}
+          </span>
         </div>
       </div>
     </footer>
