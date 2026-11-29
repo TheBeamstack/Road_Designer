@@ -4,11 +4,11 @@ next: builder (any) — T-012
 
 ## Claims
 
-- T-011 zayd on task/T-011-the-design-form-speaks-english-or-french
+none
 
 ## Review
 
-none
+- T-011 PR #28 by zayd — reviewer (any): PR #28
 
 ## Awaiting approval (R93)
 

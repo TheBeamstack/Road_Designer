@@ -515,7 +515,7 @@
    "blockers": [],
    "branch": "task/T-011-the-design-form-speaks-english-or-french",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 28,
    "spec": {
     "area": "frontend",
     "depends_on": "T-010",
@@ -534,7 +534,7 @@
     "title": "The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-012": {
    "approved": "",
