@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-BCL-1.1
 // SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-// The browser's own anonymous run count (docs/INVARIANTS.md §16.3), written only under an accepted choice.
-import { VISIT_GAP_MINUTES } from "@/config";
+// The browser's own anonymous run count (docs/INVARIANTS.md §16.3), written only under an accepted choice,
+// and the newsletter-ask condition it gates (§16.4).
+import { NEWSLETTER_ASK_MAX_SHOWS, VISIT_GAP_MINUTES } from "@/config";
 import type { ConsentStore } from "@/lib/consent";
 
 export const USAGE_KEY = "rd.usage";
@@ -63,4 +64,16 @@ export function recordVisit(consent: ConsentStore, storage: KV | null, now: Date
 /** One job that reached done. */
 export function recordGeneration(consent: ConsentStore, storage: KV | null): Usage | null {
   return update(consent, storage, (u) => ({ ...u, generations: u.generations + 1 }));
+}
+
+/** Whether a deliverable download shows the newsletter ask first (§16.4). */
+export function shouldAskNewsletter(consent: ConsentStore, storage: KV | null): boolean {
+  if (consent.get()?.choice !== "accepted") return false;
+  const u = readUsage(storage);
+  return u.visits >= 2 && u.generations >= 2 && u.asked < NEWSLETTER_ASK_MAX_SHOWS;
+}
+
+/** The ask was shown once. */
+export function recordAsk(consent: ConsentStore, storage: KV | null): Usage | null {
+  return update(consent, storage, (u) => ({ ...u, asked: u.asked + 1 }));
 }

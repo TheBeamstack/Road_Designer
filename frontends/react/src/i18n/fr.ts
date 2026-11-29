@@ -175,6 +175,14 @@ export const fr: Record<MessageKey, string> = {
   "consent.accept": "Accepter",
   "consent.refuse": "Refuser",
 
+  // Demande d'abonnement (§16.4). TO-CONFIRM : texte en attente de l'accord du propriétaire (§16.5).
+  "ask.title": "Restez informé",
+  "ask.text":
+    "Vous avez utilisé Road Designer à plusieurs reprises. Abonnez-vous à la newsletter BeamStack pour connaître les nouvelles versions et les nouveaux outils. Votre téléchargement démarre dans tous les cas.",
+  "ask.subscribe": "S'abonner et télécharger",
+  "ask.decline": "Non merci, télécharger",
+  "ask.close": "Fermer et télécharger",
+
   "footer.verseLabel": "Sourate Taha 20:114",
   "footer.verseArabic": "وَقُل رَّبِّ زِدْنِي عِلْمًا",
   "footer.verseTranslation": "« Seigneur, accrois-moi en science. » — Sourate Taha, 20:114",
