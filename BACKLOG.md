@@ -15,7 +15,7 @@
 | T-009 | done | The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts | frontend | any | normal | — |
 | T-010 | done | The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default | frontend | any | normal | T-009 |
 | T-011 | done | The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels | frontend | any | normal | T-010 |
-| T-012 | ready | The job status and preview panels speak English or French, and the backend's French stage names show in English | frontend | any | normal | T-010 |
+| T-012 | claimed | The job status and preview panels speak English or French, and the backend's French stage names show in English | frontend | any | normal | T-010 |
 | T-013 | ready | A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts | frontend | any | normal | T-010 |
 | T-014 | blocked | Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage | frontend | any | normal | T-013 |
 | T-015 | blocked | A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download | frontend | any | normal | T-012, T-014 |
