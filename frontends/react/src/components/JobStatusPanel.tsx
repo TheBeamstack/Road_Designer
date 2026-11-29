@@ -1,6 +1,11 @@
+import { useCallback, useContext, useState, type MouseEvent } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { NewsletterAsk } from "@/components/NewsletterAsk";
+import { ConsentContext } from "@/hooks/useConsent";
 import { fileDownloadUrl } from "@/lib/api";
+import { startDownload } from "@/lib/download";
+import { recordAsk, shouldAskNewsletter } from "@/lib/usage";
 import type { JobStatus } from "@/lib/types";
 import { useT, type MessageKey } from "@/i18n";
 import { translate, type Lang } from "@/i18n/lang";
@@ -52,6 +57,21 @@ function EmptyStateIcon() {
 
 export function JobStatusPanel({ job }: { job: JobStatus | null }) {
   const { lang, t } = useT();
+  const consent = useContext(ConsentContext);
+  const [held, setHeld] = useState<{ url: string; filename: string } | null>(null);
+  const release = useCallback(() => {
+    setHeld(null);
+    if (held) startDownload(held.url, held.filename);
+  }, [held]);
+
+  /** Holds the link's own download behind the ask when §16.4's condition is met. */
+  function onDownload(e: MouseEvent, url: string, filename: string) {
+    if (!consent || !shouldAskNewsletter(consent.store, consent.storage)) return;
+    e.preventDefault();
+    recordAsk(consent.store, consent.storage);
+    setHeld({ url, filename });
+  }
+
   if (!job) {
     return (
       <Card>
@@ -80,16 +100,20 @@ export function JobStatusPanel({ job }: { job: JobStatus | null }) {
 
         {job.status === "done" && job.files && (
           <div className="grid grid-cols-2 gap-2">
-            {DOWNLOADS.map((d) => (
-              <a key={d.kind} href={fileDownloadUrl(job.files![d.kind])} download={d.filename}>
-                <Button type="button" variant="outline" className="w-full gap-1.5">
-                  <DownloadIcon />
-                  {t(d.label)}
-                </Button>
-              </a>
-            ))}
+            {DOWNLOADS.map((d) => {
+              const url = fileDownloadUrl(job.files![d.kind]);
+              return (
+                <a key={d.kind} href={url} download={d.filename} onClick={(e) => onDownload(e, url, d.filename)}>
+                  <Button type="button" variant="outline" className="w-full gap-1.5">
+                    <DownloadIcon />
+                    {t(d.label)}
+                  </Button>
+                </a>
+              );
+            })}
           </div>
         )}
+        {held && <NewsletterAsk download={release} />}
 
         {job.warnings && job.warnings.length > 0 && (
           <div className="rounded-md border border-amber-300 bg-amber-50 p-3">

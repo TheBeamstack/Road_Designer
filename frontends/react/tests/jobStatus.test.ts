@@ -59,6 +59,7 @@ describe("§16.1 job status and preview panels carry no literal UI string", () =
   const files = [
     "frontends/react/src/components/JobStatusPanel.tsx",
     "frontends/react/src/components/PreviewPanel.tsx",
+    "frontends/react/src/components/NewsletterAsk.tsx",
     "frontends/react/src/components/chart/InteractiveLineChart.tsx",
   ];
 

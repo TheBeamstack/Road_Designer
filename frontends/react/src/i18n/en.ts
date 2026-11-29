@@ -176,6 +176,14 @@ export const en = {
   "consent.accept": "Accept",
   "consent.refuse": "Refuse",
 
+  // Newsletter ask (§16.4). TO-CONFIRM: wording pending the owner's approval (§16.5).
+  "ask.title": "Stay informed",
+  "ask.text":
+    "You have used Road Designer several times. Subscribe to the BeamStack newsletter to hear about new versions and tools. Your download starts either way.",
+  "ask.subscribe": "Subscribe and download",
+  "ask.decline": "No thanks, download",
+  "ask.close": "Close and download",
+
   "footer.verseLabel": "Surah Taha 20:114",
   "footer.verseArabic": "وَقُل رَّبِّ زِدْنِي عِلْمًا",
   "footer.verseTranslation": "“My Lord, increase me in knowledge.” — Surah Taha, 20:114",
