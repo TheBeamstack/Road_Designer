@@ -7,8 +7,10 @@ import { JobStatusPanel } from "@/components/JobStatusPanel";
 import { PreviewPanel } from "@/components/PreviewPanel";
 import { createDesign, ApiError } from "@/lib/api";
 import { useDesignJob } from "@/hooks/useDesignJob";
+import { useT } from "@/i18n";
 
 export default function App() {
+  const { t } = useT();
   const { job, startPolling } = useDesignJob();
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export default function App() {
       const { job_id } = await createDesign(payload);
       startPolling(job_id);
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : "Échec de l'envoi du formulaire.");
+      setSubmitError(err instanceof ApiError ? err.message : t("app.submitFailed"));
     } finally {
       setSubmitting(false);
     }
