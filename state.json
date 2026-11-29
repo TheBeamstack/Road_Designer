@@ -236,6 +236,16 @@
    "status": "parked",
    "text": "vitest ^2.1.9 (MIT, devDependency added by T-009) has no row in THIRD-PARTY-NOTICES.md; happy-dom has one, so the file is inconsistent about dev-only deps",
    "where": "THIRD-PARTY-NOTICES.md"
+  },
+  {
+   "at": "2026-11-29T18:42Z",
+   "by": "brahim",
+   "harm": "none",
+   "id": "disc:3",
+   "main": "7f5652ed4d7591edddee1b4781ba8d3210420b5b",
+   "status": "parked",
+   "text": "The §16.1 literal-scan test drops any JSX text containing = ; ( ) & |, so a reintroduced literal like 'Molette = zoom · glisser = déplacer' passes (hmdnah review of PR #29).",
+   "where": "frontends/react/tests/jobStatus.test.ts:69"
   }
  ],
  "lane": "Road_Designer",

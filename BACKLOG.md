@@ -241,6 +241,7 @@
 
 - 2026-11-27 disc:1 parked backend/app/routers/preview.py:9 — preview.py docstring still calls return_design the one additive engine hook; T-004 added progress as a second (harm: none, by hmdnah)
 - 2026-11-29 disc:2 parked THIRD-PARTY-NOTICES.md — vitest ^2.1.9 (MIT, devDependency added by T-009) has no row in THIRD-PARTY-NOTICES.md; happy-dom has one, so the file is inconsistent about dev-only deps (harm: none, by brahim)
+- 2026-11-29 disc:3 parked frontends/react/tests/jobStatus.test.ts:69 — The §16.1 literal-scan test drops any JSX text containing = ; ( ) & |, so a reintroduced literal like 'Molette = zoom · glisser = déplacer' passes (hmdnah review of PR #29). (harm: none, by brahim)
 
 ## Parked
 
