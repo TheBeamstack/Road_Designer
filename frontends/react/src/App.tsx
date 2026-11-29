@@ -8,11 +8,13 @@ import { JobStatusPanel } from "@/components/JobStatusPanel";
 import { PreviewPanel } from "@/components/PreviewPanel";
 import { createDesign, ApiError } from "@/lib/api";
 import { useDesignJob } from "@/hooks/useDesignJob";
+import { useUsageCounting } from "@/hooks/useUsage";
 import { useT } from "@/i18n";
 
 export default function App() {
   const { t } = useT();
   const { job, startPolling } = useDesignJob();
+  useUsageCounting(job);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
