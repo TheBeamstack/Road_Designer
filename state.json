@@ -246,6 +246,16 @@
    "status": "parked",
    "text": "The §16.1 literal-scan test drops any JSX text containing = ; ( ) & |, so a reintroduced literal like 'Molette = zoom · glisser = déplacer' passes (hmdnah review of PR #29).",
    "where": "frontends/react/tests/jobStatus.test.ts:69"
+  },
+  {
+   "at": "2026-11-29T18:50Z",
+   "by": "brahim",
+   "harm": "legal",
+   "id": "disc:4",
+   "main": "7f5652ed4d7591edddee1b4781ba8d3210420b5b",
+   "status": "open",
+   "text": "index.html loads Google Fonts stylesheets, sending each visitor's IP to Google before any consent; §16.2 promises no third-party load (zayd, PR #30).",
+   "where": "frontends/react/index.html"
   }
  ],
  "lane": "Road_Designer",
