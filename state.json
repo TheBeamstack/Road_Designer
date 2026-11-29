@@ -220,7 +220,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 14,
+ "next_id": 15,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -577,6 +577,32 @@
     "outcome": "a consent module reads and writes rd.consent as {choice, version, at} in localStorage, a banner with equal Accept and Refuse buttons and a /privacy link shows whenever no valid choice is recorded, and the chosen language is persisted only once consent is accepted",
     "risk": "normal",
     "title": "A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-014": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-013",
+    "done_when": [
+     "a vitest test pins that with consent absent or refused, page load and a done job write no rd.usage key",
+     "a vitest test pins that with consent accepted, a page load counts a visit only when last_seen is older than VISIT_GAP_MINUTES (read from src/config.ts) and always updates last_seen",
+     "a vitest test pins that a job reaching done increments generations once, however many times the polling hook re-renders with status done",
+     "rd.usage holds exactly the four fields, with no identifier, and nothing in the module calls fetch or src/lib/api.ts",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §16.3 (Anonymous run count)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "outcome": "a usage module holds rd.usage as {visits, generations, last_seen, asked} in localStorage, written only while rd.consent is accepted, counting a visit on page load after VISIT_GAP_MINUTES and a generation when a job reaches done",
+    "risk": "normal",
+    "title": "Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

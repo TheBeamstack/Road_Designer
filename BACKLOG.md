@@ -17,6 +17,7 @@
 | T-011 | blocked | The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels | frontend | any | normal | T-010 |
 | T-012 | blocked | The job status and preview panels speak English or French, and the backend's French stage names show in English | frontend | any | normal | T-010 |
 | T-013 | blocked | A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts | frontend | any | normal | T-010 |
+| T-014 | blocked | Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage | frontend | any | normal | T-013 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -179,6 +180,18 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-010 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-014 — Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage
+- outcome: a usage module holds rd.usage as {visits, generations, last_seen, asked} in localStorage, written only while rd.consent is accepted, counting a visit on page load after VISIT_GAP_MINUTES and a generation when a job reaches done
+- implements: docs/INVARIANTS.md §16.3 (Anonymous run count)
+- done-when: a vitest test pins that with consent absent or refused, page load and a done job write no rd.usage key
+- done-when: a vitest test pins that with consent accepted, a page load counts a visit only when last_seen is older than VISIT_GAP_MINUTES (read from src/config.ts) and always updates last_seen
+- done-when: a vitest test pins that a job reaching done increments generations once, however many times the polling hook re-renders with status done
+- done-when: rd.usage holds exactly the four fields, with no identifier, and nothing in the module calls fetch or src/lib/api.ts
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-013 · area: frontend · machine: any · risk: normal
 - milestone: M-roaddesigner-03
 
 ## Discovered
