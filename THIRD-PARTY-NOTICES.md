@@ -56,6 +56,7 @@ the license of each project applies to whatever compatible version is installed.
 | autoprefixer | `^10.4.20` | MIT License | `MIT` |
 | typescript | `^5.6.3` | Apache License 2.0 | `Apache-2.0` |
 | @types/node, @types/react, @types/react-dom | `^22 / ^18` | MIT License (DefinitelyTyped) | `MIT` |
+| happy-dom | `^21.0.4` | MIT License (test only) | `MIT` |
 
 ## Notes on compatibility
 

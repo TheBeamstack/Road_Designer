@@ -4,16 +4,18 @@ export interface StepDef {
 }
 
 export function Stepper({
+  label,
   steps,
   current,
   onJump,
 }: {
+  label: string;
   steps: StepDef[];
   current: number;
   onJump: (id: number) => void;
 }) {
   return (
-    <ol className="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label="Étapes du formulaire">
+    <ol className="flex flex-wrap items-center gap-1.5 sm:gap-2" aria-label={label}>
       {steps.map((step, i) => {
         const state = step.id === current ? "current" : step.id < current ? "done" : "todo";
         return (

@@ -4,6 +4,7 @@ import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { Section } from "@/components/ui/Section";
 import { Stepper, type StepDef } from "@/components/ui/Stepper";
+import { useT, type MessageKey } from "@/i18n";
 import { fetchSampleFile, sampleFileUrl, ApiError } from "@/lib/api";
 import {
   REFT_PRESETS,
@@ -18,12 +19,7 @@ export interface DesignFormSubmitPayload {
   config: DesignConfigIn;
 }
 
-const STEPS: StepDef[] = [
-  { id: 1, label: "Données d'entrée" },
-  { id: 2, label: "Géométrie & REFT" },
-  { id: 3, label: "Section & mise en page" },
-  { id: 4, label: "Cartouche" },
-];
+const STEP_KEYS: MessageKey[] = ["form.step1", "form.step2", "form.step3", "form.step4"];
 
 export function DesignForm({
   onSubmit,
@@ -32,6 +28,8 @@ export function DesignForm({
   onSubmit: (payload: DesignFormSubmitPayload) => void;
   submitting: boolean;
 }) {
+  const { t } = useT();
+  const STEPS: StepDef[] = STEP_KEYS.map((key, i) => ({ id: i + 1, label: t(key) }));
   const [step, setStep] = useState(1);
   const [cfg, setCfg] = useState<DesignConfigIn>(defaultDesignConfig());
   const [axeMode, setAxeMode] = useState<"sample" | "upload">("sample");
@@ -52,11 +50,11 @@ export function DesignForm({
 
   const missing = useMemo(() => {
     const m: string[] = [];
-    if (!companyOk) m.push("nom de l'entreprise (étape 4)");
-    if (!axeOk) m.push("fichier axe en plan (étape 1)");
-    if (!terrainOk) m.push("CSV terrain (étape 1)");
+    if (!companyOk) m.push(t("form.missing.company"));
+    if (!axeOk) m.push(t("form.missing.axe"));
+    if (!terrainOk) m.push(t("form.missing.terrain"));
     return m;
-  }, [companyOk, axeOk, terrainOk]);
+  }, [companyOk, axeOk, terrainOk, t]);
 
   function patch(partial: Partial<DesignConfigIn>) {
     setCfg((prev) => ({ ...prev, ...partial }));
@@ -100,7 +98,7 @@ export function DesignForm({
             : null;
     } catch (err) {
       setSampleError(
-        err instanceof ApiError ? err.message : "Impossible de charger le fichier d'exemple."
+        err instanceof ApiError ? err.message : t("form.sampleError.fallback")
       );
       setResolvingSamples(false);
       return;
@@ -136,16 +134,16 @@ export function DesignForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="rounded-lg border border-navy/10 bg-white px-4 py-3">
-        <Stepper steps={STEPS} current={step} onJump={setStep} />
+        <Stepper label={t("form.stepsLabel")} steps={STEPS} current={step} onJump={setStep} />
       </div>
 
       {/* ── Step 1 — Données d'entrée ─────────────────────────────────── */}
       {step === 1 && (
         <div className="flex flex-col gap-4">
-          <Section title="Axe en plan et terrain" defaultOpen>
+          <Section title={t("form.inputs.title")} defaultOpen>
             <div className="flex flex-col gap-1 sm:col-span-2">
               <label className="text-sm font-medium text-ink">
-                Axe en plan <span className="text-accent">★</span>
+                {t("form.axe.label")} <span className="text-accent">★</span>
               </label>
               <div className="flex gap-4 text-sm">
                 <label className="flex items-center gap-1.5">
@@ -154,7 +152,7 @@ export function DesignForm({
                     checked={axeMode === "sample"}
                     onChange={() => setAxeMode("sample")}
                   />
-                  Exemple bundle
+                  {t("form.source.sample")}
                 </label>
                 <label className="flex items-center gap-1.5">
                   <input
@@ -162,7 +160,7 @@ export function DesignForm({
                     checked={axeMode === "upload"}
                     onChange={() => setAxeMode("upload")}
                   />
-                  Charger un TXT
+                  {t("form.axe.upload")}
                 </label>
               </div>
               {axeMode === "upload" ? (
@@ -174,24 +172,23 @@ export function DesignForm({
                 />
               ) : (
                 <p className="text-xs text-muted">
-                  Utilise sample_axe.txt fourni avec le dépôt.{" "}
+                  {t("form.axe.sampleNote")}{" "}
                   <a
                     href={sampleFileUrl("axe")}
                     download="sample_axe.txt"
                     className="font-medium text-signal hover:underline"
                   >
-                    Télécharger l'exemple ↓
+                    {t("form.source.download")}
                   </a>
                 </p>
               )}
               <p className="text-xs text-muted">
-                Format : PK0 X0 Y0, puis blocs D (droite) / C (courbe, avec XC/YC/R). Voir
-                docs/INPUT_FORMAT.md dans le dépôt.
+                {t("form.axe.format")}
               </p>
             </div>
 
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <label className="text-sm font-medium text-ink">Terrain (MNT)</label>
+              <label className="text-sm font-medium text-ink">{t("form.terrain.label")}</label>
               <div className="flex gap-4 text-sm">
                 <label className="flex items-center gap-1.5">
                   <input
@@ -199,7 +196,7 @@ export function DesignForm({
                     checked={terrainMode === "sample"}
                     onChange={() => setTerrainMode("sample")}
                   />
-                  Exemple bundle
+                  {t("form.source.sample")}
                 </label>
                 <label className="flex items-center gap-1.5">
                   <input
@@ -207,7 +204,7 @@ export function DesignForm({
                     checked={terrainMode === "upload"}
                     onChange={() => setTerrainMode("upload")}
                   />
-                  Charger un CSV X,Y,Z
+                  {t("form.terrain.upload")}
                 </label>
                 <label className="flex items-center gap-1.5">
                   <input
@@ -215,7 +212,7 @@ export function DesignForm({
                     checked={terrainMode === "synthetic"}
                     onChange={() => setTerrainMode("synthetic")}
                   />
-                  Générer synthétique
+                  {t("form.terrain.synthetic")}
                 </label>
               </div>
               {terrainMode === "upload" ? (
@@ -227,18 +224,17 @@ export function DesignForm({
                 />
               ) : terrainMode === "synthetic" ? (
                 <p className="text-xs text-muted">
-                  Un MNT plausible sera généré côté serveur autour de l'axe (paramètres par
-                  défaut).
+                  {t("form.terrain.syntheticNote")}
                 </p>
               ) : (
                 <p className="text-xs text-muted">
-                  Utilise sample_terrain.csv fourni avec le dépôt.{" "}
+                  {t("form.terrain.sampleNote")}{" "}
                   <a
                     href={sampleFileUrl("terrain")}
                     download="sample_terrain.csv"
                     className="font-medium text-signal hover:underline"
                   >
-                    Télécharger l'exemple ↓
+                    {t("form.source.download")}
                   </a>
                 </p>
               )}
@@ -250,28 +246,28 @@ export function DesignForm({
       {/* ── Step 2 — Catégorie REFT, géométrie horizontale, ligne rouge ── */}
       {step === 2 && (
         <div className="flex flex-col gap-4">
-          <Section title="Catégorie REFT et géométrie horizontale" defaultOpen>
+          <Section title={t("form.geometry.title")} defaultOpen>
             <Select
-              label="Catégorie de route"
+              label={t("form.category.label")}
               value={cfg.road_category}
               onChange={(e) => handleCategoryChange(e.target.value as RoadCategory)}
             >
               {(Object.keys(REFT_PRESETS) as RoadCategory[]).map((cat) => (
                 <option key={cat} value={cat}>
-                  {REFT_PRESETS[cat].label}
+                  {t(`form.category.${cat}` as const)}
                 </option>
               ))}
             </Select>
             <Field
-              label="Largeur de chaussée [m]"
+              label={t("form.roadWidth.label")}
               type="number"
               step={0.5}
               value={cfg.road_width}
               onChange={(e) => patch({ road_width: Number(e.target.value) })}
-              hint="Utilisée pour les bords en plan, les profils en travers et les cubatures."
+              hint={t("form.roadWidth.hint")}
             />
             <Field
-              label="Pas d'échantillonnage [m]"
+              label={t("form.sampling.label")}
               type="number"
               step={0.5}
               value={cfg.profile_sampling}
@@ -279,66 +275,66 @@ export function DesignForm({
             />
           </Section>
 
-          <Section title="Ligne rouge — minima REFT">
+          <Section title={t("form.vertical.title")}>
             <Field
-              label="R minimum sommet [m]"
+              label={t("form.rSummit.label")}
               type="number"
               step={100}
               value={cfg.r_summit ?? ""}
               onChange={(e) => patch({ r_summit: Number(e.target.value) })}
             />
             <Field
-              label="R minimum cuvette [m]"
+              label={t("form.rSag.label")}
               type="number"
               step={100}
               value={cfg.r_sag ?? ""}
               onChange={(e) => patch({ r_sag: Number(e.target.value) })}
             />
             <Field
-              label="R plafond [m]"
+              label={t("form.maxRadius.label")}
               type="number"
               step={500}
               value={cfg.max_radius ?? ""}
               onChange={(e) => patch({ max_radius: Number(e.target.value) })}
             />
             <Field
-              label="Pente maximale [%]"
+              label={t("form.maxPente.label")}
               type="number"
               step={0.5}
               value={cfg.max_pente ?? ""}
               onChange={(e) => patch({ max_pente: Number(e.target.value) })}
             />
             <Field
-              label="Longueur min entre PVI [m]"
+              label={t("form.minTangent.label")}
               type="number"
               step={10}
               value={cfg.min_tangent_length ?? ""}
               onChange={(e) => patch({ min_tangent_length: Number(e.target.value) })}
             />
             <Field
-              label="Longueur min tangente droite [m]"
+              label={t("form.minStraight.label")}
               type="number"
               step={5}
               value={cfg.min_straight_tangent ?? ""}
               onChange={(e) => patch({ min_straight_tangent: Number(e.target.value) })}
-              hint="Distance droite entre la fin d'une courbe verticale et le début de la suivante."
+              hint={t("form.minStraight.hint")}
             />
             <Field
-              label="Seuil de création de PVI [fraction]"
+              label={t("form.maxGradeChange.label")}
               type="number"
               step={0.001}
               value={cfg.max_grade_change ?? ""}
               onChange={(e) => patch({ max_grade_change: Number(e.target.value) })}
             />
             <Field
-              label="Bande verticale d'optimisation"
+              label={t("form.band.label")}
               type="number"
               step={0.01}
               min={0.02}
               max={0.4}
               value={cfg.vertical_band_ratio ?? ""}
               onChange={(e) => patch({ vertical_band_ratio: Number(e.target.value) })}
-              hint="Fraction de l'amplitude TN dans laquelle SLSQP peut déplacer chaque PVI."
+              hint={t("form.band.hint")}
             />
           </Section>
         </div>
@@ -347,58 +343,58 @@ export function DesignForm({
       {/* ── Step 3 — Section type, cubatures, mise en page PDF ──────────── */}
       {step === 3 && (
         <div className="flex flex-col gap-4">
-          <Section title="Section type / cubatures" defaultOpen>
+          <Section title={t("form.section.title")} defaultOpen>
             <Field
-              label="Dévers normal [%]"
+              label={t("form.crownSlope.label")}
               type="number"
               step={0.1}
               value={cfg.typical_section.crown_slope_pct}
               onChange={(e) => patchTypical({ crown_slope_pct: Number(e.target.value) })}
             />
             <Field
-              label="Largeur accotement [m]"
+              label={t("form.accotementWidth.label")}
               type="number"
               step={0.1}
               value={cfg.typical_section.accotement_width}
               onChange={(e) => patchTypical({ accotement_width: Number(e.target.value) })}
             />
             <Field
-              label="Pente accotement [%]"
+              label={t("form.accotementSlope.label")}
               type="number"
               step={0.1}
               value={cfg.typical_section.accotement_slope_pct}
               onChange={(e) => patchTypical({ accotement_slope_pct: Number(e.target.value) })}
             />
             <Field
-              label="Profondeur fossé [m]"
+              label={t("form.ditchDepth.label")}
               type="number"
               step={0.1}
               value={cfg.typical_section.ditch_depth}
               onChange={(e) => patchTypical({ ditch_depth: Number(e.target.value) })}
             />
             <Field
-              label="Largeur fossé [m]"
+              label={t("form.ditchWidth.label")}
               type="number"
               step={0.1}
               value={cfg.typical_section.ditch_width}
               onChange={(e) => patchTypical({ ditch_width: Number(e.target.value) })}
             />
             <Field
-              label="Talus déblai H/V"
+              label={t("form.talusDeblai.label")}
               type="number"
               step={0.05}
               value={cfg.typical_section.talus_deblai_h_v}
               onChange={(e) => patchTypical({ talus_deblai_h_v: Number(e.target.value) })}
             />
             <Field
-              label="Talus remblai H/V"
+              label={t("form.talusRemblai.label")}
               type="number"
               step={0.05}
               value={cfg.typical_section.talus_remblai_h_v}
               onChange={(e) => patchTypical({ talus_remblai_h_v: Number(e.target.value) })}
             />
             <Field
-              label="Profils en travers : tous les N profils"
+              label={t("form.ptStep.label")}
               type="number"
               step={1}
               min={1}
@@ -406,7 +402,7 @@ export function DesignForm({
               onChange={(e) => patch({ cross_section_step_pk: Number(e.target.value) })}
             />
             <Field
-              label="Étendue PT ± [m] (0 = auto)"
+              label={t("form.ptExtent.label")}
               type="number"
               step={0.5}
               min={0}
@@ -415,34 +411,34 @@ export function DesignForm({
                 const v = Number(e.target.value);
                 patch({ cross_section_extent: v > 0 ? v : null });
               }}
-              hint="Défaut = 1.5 × largeur de chaussée par côté."
+              hint={t("form.ptExtent.hint")}
             />
           </Section>
 
-          <Section title="Mise en page / PDF">
+          <Section title={t("form.layout.title")}>
             <Field
-              label="Longueur par planche A1 [m]"
+              label={t("form.sheetLength.label")}
               type="number"
               step={50}
               value={cfg.sheet_length_pk}
               onChange={(e) => patch({ sheet_length_pk: Number(e.target.value) })}
             />
             <Field
-              label="Échelle H DXF"
+              label={t("form.hScale.label")}
               type="number"
               step={0.1}
               value={cfg.h_scale}
               onChange={(e) => patch({ h_scale: Number(e.target.value) })}
             />
             <Field
-              label="Échelle V DXF (exagération)"
+              label={t("form.vScale.label")}
               type="number"
               step={1}
               value={cfg.v_scale}
               onChange={(e) => patch({ v_scale: Number(e.target.value) })}
             />
             <Field
-              label="PDF DPI"
+              label={t("form.dpi.label")}
               type="number"
               step={50}
               min={100}
@@ -451,7 +447,7 @@ export function DesignForm({
               onChange={(e) => patch({ pdf_dpi: Number(e.target.value) })}
             />
             <Field
-              label="Plan PDF — Échelle H 1/N (0 = auto)"
+              label={t("form.planH.label")}
               type="number"
               step={100}
               value={cfg.pdf_plan_h_scale ?? 0}
@@ -461,7 +457,7 @@ export function DesignForm({
               }}
             />
             <Field
-              label="Plan PDF — Échelle V 1/N (0 = auto)"
+              label={t("form.planV.label")}
               type="number"
               step={10}
               value={cfg.pdf_plan_v_scale ?? 0}
@@ -471,7 +467,7 @@ export function DesignForm({
               }}
             />
             <Field
-              label="PT PDF — Échelle H 1/N (0 = auto)"
+              label={t("form.ptH.label")}
               type="number"
               step={10}
               value={cfg.pdf_pt_h_scale ?? 0}
@@ -481,7 +477,7 @@ export function DesignForm({
               }}
             />
             <Field
-              label="PT PDF — Échelle V 1/N (0 = auto)"
+              label={t("form.ptV.label")}
               type="number"
               step={5}
               value={cfg.pdf_pt_v_scale ?? 0}
@@ -489,7 +485,7 @@ export function DesignForm({
                 const v = Number(e.target.value);
                 patch({ pdf_pt_v_scale: v > 0 ? v : null });
               }}
-              hint="Défaut H 1:100 / V 1:25 sur A4 portrait, avec ajustement auto si trop haut."
+              hint={t("form.ptV.hint")}
             />
           </Section>
         </div>
@@ -498,57 +494,57 @@ export function DesignForm({
       {/* ── Step 4 — Cartouche ───────────────────────────────────────── */}
       {step === 4 && (
         <div className="flex flex-col gap-4">
-          <Section title="Cartouche" defaultOpen>
+          <Section title={t("form.cartouche.title")} defaultOpen>
             <Field
-              label="Nom de l'entreprise"
+              label={t("form.company.label")}
               required
               value={cfg.cartouche.company_name}
               onChange={(e) => patchCartouche({ company_name: e.target.value })}
-              hint="Apparaît en gros en haut de chaque page PDF."
-              error={!companyOk ? "Requis pour générer les PDFs." : undefined}
+              hint={t("form.company.hint")}
+              error={!companyOk ? t("form.company.error") : undefined}
             />
             <Field
-              label="Projet"
+              label={t("form.projet.label")}
               value={cfg.cartouche.projet}
               onChange={(e) => patchCartouche({ projet: e.target.value })}
             />
             <Field
-              label="Maître d'ouvrage"
+              label={t("form.maitreOuvrage.label")}
               value={cfg.cartouche.maitre_ouvrage}
               onChange={(e) => patchCartouche({ maitre_ouvrage: e.target.value })}
             />
             <Field
-              label="BET"
+              label={t("form.bet.label")}
               value={cfg.cartouche.bet}
               onChange={(e) => patchCartouche({ bet: e.target.value })}
             />
             <Field
-              label="Concepteur"
+              label={t("form.designer.label")}
               value={cfg.cartouche.designer}
               onChange={(e) => patchCartouche({ designer: e.target.value })}
             />
             <Field
-              label="N° de plan"
+              label={t("form.planN.label")}
               value={cfg.cartouche.plan_n}
               onChange={(e) => patchCartouche({ plan_n: e.target.value })}
             />
             <Field
-              label="Indice"
+              label={t("form.indice.label")}
               value={cfg.cartouche.indice}
               onChange={(e) => patchCartouche({ indice: e.target.value })}
             />
             <Field
-              label="Date"
+              label={t("form.date.label")}
               value={cfg.cartouche.date}
               onChange={(e) => patchCartouche({ date: e.target.value })}
             />
             <Field
-              label="Échelle H"
+              label={t("form.echelleH.label")}
               value={cfg.cartouche.echelle_h}
               onChange={(e) => patchCartouche({ echelle_h: e.target.value })}
             />
             <Field
-              label="Échelle V"
+              label={t("form.echelleV.label")}
               value={cfg.cartouche.echelle_v}
               onChange={(e) => patchCartouche({ echelle_v: e.target.value })}
             />
@@ -567,7 +563,7 @@ export function DesignForm({
             onClick={() => setStep((s) => Math.max(1, s - 1))}
             disabled={step === 1}
           >
-            ← Précédent
+            {t("form.prev")}
           </Button>
           <Button
             type="button"
@@ -575,7 +571,7 @@ export function DesignForm({
             onClick={() => setStep((s) => Math.min(STEPS.length, s + 1))}
             disabled={step === STEPS.length}
           >
-            Suivant →
+            {t("form.next")}
           </Button>
         </div>
         <div className="flex flex-col items-stretch gap-1 sm:items-end">
@@ -596,13 +592,13 @@ export function DesignForm({
               </svg>
             )}
             {submitting
-              ? "Génération en cours…"
+              ? t("form.generating")
               : resolvingSamples
-                ? "Chargement des exemples…"
-                : "Générer"}
+                ? t("form.loadingSamples")
+                : t("form.generate")}
           </Button>
           {!readyToRun && !submitting && missing.length > 0 && (
-            <p className="text-xs text-accent">Renseignez : {missing.join(", ")}.</p>
+            <p className="text-xs text-accent">{t("form.missing", { items: missing.join(", ") })}</p>
           )}
         </div>
       </div>
@@ -612,7 +608,7 @@ export function DesignForm({
           silently just because the user isn't currently on step 1. */}
       {sampleError && (
         <div className="rounded-md border border-accent/30 bg-accent/5 px-4 py-3 text-sm text-accent">
-          <p className="font-semibold">Échec du chargement de l'exemple</p>
+          <p className="font-semibold">{t("form.sampleError.title")}</p>
           <p className="mt-0.5">{sampleError}</p>
         </div>
       )}
