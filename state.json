@@ -226,6 +226,16 @@
    "status": "parked",
    "text": "preview.py docstring still calls return_design the one additive engine hook; T-004 added progress as a second",
    "where": "backend/app/routers/preview.py:9"
+  },
+  {
+   "at": "2026-11-29T17:34Z",
+   "by": "brahim",
+   "harm": "none",
+   "id": "disc:2",
+   "main": "f84ef619e48bd67e54aa7980c52a30a99135c47f",
+   "status": "parked",
+   "text": "vitest ^2.1.9 (MIT, devDependency added by T-009) has no row in THIRD-PARTY-NOTICES.md; happy-dom has one, so the file is inconsistent about dev-only deps",
+   "where": "THIRD-PARTY-NOTICES.md"
   }
  ],
  "lane": "Road_Designer",
