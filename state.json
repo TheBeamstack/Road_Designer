@@ -585,8 +585,8 @@
   "T-013": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-013-a-fr-en-consent-banner-shows-before-anyt",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -609,7 +609,7 @@
     "title": "A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-014": {
    "approved": "",
