@@ -8,7 +8,7 @@ none
 
 ## Review
 
-- T-011 PR #28 by zayd — reviewer (any): PR #28
+none
 
 ## Awaiting approval (R93)
 

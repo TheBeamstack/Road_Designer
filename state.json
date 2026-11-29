@@ -534,7 +534,7 @@
     "title": "The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-012": {
    "approved": "",
