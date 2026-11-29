@@ -680,7 +680,7 @@
    "blockers": [],
    "branch": "task/T-016-the-spa-serves-its-own-fr-en-privacy-not",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 33,
    "spec": {
     "area": "frontend",
     "depends_on": "T-013",
@@ -701,7 +701,7 @@
     "title": "The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-017": {
    "approved": "",
