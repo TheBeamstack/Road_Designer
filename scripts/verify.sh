@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The lane's gate (`.agent.toml` [commands] verify) and CI's one step: the engine and backend tests,
-# then the React build. The venv lives outside the repo, rebuilt when a requirements file changes.
+# then the React unit tests and build. The venv lives outside the repo, rebuilt when a requirements file changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,5 +25,6 @@ if [ "$(cat "$lock" 2>/dev/null)" != "$want" ]; then
   npm --prefix "$web" ci --no-audit --no-fund
   echo "$want" > "$lock"
 fi
+npm --prefix "$web" test
 npm --prefix "$web" run build
 [ -n "$dirty" ] || git checkout -- $caches

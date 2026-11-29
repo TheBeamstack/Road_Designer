@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { NEWSLETTER_SIGNUP_URL } from "@/config";
 
 const CONTACT_EMAIL = "Askdaoudi@gmail.com";
-const BEAMSTACK_NEWSLETTER_URL = "https://beam-stack.com/#subscribe-form";
 
 export function ContactFooter() {
   const [name, setName] = useState("");
@@ -51,7 +51,7 @@ export function ContactFooter() {
               {CONTACT_EMAIL}
             </a>
             <a
-              href={BEAMSTACK_NEWSLETTER_URL}
+              href={NEWSLETTER_SIGNUP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-9 items-center rounded-md bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal/90"
