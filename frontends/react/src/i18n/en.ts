@@ -168,6 +168,14 @@ export const en = {
   "contact.mailName": "Name / organisation: {value}",
   "contact.mailContact": "Contact: {value}",
 
+  // Consent banner (§16.2). TO-CONFIRM: wording pending the owner's approval (§16.5).
+  "consent.label": "Storage choice",
+  "consent.text":
+    "With your agreement, this site keeps your interface language and an anonymous count of your visits and generations in this browser only. Nothing is sent to any server, and no cookie is set.",
+  "consent.privacy": "Privacy notice",
+  "consent.accept": "Accept",
+  "consent.refuse": "Refuse",
+
   "footer.verseLabel": "Surah Taha 20:114",
   "footer.verseArabic": "وَقُل رَّبِّ زِدْنِي عِلْمًا",
   "footer.verseTranslation": "“My Lord, increase me in knowledge.” — Surah Taha, 20:114",

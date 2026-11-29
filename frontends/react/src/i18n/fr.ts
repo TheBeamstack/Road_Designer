@@ -167,6 +167,14 @@ export const fr: Record<MessageKey, string> = {
   "contact.mailName": "Nom / organisme : {value}",
   "contact.mailContact": "Contact : {value}",
 
+  // Bandeau de consentement (§16.2). TO-CONFIRM : texte en attente de l'accord du propriétaire (§16.5).
+  "consent.label": "Choix de stockage",
+  "consent.text":
+    "Avec votre accord, ce site conserve la langue de l'interface et un décompte anonyme de vos visites et générations, dans ce navigateur uniquement. Rien n'est envoyé à un serveur et aucun cookie n'est déposé.",
+  "consent.privacy": "Politique de confidentialité",
+  "consent.accept": "Accepter",
+  "consent.refuse": "Refuser",
+
   "footer.verseLabel": "Sourate Taha 20:114",
   "footer.verseArabic": "وَقُل رَّبِّ زِدْنِي عِلْمًا",
   "footer.verseTranslation": "« Seigneur, accrois-moi en science. » — Sourate Taha, 20:114",

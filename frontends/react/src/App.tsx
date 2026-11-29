@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Header } from "@/components/Header";
 import { ContactFooter } from "@/components/ContactFooter";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import { DesignForm, type DesignFormSubmitPayload } from "@/components/DesignForm";
 import { JobStatusPanel } from "@/components/JobStatusPanel";
 import { PreviewPanel } from "@/components/PreviewPanel";
@@ -50,6 +51,7 @@ export default function App() {
 
       <ContactFooter />
       <SiteFooter />
+      <ConsentBanner />
     </div>
   );
 }

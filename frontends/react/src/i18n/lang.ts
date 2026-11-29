@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-BCL-1.1
 // SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-// The active interface language, held in memory only (docs/INVARIANTS.md §16.1).
+// The active interface language (docs/INVARIANTS.md §16.1); src/lib/consent.ts persists it.
 import { en, type MessageKey } from "./en";
 import { fr } from "./fr";
 
