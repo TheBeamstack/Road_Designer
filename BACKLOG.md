@@ -13,7 +13,7 @@
 | T-007 | done | The ligne-rouge optimiser evaluates its objective vectorised, so SLSQP finishes faster | backend | any | normal | T-006 |
 | T-008 | done | A systemd timer kept in deploy/keep-alive/ pings the backend at a random 20-120 min, and the GitHub keep-alive workflow is gone | infra | box | normal | T-004 |
 | T-009 | done | The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts | frontend | any | normal | — |
-| T-010 | ready | The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default | frontend | any | normal | T-009 |
+| T-010 | claimed | The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default | frontend | any | normal | T-009 |
 | T-011 | blocked | The design form speaks English or French through useT(), with the French drawing terms kept as the engine's labels | frontend | any | normal | T-010 |
 | T-012 | blocked | The job status and preview panels speak English or French, and the backend's French stage names show in English | frontend | any | normal | T-010 |
 | T-013 | blocked | A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts | frontend | any | normal | T-010 |
