@@ -30,5 +30,5 @@
 - default-if-silent: continue
 - expires: 2026-12-03
 - directions-read: none in force
-- ANSWER:
+- ANSWER: continue
 - answered: -
