@@ -4,7 +4,7 @@ Claims and `## BLOCKED` are the STATE.md view on this lane's `diwan-state` branc
 
 ## Phase
 
-Release R-roaddesigner-01 (V1.0.0): every row of M-roaddesigner-01 and -02 is done; their `owner:` checks and the `v1.0.0` tag remain (`docs/MILESTONES.toml`). M-roaddesigner-03 (V1.0.1) is specified in docs/INVARIANTS.md §16; its rows follow once that section is on main.
+Release R-roaddesigner-01 (V1.0.0): every row of M-roaddesigner-01 and -02 is done; their `owner:` checks and the `v1.0.0` tag remain (`docs/MILESTONES.toml`). M-roaddesigner-03 (V1.0.1, docs/INVARIANTS.md §16) is being built as T-009–T-016.
 
 ## What works
 
@@ -24,4 +24,4 @@ Release R-roaddesigner-01 (V1.0.0): every row of M-roaddesigner-01 and -02 is do
 
 ## What is next
 
-The owner's checks for V1.0.0, then M-roaddesigner-03's rows.
+M-roaddesigner-03's rows, from T-009; the owner's checks for V1.0.0 and the `v1.0.0` tag.
