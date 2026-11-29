@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "@/i18n";
 
 export interface ChartSeries {
   name: string;
@@ -89,6 +90,7 @@ export function InteractiveLineChart({
   yScaleFactor?: number;
   valueFormatter?: (v: number) => string;
 }) {
+  const { t } = useT();
   const baseDomain = useMemo(
     () => computeExtentDomain(series, aspectLock, yScaleFactor),
     [series, aspectLock, yScaleFactor]
@@ -286,9 +288,9 @@ export function InteractiveLineChart({
       </div>
 
       <div className="flex items-center justify-between text-xs text-muted">
-        <span>Molette = zoom · glisser = déplacer</span>
+        <span>{t("chart.hint")}</span>
         <button type="button" onClick={resetView} className="font-semibold text-navy hover:text-accent">
-          Réinitialiser la vue
+          {t("chart.reset")}
         </button>
       </div>
     </div>
