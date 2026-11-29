@@ -253,14 +253,15 @@
    "harm": "legal",
    "id": "disc:4",
    "main": "7f5652ed4d7591edddee1b4781ba8d3210420b5b",
-   "status": "open",
+   "row": "T-018",
+   "status": "row",
    "text": "index.html loads Google Fonts stylesheets, sending each visitor's IP to Google before any consent; §16.2 promises no third-party load (zayd, PR #30).",
    "where": "frontends/react/index.html"
   }
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 18,
+ "next_id": 19,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -724,6 +725,33 @@
     "outcome": "frontends/react/package.json pins vitest ^4.1.11 and package-lock.json is regenerated so npm ci installs it, replacing Dependabot PR #26 whose lock omits esbuild@0.28.2",
     "risk": "normal",
     "title": "The SPA's vitest moves from 2.1.9 to 4.1.11 with a package-lock.json that npm ci accepts, while the app still builds on Vite 5",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-018": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "done_when": [
+     "grep -rn 'googleapis\\|gstatic' frontends/react/index.html frontends/react/src returns nothing",
+     "src/main.tsx imports only the weights in use: Archivo 600/700, IBM Plex Sans 400/500/600, IBM Plex Mono 400/500, and tailwind.config.js family names still resolve",
+     "after npm run build, dist/assets lists the bundled .woff2 files and grep -rn 'googleapis\\|gstatic' frontends/react/dist returns nothing",
+     "THIRD-PARTY-NOTICES.md has a React-table row per @fontsource package with SPDX OFL-1.1, adds OFL-1.1 to its allowed-licence list, and qualifies its no-copyleft note for the font files",
+     "bash scripts/verify.sh is green"
+    ],
+    "from": "disc:4",
+    "implements": "docs/INVARIANTS.md §16.2 (Consent), §11 (Licence: dependency check and THIRD-PARTY-NOTICES.md entry)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "note": "diagnosis 2026-11-29: index.html:12-17 is the only third-party load; package.json has no @fontsource dependency",
+    "outcome": "frontends/react bundles Archivo, IBM Plex Sans and IBM Plex Mono through @fontsource, index.html links no fonts.googleapis.com or fonts.gstatic.com, and THIRD-PARTY-NOTICES.md lists the three fonts under OFL-1.1",
+    "risk": "normal",
+    "title": "The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

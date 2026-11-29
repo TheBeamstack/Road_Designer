@@ -21,6 +21,7 @@
 | T-015 | blocked | A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download | frontend | any | normal | T-012, T-014 |
 | T-016 | ready | The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner | frontend | any | normal | T-013 |
 | T-017 | ready | The SPA's vitest moves from 2.1.9 to 4.1.11 with a package-lock.json that npm ci accepts, while the app still builds on Vite 5 | frontend | any | normal | — |
+| T-018 | ready | The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API | frontend | any | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -237,12 +238,26 @@
 - note: from B-20261129-01 (hmdnah's review of PR #26)
 - milestone: M-roaddesigner-03
 
+### T-018 — The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API
+- outcome: frontends/react bundles Archivo, IBM Plex Sans and IBM Plex Mono through @fontsource, index.html links no fonts.googleapis.com or fonts.gstatic.com, and THIRD-PARTY-NOTICES.md lists the three fonts under OFL-1.1
+- implements: docs/INVARIANTS.md §16.2 (Consent), §11 (Licence: dependency check and THIRD-PARTY-NOTICES.md entry)
+- done-when: grep -rn 'googleapis\|gstatic' frontends/react/index.html frontends/react/src returns nothing
+- done-when: src/main.tsx imports only the weights in use: Archivo 600/700, IBM Plex Sans 400/500/600, IBM Plex Mono 400/500, and tailwind.config.js family names still resolve
+- done-when: after npm run build, dist/assets lists the bundled .woff2 files and grep -rn 'googleapis\|gstatic' frontends/react/dist returns nothing
+- done-when: THIRD-PARTY-NOTICES.md has a React-table row per @fontsource package with SPDX OFL-1.1, adds OFL-1.1 to its allowed-licence list, and qualifies its no-copyleft note for the font files
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: — · area: frontend · machine: any · risk: normal
+- note: diagnosis 2026-11-29: index.html:12-17 is the only third-party load; package.json has no @fontsource dependency
+- milestone: M-roaddesigner-03
+- from: disc:4
+
 ## Discovered
 
 - 2026-11-27 disc:1 parked backend/app/routers/preview.py:9 — preview.py docstring still calls return_design the one additive engine hook; T-004 added progress as a second (harm: none, by hmdnah)
 - 2026-11-29 disc:2 parked THIRD-PARTY-NOTICES.md — vitest ^2.1.9 (MIT, devDependency added by T-009) has no row in THIRD-PARTY-NOTICES.md; happy-dom has one, so the file is inconsistent about dev-only deps (harm: none, by brahim)
 - 2026-11-29 disc:3 parked frontends/react/tests/jobStatus.test.ts:69 — The §16.1 literal-scan test drops any JSX text containing = ; ( ) & |, so a reintroduced literal like 'Molette = zoom · glisser = déplacer' passes (hmdnah review of PR #29). (harm: none, by brahim)
-- 2026-11-29 disc:4 open frontends/react/index.html — index.html loads Google Fonts stylesheets, sending each visitor's IP to Google before any consent; §16.2 promises no third-party load (zayd, PR #30). (harm: legal, by brahim)
+- 2026-11-29 disc:4 row T-018 frontends/react/index.html — index.html loads Google Fonts stylesheets, sending each visitor's IP to Google before any consent; §16.2 promises no third-party load (zayd, PR #30). (harm: legal, by brahim)
 
 ## Parked
 
