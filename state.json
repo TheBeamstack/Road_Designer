@@ -220,7 +220,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 10,
+ "next_id": 11,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -469,6 +469,33 @@
     "outcome": "frontends/react has a vitest setup whose tests scripts/verify.sh runs before the build, and frontends/react/src/config.ts exports the five §16.6 constants, each marked TO-CONFIRM, with ContactFooter.tsx reading NEWSLETTER_SIGNUP_URL from it",
     "risk": "normal",
     "title": "The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-010": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-009",
+    "done_when": [
+     "src/i18n/en.ts and src/i18n/fr.ts exist and a vitest test asserts both tables have exactly the same keys",
+     "a vitest test pins the initial language: fr when navigator.language starts with fr (fr, fr-FR, fr-MA), else en (en-US, ar-MA, empty)",
+     "a vitest test pins that switching the language sets document.documentElement.lang to it",
+     "App.tsx, Header.tsx, SiteFooter.tsx and ContactFooter.tsx render every user-visible string through useT(); Powered by Beamstack stays the same literal in both tables",
+     "the language is held in memory only: git grep -n localStorage frontends/react/src finds nothing this row added (persisting it is the consent row's)",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §16.1 (Interface language), first, second and fourth bullets",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "outcome": "frontends/react/src/i18n/en.ts and fr.ts hold the UI strings, a useT() hook reads the active language, the header has a FR/EN toggle, the initial language follows navigator.language, html lang follows it, and App, Header, SiteFooter and ContactFooter carry no literal UI string",
+    "risk": "normal",
+    "title": "The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

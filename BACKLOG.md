@@ -13,6 +13,7 @@
 | T-007 | done | The ligne-rouge optimiser evaluates its objective vectorised, so SLSQP finishes faster | backend | any | normal | T-006 |
 | T-008 | done | A systemd timer kept in deploy/keep-alive/ pings the backend at a random 20-120 min, and the GitHub keep-alive workflow is gone | infra | box | normal | T-004 |
 | T-009 | ready | The React SPA runs vitest unit tests inside scripts/verify.sh, and the §16.6 values live in src/config.ts | frontend | any | normal | — |
+| T-010 | blocked | The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default | frontend | any | normal | T-009 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -123,6 +124,19 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: — · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-010 — The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default
+- outcome: frontends/react/src/i18n/en.ts and fr.ts hold the UI strings, a useT() hook reads the active language, the header has a FR/EN toggle, the initial language follows navigator.language, html lang follows it, and App, Header, SiteFooter and ContactFooter carry no literal UI string
+- implements: docs/INVARIANTS.md §16.1 (Interface language), first, second and fourth bullets
+- done-when: src/i18n/en.ts and src/i18n/fr.ts exist and a vitest test asserts both tables have exactly the same keys
+- done-when: a vitest test pins the initial language: fr when navigator.language starts with fr (fr, fr-FR, fr-MA), else en (en-US, ar-MA, empty)
+- done-when: a vitest test pins that switching the language sets document.documentElement.lang to it
+- done-when: App.tsx, Header.tsx, SiteFooter.tsx and ContactFooter.tsx render every user-visible string through useT(); Powered by Beamstack stays the same literal in both tables
+- done-when: the language is held in memory only: git grep -n localStorage frontends/react/src finds nothing this row added (persisting it is the consent row's)
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-009 · area: frontend · machine: any · risk: normal
 - milestone: M-roaddesigner-03
 
 ## Discovered
