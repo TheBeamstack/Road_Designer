@@ -18,6 +18,7 @@
 | T-012 | blocked | The job status and preview panels speak English or French, and the backend's French stage names show in English | frontend | any | normal | T-010 |
 | T-013 | blocked | A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts | frontend | any | normal | T-010 |
 | T-014 | blocked | Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage | frontend | any | normal | T-013 |
+| T-015 | blocked | A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download | frontend | any | normal | T-012, T-014 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -192,6 +193,19 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-013 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-015 — A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download
+- outcome: clicking one of the four deliverable downloads in JobStatusPanel shows a FR/EN modal when consent is accepted, visits >= 2, generations >= 2 and asked < NEWSLETTER_ASK_MAX_SHOWS; Subscribe opens NEWSLETTER_SIGNUP_URL in a new tab and downloads, No thanks downloads, closing downloads
+- implements: docs/INVARIANTS.md §16.4 (Newsletter ask)
+- done-when: a vitest test pins the show condition over its boundaries: consent refused or absent, visits 1, generations 1, and asked equal to NEWSLETTER_ASK_MAX_SHOWS each suppress the ask; all four met shows it
+- done-when: a vitest test pins that showing the ask increments asked once, so with NEWSLETTER_ASK_MAX_SHOWS = 1 a second download click downloads with no modal
+- done-when: a vitest test pins that Subscribe calls window.open with NEWSLETTER_SIGNUP_URL, _blank and noopener,noreferrer and then starts the download, and that No thanks, the close button and Escape each start the download
+- done-when: the ask never shows on the sample-file links in DesignForm.tsx, only on the four deliverable downloads
+- done-when: the modal's EN and FR text comes from useT() and is marked TO-CONFIRM in en.ts and fr.ts, pending the owner's wording approval
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-012, T-014 · area: frontend · machine: any · risk: normal
 - milestone: M-roaddesigner-03
 
 ## Discovered

@@ -220,7 +220,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 15,
+ "next_id": 16,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -603,6 +603,33 @@
     "outcome": "a usage module holds rd.usage as {visits, generations, last_seen, asked} in localStorage, written only while rd.consent is accepted, counting a visit on page load after VISIT_GAP_MINUTES and a generation when a job reaches done",
     "risk": "normal",
     "title": "Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-015": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-012, T-014",
+    "done_when": [
+     "a vitest test pins the show condition over its boundaries: consent refused or absent, visits 1, generations 1, and asked equal to NEWSLETTER_ASK_MAX_SHOWS each suppress the ask; all four met shows it",
+     "a vitest test pins that showing the ask increments asked once, so with NEWSLETTER_ASK_MAX_SHOWS = 1 a second download click downloads with no modal",
+     "a vitest test pins that Subscribe calls window.open with NEWSLETTER_SIGNUP_URL, _blank and noopener,noreferrer and then starts the download, and that No thanks, the close button and Escape each start the download",
+     "the ask never shows on the sample-file links in DesignForm.tsx, only on the four deliverable downloads",
+     "the modal's EN and FR text comes from useT() and is marked TO-CONFIRM in en.ts and fr.ts, pending the owner's wording approval",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §16.4 (Newsletter ask)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "outcome": "clicking one of the four deliverable downloads in JobStatusPanel shows a FR/EN modal when consent is accepted, visits >= 2, generations >= 2 and asked < NEWSLETTER_ASK_MAX_SHOWS; Subscribe opens NEWSLETTER_SIGNUP_URL in a new tab and downloads, No thanks downloads, closing downloads",
+    "risk": "normal",
+    "title": "A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
