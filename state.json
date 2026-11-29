@@ -673,7 +673,7 @@
     "title": "A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-016": {
    "approved": "",
