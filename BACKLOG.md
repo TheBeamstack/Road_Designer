@@ -161,7 +161,7 @@
 - outcome: JobStatusPanel.tsx and PreviewPanel.tsx read every user-visible string through useT(), and a running job's French stage name is shown through a table keyed by the exact French string, an unknown stage shown as received
 - implements: docs/INVARIANTS.md §16.1 (Interface language), second and third bullets; §15 (build_design progress stages)
 - done-when: JobStatusPanel.tsx, PreviewPanel.tsx and src/components/chart carry no literal user-visible string; all come from useT()
-- done-when: the stage table is keyed by the seven exact strings build_design passes to progress() (tracé et ligne rouge, profils en travers, cubatures, DXF, XLSX, PDF plan, PDF profils en travers), and a vitest test checks those keys against git grep of road_designer/road_design.py's progress( calls or a list copied from them
+- done-when: the stage table is keyed by the seven exact strings build_design reports through its report() calls in road_designer/road_design.py (tracé et ligne rouge, profils en travers, cubatures, DXF, XLSX, PDF plan, PDF profils en travers), and a vitest test pins those seven keys
 - done-when: a vitest test pins that each known stage maps to its English text when en is active, to the French string when fr is active, and that an unknown stage is returned unchanged in both
 - done-when: the page k / N counter keeps its format in both languages, pinned by a test
 - done-when: bash scripts/verify.sh is green
