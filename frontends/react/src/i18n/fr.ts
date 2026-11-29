@@ -183,6 +183,22 @@ export const fr: Record<MessageKey, string> = {
   "ask.decline": "Non merci, télécharger",
   "ask.close": "Fermer et télécharger",
 
+  // Politique de confidentialité (§16.5). TO-CONFIRM : texte en attente de l'accord du propriétaire (§16.5).
+  "privacy.title": "Politique de confidentialité",
+  "privacy.intro":
+    "Road Designer ne dépose aucun cookie et ne charge aucun script tiers. Avec votre accord, il conserve ces entrées dans le stockage local de ce navigateur :",
+  "privacy.consentKey":
+    "votre choix de stockage : choice (accepté ou refusé), version (la version de cette politique à laquelle vous avez répondu) et at (la date de votre réponse). Il est conservé même si vous refusez, pour ne pas vous reposer la question à chaque visite.",
+  "privacy.langKey": "la langue d'interface choisie (en ou fr), conservée seulement si vous avez accepté.",
+  "privacy.usageKey":
+    "un décompte anonyme, conservé seulement si vous avez accepté : visits (visites), generations (générations terminées), last_seen (votre dernier chargement de page) et asked (nombre d'affichages de l'invitation à la newsletter).",
+  "privacy.local":
+    "Rien dans ces entrées ne quitte votre navigateur : elles ne sont jamais envoyées à un serveur et ne contiennent aucun identifiant. Effacer les données de ce site dans votre navigateur les supprime.",
+  "privacy.uploads":
+    "Les fichiers que vous téléversez (axe et terrain) sont envoyés au backend de Road Designer pour produire vos livrables. Ils ne sont pas conservés : ils sont supprimés avec leur tâche 30 minutes après son envoi, ainsi que les fichiers générés.",
+  "privacy.back": "← Retour à Road Designer",
+
+  "footer.privacy": "Politique de confidentialité",
   "footer.verseLabel": "Sourate Taha 20:114",
   "footer.verseArabic": "وَقُل رَّبِّ زِدْنِي عِلْمًا",
   "footer.verseTranslation": "« Seigneur, accrois-moi en science. » — Sourate Taha, 20:114",

@@ -6,6 +6,7 @@ import { ConsentBanner } from "@/components/ConsentBanner";
 import { DesignForm, type DesignFormSubmitPayload } from "@/components/DesignForm";
 import { JobStatusPanel } from "@/components/JobStatusPanel";
 import { PreviewPanel } from "@/components/PreviewPanel";
+import { PrivacyNotice } from "@/components/PrivacyNotice";
 import { createDesign, ApiError } from "@/lib/api";
 import { useDesignJob } from "@/hooks/useDesignJob";
 import { useUsageCounting } from "@/hooks/useUsage";
@@ -36,19 +37,24 @@ export default function App() {
       <Header />
 
       <main className="mx-auto mt-6 max-w-6xl px-6 pb-10">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <DesignForm onSubmit={handleSubmit} submitting={submitting} />
+        {/* The one route besides "/"; Cloudflare serves index.html for it via public/_redirects. */}
+        {window.location.pathname === "/privacy" ? (
+          <PrivacyNotice />
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <DesignForm onSubmit={handleSubmit} submitting={submitting} />
 
-          <div className="flex flex-col gap-6">
-            {submitError && (
-              <div className="rounded-md border border-accent/40 bg-accent/5 p-3 text-sm text-accent">
-                {submitError}
-              </div>
-            )}
-            <JobStatusPanel job={job} />
-            {job?.status === "done" && <PreviewPanel jobId={job.job_id} />}
+            <div className="flex flex-col gap-6">
+              {submitError && (
+                <div className="rounded-md border border-accent/40 bg-accent/5 p-3 text-sm text-accent">
+                  {submitError}
+                </div>
+              )}
+              <JobStatusPanel job={job} />
+              {job?.status === "done" && <PreviewPanel jobId={job.job_id} />}
+            </div>
           </div>
-        </div>
+        )}
       </main>
 
       <ContactFooter />

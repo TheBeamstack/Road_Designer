@@ -52,6 +52,9 @@ export function SiteFooter() {
               </span>
             </span>
           </a>
+          <a href="/privacy" className="text-xs font-semibold text-navy underline hover:text-signal">
+            {t("footer.privacy")}
+          </a>
           <span className="font-mono text-xs text-muted">
             {t("footer.version", { version: __APP_VERSION__ })}
           </span>

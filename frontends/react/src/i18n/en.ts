@@ -184,6 +184,22 @@ export const en = {
   "ask.decline": "No thanks, download",
   "ask.close": "Close and download",
 
+  // Privacy notice (§16.5). TO-CONFIRM: wording pending the owner's approval (§16.5).
+  "privacy.title": "Privacy notice",
+  "privacy.intro":
+    "Road Designer sets no cookie and loads no third-party script. With your agreement, it keeps these entries in this browser's local storage:",
+  "privacy.consentKey":
+    "your storage choice: choice (accepted or refused), version (the version of this notice you answered) and at (when you answered). It is kept even if you refuse, so the question is not asked on every visit.",
+  "privacy.langKey": "the interface language you chose (en or fr), kept only if you accepted.",
+  "privacy.usageKey":
+    "an anonymous count, kept only if you accepted: visits, generations (runs that finished), last_seen (your last page load) and asked (how many times the newsletter invitation was shown).",
+  "privacy.local":
+    "Nothing in these entries leaves your browser: they are never sent to any server and carry no identifier. Clearing this site's data in your browser removes them.",
+  "privacy.uploads":
+    "The files you upload (alignment and terrain) are sent to the Road Designer backend to produce your deliverables. They are not kept: they are dropped with their job 30 minutes after it is submitted, together with the generated files.",
+  "privacy.back": "← Back to Road Designer",
+
+  "footer.privacy": "Privacy notice",
   "footer.verseLabel": "Surah Taha 20:114",
   "footer.verseArabic": "وَقُل رَّبِّ زِدْنِي عِلْمًا",
   "footer.verseTranslation": "“My Lord, increase me in knowledge.” — Surah Taha, 20:114",
