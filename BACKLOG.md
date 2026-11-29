@@ -20,6 +20,7 @@
 | T-014 | blocked | Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage | frontend | any | normal | T-013 |
 | T-015 | blocked | A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download | frontend | any | normal | T-012, T-014 |
 | T-016 | blocked | The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner | frontend | any | normal | T-013 |
+| T-017 | ready | The SPA's vitest moves from 2.1.9 to 4.1.11 with a package-lock.json that npm ci accepts, while the app still builds on Vite 5 | frontend | any | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -221,6 +222,19 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-013 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-03
+
+### T-017 — The SPA's vitest moves from 2.1.9 to 4.1.11 with a package-lock.json that npm ci accepts, while the app still builds on Vite 5
+- outcome: frontends/react/package.json pins vitest ^4.1.11 and package-lock.json is regenerated so npm ci installs it, replacing Dependabot PR #26 whose lock omits esbuild@0.28.2
+- implements: docs/INVARIANTS.md §16.6 (last line: the SPA's logic is unit-tested with vitest, run by scripts/verify.sh)
+- done-when: frontends/react/package.json pins vitest ^4.1.11, and npm --prefix frontends/react ci exits 0 on a clean node_modules
+- done-when: npm run build still reports vite v5.x: the app's own vite devDependency is unchanged
+- done-when: a deliberately wrong value in tests/config.test.ts makes bash scripts/verify.sh exit non-zero, and restoring it makes it green
+- done-when: THIRD-PARTY-NOTICES.md lists every newly added package whose licence is not MIT, BSD, ISC or Apache-2.0, or the PR body states there is none
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: — · area: frontend · machine: any · risk: normal
+- note: from B-20261129-01 (hmdnah's review of PR #26)
 - milestone: M-roaddesigner-03
 
 ## Discovered

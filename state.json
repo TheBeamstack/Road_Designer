@@ -230,7 +230,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 17,
+ "next_id": 18,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -668,6 +668,32 @@
     "outcome": "a /privacy route renders a FR/EN notice naming rd.consent and rd.usage and their fields, stating that nothing in them leaves the browser and that uploaded files are processed by the backend and dropped with their job after 30 minutes, and public/_redirects gives Cloudflare Pages its SPA fallback",
     "risk": "normal",
     "title": "The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-017": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "done_when": [
+     "frontends/react/package.json pins vitest ^4.1.11, and npm --prefix frontends/react ci exits 0 on a clean node_modules",
+     "npm run build still reports vite v5.x: the app's own vite devDependency is unchanged",
+     "a deliberately wrong value in tests/config.test.ts makes bash scripts/verify.sh exit non-zero, and restoring it makes it green",
+     "THIRD-PARTY-NOTICES.md lists every newly added package whose licence is not MIT, BSD, ISC or Apache-2.0, or the PR body states there is none",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §16.6 (last line: the SPA's logic is unit-tested with vitest, run by scripts/verify.sh)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-03",
+    "note": "from B-20261129-01 (hmdnah's review of PR #26)",
+    "outcome": "frontends/react/package.json pins vitest ^4.1.11 and package-lock.json is regenerated so npm ci installs it, replacing Dependabot PR #26 whose lock omits esbuild@0.28.2",
+    "risk": "normal",
+    "title": "The SPA's vitest moves from 2.1.9 to 4.1.11 with a package-lock.json that npm ci accepts, while the app still builds on Vite 5",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
