@@ -508,7 +508,7 @@
     "title": "The SPA has an English/French string table read through useT(), a FR/EN toggle in the header, and its shell speaks English by default",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-011": {
    "approved": "",
