@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-BCL-1.1
 // SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
 import { describe, expect, it } from "vitest";
-import * as config from "./config";
+import * as config from "../src/config";
 
 describe("§16.6 configuration", () => {
   it("pins the five values", () => {
