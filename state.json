@@ -112,7 +112,7 @@
   },
   "B-20261130-01": {
    "by": "hmdnah",
-   "cleared": "-",
+   "cleared": "2026-11-30T03:14Z",
    "item": "T-016",
    "key": "t016-redirects-workers",
    "need": "steward: edit T-016 done-when 1 and docs/INVARIANTS.md §16.5 to drop public/_redirects and pin wrangler.toml [assets] not_found_handling = single-page-application as the SPA fallback, then route zayd to remove the file",
