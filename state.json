@@ -233,6 +233,55 @@
     ]
    ],
    "title": "V1.0.0's rows are done: start building V1.0.1 (M-roaddesigner-03)"
+  },
+  "D-20261130-01": {
+   "fields": [
+    [
+     "opened",
+     "2026-11-30T10:33Z"
+    ],
+    [
+     "by",
+     "brahim"
+    ],
+    [
+     "item",
+     "M-roaddesigner-04"
+    ],
+    [
+     "asks",
+     "whether the lane starts building M-roaddesigner-04 (cited REFT figures, plan radius check, custom values flagged) while V1.0.0 and V1.0.1 wait only on your checks and their tags"
+    ],
+    [
+     "context",
+     "Every row of V1.0.0 (T-001 to T-008) and V1.0.1 (T-009 to T-018) is merged; what remains there is your owner checks and the v1.0.0 and v1.0.1 tags, which no box seat can do.\n  PR #37 writes the V1.1.0 part 1 spec (CLAUDE.md and docs/INVARIANTS.md section 17). Two choices in it are mine: new warnings reuse the existing REFT-warnings list, so they reach the XLSX, the PDFs, the API and the SPA with no new path; and any value that differs from its REFT preset is flagged, stricter or not.\n  The REFT edition, each value's source and the minimum plan radii (placeholders 425 / 240 / 120 m, taken from ARP, not from REFT) ship marked TO-CONFIRM; outputs print 'REFT — édition non confirmée' until you or a named engineer confirm them.\n  continue: once PR #37 is reviewed and merged, the steward cuts M-roaddesigner-04's rows and builders start.\n  hold: the lane builds nothing new until you say so."
+    ],
+    [
+     "options",
+     "continue | hold"
+    ],
+    [
+     "default-if-silent",
+     "continue"
+    ],
+    [
+     "expires",
+     "2026-12-07"
+    ],
+    [
+     "directions-read",
+     "none in force"
+    ],
+    [
+     "ANSWER",
+     ""
+    ],
+    [
+     "answered",
+     "-"
+    ]
+   ],
+   "title": "V1.0.1's rows are done: start building V1.1.0 part 1 (M-roaddesigner-04)"
   }
  },
  "discovered": [],
