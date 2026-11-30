@@ -2,9 +2,9 @@
 
 Road-Designer (Beamstack Community License 1.1) is built on the third-party
 packages listed below. Each is distributed by its own authors under its own
-license; none is owned by Beamstack. All are **permissive** licenses
-(MIT, BSD-3-Clause, Apache-2.0, or the BSD-style Matplotlib License), which is
-what allows the combined work to be offered under the Beamstack Community
+license; none is owned by Beamstack. All but one test-only package are
+**permissive** licenses (MIT, BSD-3-Clause, Apache-2.0, or the BSD-style
+Matplotlib License), which is what allows the combined work to be offered under the Beamstack Community
 License. The full license text of each package ships inside that package's
 distribution (e.g. its `*.dist-info/` or `node_modules/<pkg>/LICENSE`).
 
@@ -57,12 +57,16 @@ the license of each project applies to whatever compatible version is installed.
 | typescript | `^5.6.3` | Apache License 2.0 | `Apache-2.0` |
 | @types/node, @types/react, @types/react-dom | `^22 / ^18` | MIT License (DefinitelyTyped) | `MIT` |
 | happy-dom | `^21.0.4` | MIT License (test only) | `MIT` |
+| vitest | `^4.1.11` | MIT License (test only) | `MIT` |
+| lightningcss (via vitest's own vite 8) | `1.33.0` | Mozilla Public License 2.0 (test only) | `MPL-2.0` |
 
 ## Notes on compatibility
 
-- **No copyleft dependency** (no GPL / LGPL / AGPL / MPL) is present in any of
-  the three surfaces. Relicensing the larger work under the Beamstack Community
-  License is therefore unobstructed.
+- **No strong-copyleft dependency** (no GPL / LGPL / AGPL) is present in any of
+  the three surfaces. The one weak-copyleft package, lightningcss (MPL-2.0,
+  file-level), is unmodified test tooling and is not in the SPA's `dist/` build
+  output, so relicensing the larger work under the Beamstack Community License
+  is unobstructed.
 - **Apache-2.0 components** (streamlit, python-multipart, typescript) require
   their `NOTICE` (if any) and license to be preserved on redistribution — this
   file plus the packages' bundled license texts satisfy that.
