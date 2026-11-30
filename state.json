@@ -691,8 +691,16 @@
     "B-20261130-01"
    ],
    "branch": "task/T-016-the-spa-serves-its-own-fr-en-privacy-not",
-   "holder": "zayd",
+   "holder": "",
    "pr": 33,
+   "released": [
+    {
+     "at": "2026-11-30T03:11Z",
+     "by": "brahim",
+     "holder": "zayd",
+     "reason": "B-20261130-01: done-when 1 mandates a _redirects rule the Workers target ignores; released to edit the row, branch and PR #33 kept"
+    }
+   ],
    "spec": {
     "area": "frontend",
     "depends_on": "T-013",
@@ -713,7 +721,7 @@
     "title": "The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "ready"
   },
   "T-017": {
    "approved": "",
