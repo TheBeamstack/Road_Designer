@@ -29,6 +29,7 @@ FastAPI service on Hugging Face Spaces (`backend/`), and the local CLI (`python 
 14. [Version](#14-version)
 15. [Deployment architecture — three surfaces](#15-deployment-architecture--three-surfaces)
 16. [V 1.0.1 — interface language, consent, newsletter ask](#16-v-101--interface-language-consent-newsletter-ask)
+17. [V 1.1.0 (part 1) — cited REFT figures, plan radii, custom values](#17-v-110-part-1--cited-reft-figures-plan-radii-custom-values)
 
 ---
 
@@ -441,6 +442,7 @@ class DesignConfig:
     r_sag:                  float = 1500.0
     max_radius:             float = 6000.0
     max_pente:              float = 6.0
+    r_plan_min:             float = 425.0    # min horizontal radius, § 17.2 (TO-CONFIRM)
     min_tangent_length:     float = 120.0    # min distance between PVIs
     min_straight_tangent:   float = 50.0     # min STRAIGHT between curve ends (C6)
     max_grade_change:       float = 0.005
@@ -968,3 +970,43 @@ The values below live in `frontends/react/src/config.ts`, each marked `TO-CONFIR
 | `NEWSLETTER_SIGNUP_URL` | `https://beam-stack.com/#subscribe-form` (today's `ContactFooter.tsx` link) |
 
 The SPA's logic in § 16.2–§ 16.4 is unit-tested with `vitest`, run by `scripts/verify.sh`.
+
+---
+
+## 17. V 1.1.0 (part 1) — cited REFT figures, plan radii, custom values
+
+Scope: M-roaddesigner-04. The engine's REFT figures become a cited table, the tracé en plan is checked against
+a per-category minimum radius, and every value that departs from its preset is flagged on every output. Labels
+stay French (§ 11); figures go in `config.py` (§ 6), never in a business module.
+
+### 17.1 The cited REFT table
+
+- `config.py` holds `REFT_EDITION` (the cited edition, a string) and `REFT_TABLE`: per category, each REFT figure
+  with its value and its `source` (the edition's table or article). The figures are `design_speed`, `r_summit`,
+  `r_sag`, `max_pente`, `min_tangent_length`, `min_straight_tangent` and `r_plan_min` (§ 17.2).
+- `REFT_CAT_1/2/3` and `get_preset()` are built from `REFT_TABLE`; their values are unchanged by this section.
+- An unconfirmed edition or source is the string `TO-CONFIRM`; the outputs then print
+  `REFT — édition non confirmée`, never the marker itself. The owner or a named engineer confirms each one
+  (the milestone's `owner:` check).
+
+### 17.2 Plan radius check
+
+- `DesignConfig.r_plan_min` (m) is the minimum horizontal radius of the category: `TO-CONFIRM` placeholders
+  CAT_1 `425`, CAT_2 `240`, CAT_3 `120` (the ARP minimum absolu at each band's top speed, not a REFT citation).
+- Every `ArcSegment` with `|radius| < r_plan_min` adds one warning naming its PK range, its radius and the
+  minimum, e.g. `Rayon en plan R=200 m < Rmin 425 m (REFT CAT_1), PK 1+200 à 1+350`.
+
+### 17.3 Custom values
+
+- A value is custom when a `REFT_TABLE` figure on the `DesignConfig` differs from its category's preset.
+- Each custom value adds one warning naming the field, the value used and the REFT value, e.g.
+  `Valeur personnalisée : r_summit = 2500 (REFT CAT_1 : 3000)`.
+
+### 17.4 Where they show
+
+- § 17.2 and § 17.3 warnings join `design.tangent_warnings`, so the XLSX `Avertissements REFT` sheet, the PDF
+  cover's warning count, the API's `warnings` and the SPA's job panel carry them with no new path.
+- The XLSX, both PDF covers and the DXF cartouche name the cited edition (§ 17.1) and, when any value is
+  custom, `Valeurs hors REFT : n` with n the count.
+- The backend's `DesignConfigIn` and the SPA's form expose `r_plan_min`; the frozen Streamlit app takes the
+  preset value unchanged (§ 15).
