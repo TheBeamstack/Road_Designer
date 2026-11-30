@@ -3,8 +3,8 @@
 Road-Designer (Beamstack Community License 1.1) is built on the third-party
 packages listed below. Each is distributed by its own authors under its own
 license; none is owned by Beamstack. All but one test-only package are
-**permissive** licenses (MIT, BSD-3-Clause, Apache-2.0, or the BSD-style
-Matplotlib License), which is what allows the combined work to be offered under the Beamstack Community
+**permissive** licenses (MIT, BSD-3-Clause, Apache-2.0, the BSD-style
+Matplotlib License, or OFL-1.1 for the bundled font files), which is what allows the combined work to be offered under the Beamstack Community
 License. The full license text of each package ships inside that package's
 distribution (e.g. its `*.dist-info/` or `node_modules/<pkg>/LICENSE`).
 
@@ -49,6 +49,9 @@ the license of each project applies to whatever compatible version is installed.
 | react-dom | `^18.3.1` | MIT License | `MIT` |
 | clsx | `^2.1.1` | MIT License | `MIT` |
 | tailwind-merge | `^2.5.4` | MIT License | `MIT` |
+| @fontsource/archivo | `^5.3.0` | SIL Open Font License 1.1 (font files) | `OFL-1.1` |
+| @fontsource/ibm-plex-sans | `^5.3.0` | SIL Open Font License 1.1 (font files) | `OFL-1.1` |
+| @fontsource/ibm-plex-mono | `^5.3.0` | SIL Open Font License 1.1 (font files) | `OFL-1.1` |
 | vite | `^5.4.10` | MIT License | `MIT` |
 | @vitejs/plugin-react | `^4.3.3` | MIT License | `MIT` |
 | tailwindcss | `^3.4.14` | MIT License | `MIT` |
@@ -67,6 +70,10 @@ the license of each project applies to whatever compatible version is installed.
   file-level), is unmodified test tooling and is not in the SPA's `dist/` build
   output, so relicensing the larger work under the Beamstack Community License
   is unobstructed.
+- The **OFL-1.1 font files** (Archivo, IBM Plex Sans, IBM Plex Mono) ship
+  unmodified in the SPA's `dist/`; OFL-1.1 keeps only the fonts themselves under
+  its terms and lets them be bundled with software under any licence, so it does
+  not reach the Beamstack-licensed code.
 - **Apache-2.0 components** (streamlit, python-multipart, typescript) require
   their `NOTICE` (if any) and license to be preserved on redistribution — this
   file plus the packages' bundled license texts satisfy that.
