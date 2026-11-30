@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // SPDX-License-Identifier: LicenseRef-BCL-1.1
 // SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -95,8 +95,10 @@ describe("§16.5 privacy notice", () => {
     expect(links.some((a) => a.closest('[data-testid="consent-banner"]'))).toBe(true);
   });
 
-  it("ships the Cloudflare Pages SPA fallback", () => {
-    const lines = readFileSync(repo("frontends/react/public/_redirects"), "utf8").split("\n");
-    expect(lines).toContain("/* /index.html 200");
+  it("relies on the Worker's SPA fallback in wrangler.toml, with no _redirects", () => {
+    expect(existsSync(repo("frontends/react/public/_redirects"))).toBe(false);
+    const toml = readFileSync(repo("frontends/react/wrangler.toml"), "utf8");
+    const assets = toml.split(/^\[/m).find((s) => s.startsWith("assets]"));
+    expect(assets).toMatch(/^not_found_handling\s*=\s*"single-page-application"\s*$/m);
   });
 });

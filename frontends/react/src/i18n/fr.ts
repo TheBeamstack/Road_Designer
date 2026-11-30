@@ -195,7 +195,7 @@ export const fr: Record<MessageKey, string> = {
   "privacy.local":
     "Rien dans ces entrées ne quitte votre navigateur : elles ne sont jamais envoyées à un serveur et ne contiennent aucun identifiant. Effacer les données de ce site dans votre navigateur les supprime.",
   "privacy.uploads":
-    "Les fichiers que vous téléversez (axe et terrain) sont envoyés au backend de Road Designer pour produire vos livrables. Ils ne sont pas conservés : ils sont supprimés avec leur tâche 30 minutes après son envoi, ainsi que les fichiers générés.",
+    "Les fichiers que vous téléversez (axe et terrain) sont envoyés au backend de Road Designer pour produire vos livrables. Ils ne sont pas conservés : ils sont supprimés avec leur tâche au premier nettoyage après ses 30 minutes, ainsi que les fichiers générés.",
   "privacy.back": "← Retour à Road Designer",
 
   "footer.privacy": "Politique de confidentialité",

@@ -196,7 +196,7 @@ export const en = {
   "privacy.local":
     "Nothing in these entries leaves your browser: they are never sent to any server and carry no identifier. Clearing this site's data in your browser removes them.",
   "privacy.uploads":
-    "The files you upload (alignment and terrain) are sent to the Road Designer backend to produce your deliverables. They are not kept: they are dropped with their job 30 minutes after it is submitted, together with the generated files.",
+    "The files you upload (alignment and terrain) are sent to the Road Designer backend to produce your deliverables. They are not kept: they are dropped with their job at the first cleanup after it is 30 minutes old, together with the generated files.",
   "privacy.back": "← Back to Road Designer",
 
   "footer.privacy": "Privacy notice",

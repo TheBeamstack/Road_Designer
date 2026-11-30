@@ -37,7 +37,7 @@ export default function App() {
       <Header />
 
       <main className="mx-auto mt-6 max-w-6xl px-6 pb-10">
-        {/* The one route besides "/"; Cloudflare serves index.html for it via public/_redirects. */}
+        {/* The one route besides "/"; the Worker serves index.html for it via wrangler.toml's not_found_handling. */}
         {window.location.pathname === "/privacy" ? (
           <PrivacyNotice />
         ) : (
