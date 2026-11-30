@@ -4,11 +4,11 @@ next: builder (any) — T-017
 
 ## Claims
 
-none
+- T-016 zayd on task/T-016-the-spa-serves-its-own-fr-en-privacy-not
 
 ## Review
 
-- T-016 PR #33 by zayd — reviewer (any): PR #33
+none
 
 ## Awaiting approval (R93)
 

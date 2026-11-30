@@ -19,7 +19,7 @@
 | T-013 | done | A FR/EN consent banner shows before anything is stored, and only rd.consent is written until the visitor accepts | frontend | any | normal | T-010 |
 | T-014 | done | Under consent only, the browser keeps its own anonymous count of visits and finished generations in rd.usage | frontend | any | normal | T-013 |
 | T-015 | done | A repeat user's deliverable download first shows a FR/EN newsletter ask whose both buttons still download | frontend | any | normal | T-012, T-014 |
-| T-016 | review | The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner | frontend | any | normal | T-013 |
+| T-016 | claimed | The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner | frontend | any | normal | T-013 |
 | T-017 | ready | The SPA's vitest moves from 2.1.9 to 4.1.11 with a package-lock.json that npm ci accepts, while the app still builds on Vite 5 | frontend | any | normal | — |
 | T-018 | ready | The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API | frontend | any | normal | — |
 

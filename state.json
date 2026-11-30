@@ -713,7 +713,7 @@
     "title": "The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "claimed"
   },
   "T-017": {
    "approved": "",
