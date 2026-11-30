@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (any) — T-018
+next: nothing
 
 ## Claims
 
-none
+- T-018 zayd on task/T-018-the-spa-self-hosts-its-fonts-so-a-first
 
 ## Review
 

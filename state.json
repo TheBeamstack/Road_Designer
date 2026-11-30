@@ -786,8 +786,8 @@
   "T-018": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-018-the-spa-self-hosts-its-fonts-so-a-first",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -808,7 +808,7 @@
     "title": "The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   }
  },
  "schema": 1
