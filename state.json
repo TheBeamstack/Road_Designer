@@ -253,7 +253,8 @@
    "harm": "none",
    "id": "disc:2",
    "main": "f84ef619e48bd67e54aa7980c52a30a99135c47f",
-   "status": "parked",
+   "pr": 35,
+   "status": "closed",
    "text": "vitest ^2.1.9 (MIT, devDependency added by T-009) has no row in THIRD-PARTY-NOTICES.md; happy-dom has one, so the file is inconsistent about dev-only deps",
    "where": "THIRD-PARTY-NOTICES.md"
   },
