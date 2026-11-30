@@ -4,11 +4,11 @@ next: builder (any) — T-018
 
 ## Claims
 
-- T-017 zayd on task/T-017-the-spa-s-vitest-moves-from-2-1-9-to-4-1
+none
 
 ## Review
 
-none
+- T-017 PR #35 by zayd — reviewer (any): PR #35
 
 ## Awaiting approval (R93)
 
