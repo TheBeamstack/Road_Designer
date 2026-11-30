@@ -122,7 +122,7 @@
   },
   "B-20261130-02": {
    "by": "hmdnah",
-   "cleared": "-",
+   "cleared": "2026-11-30T05:10Z",
    "item": "T-017",
    "key": "t017-vitest4-gitpath",
    "need": "builder: zayd make bash scripts/verify.sh pass for T-017 from a checkout under a .git/ directory (agent_merge.py runs it in .git/agent-gate/), then finish T-017 --continue",
