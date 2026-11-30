@@ -260,6 +260,7 @@
 - 2026-11-29 disc:3 parked frontends/react/tests/jobStatus.test.ts:69 — The §16.1 literal-scan test drops any JSX text containing = ; ( ) & |, so a reintroduced literal like 'Molette = zoom · glisser = déplacer' passes (hmdnah review of PR #29). (harm: none, by brahim)
 - 2026-11-29 disc:4 row T-018 frontends/react/index.html — index.html loads Google Fonts stylesheets, sending each visitor's IP to Google before any consent; §16.2 promises no third-party load (zayd, PR #30). (harm: legal, by brahim)
 - 2026-11-30 disc:5 parked docs/INVARIANTS.md:204 — docs/INVARIANTS.md and CLAUDE.md §3/§15 still name Cloudflare Pages as the SPA host and call wrangler.toml a Cloudflare Pages config, while wrangler.toml configures a Worker with [assets] and §16.5 (PR #34) now names the Worker's SPA fallback (harm: none, by hmdnah)
+- 2026-11-30 disc:6 parked THIRD-PARTY-NOTICES.md — frontends/react/package-lock.json carries caniuse-lite (CC-BY-4.0, dev-only via autoprefixer/browserslist), which THIRD-PARTY-NOTICES.md does not list, though CLAUDE.md §11 asks for an entry for each non-permissive dependency (harm: none, by hmdnah)
 
 ## Parked
 
