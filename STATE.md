@@ -1,14 +1,14 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: nothing
+next: reviewer (any): PR #36 — T-018
 
 ## Claims
 
-- T-018 zayd on task/T-018-the-spa-self-hosts-its-fonts-so-a-first
+none
 
 ## Review
 
-none
+- T-018 PR #36 by zayd — reviewer (any): PR #36
 
 ## Awaiting approval (R93)
 
