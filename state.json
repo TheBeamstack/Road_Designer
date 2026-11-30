@@ -701,7 +701,7 @@
     "B-20261130-01"
    ],
    "branch": "task/T-016-the-spa-serves-its-own-fr-en-privacy-not",
-   "holder": "",
+   "holder": "zayd",
    "pr": 33,
    "released": [
     {
@@ -732,7 +732,7 @@
     "title": "The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-017": {
    "approved": "",
