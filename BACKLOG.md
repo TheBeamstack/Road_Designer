@@ -212,15 +212,16 @@
 - milestone: M-roaddesigner-03
 
 ### T-016 — The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner
-- outcome: a /privacy route renders a FR/EN notice naming rd.consent and rd.usage and their fields, stating that nothing in them leaves the browser and that uploaded files are processed by the backend and dropped with their job after 30 minutes, and public/_redirects gives Cloudflare Pages its SPA fallback
+- outcome: a /privacy route renders a FR/EN notice naming rd.consent and rd.usage and their fields, stating that nothing in them leaves the browser and that uploaded files are processed by the backend and dropped with their job after 30 minutes, served by the Worker's SPA fallback in wrangler.toml
 - implements: docs/INVARIANTS.md §16.5 (Privacy notice); §15 (30-minute job TTL)
-- done-when: frontends/react/public/_redirects contains the line /* /index.html 200 and npm run build copies it into dist/
+- done-when: frontends/react/public/_redirects does not exist and frontends/react/wrangler.toml keeps [assets] not_found_handling = "single-page-application", pinned by a vitest test
 - done-when: a vitest test pins that with window.location.pathname /privacy the app renders the notice and not the design form, and that / renders the form
 - done-when: a vitest test pins that the rendered notice names rd.consent and rd.usage in both languages and states the 30-minute job lifetime, the figure matching backend/app/jobs.py's TTL
 - done-when: SiteFooter.tsx and the consent banner each link to /privacy, pinned by a test
 - done-when: the notice's EN and FR text is marked TO-CONFIRM in en.ts and fr.ts, pending the owner's wording approval
 - done-when: no routing library is added: package.json dependencies are unchanged
 - done-when: bash scripts/verify.sh is green
+- done-when: the PR's Workers Builds: road-designer check is green
 - verify: bash scripts/verify.sh
 - depends-on: T-013 · area: frontend · machine: any · risk: normal
 - milestone: M-roaddesigner-03
