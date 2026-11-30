@@ -808,7 +808,7 @@
     "title": "The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   }
  },
  "schema": 1
