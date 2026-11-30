@@ -950,7 +950,7 @@ and every deliverable (DXF, XLSX, both PDFs) are untouched: **drawings and files
 
 ### 16.5 Privacy notice
 
-- `/privacy` on the SPA (Cloudflare Pages SPA fallback in `public/_redirects`), FR/EN, linked from the site
+- `/privacy` on the SPA (served by the Worker's SPA fallback, `wrangler.toml` `[assets] not_found_handling`; no `_redirects`), FR/EN, linked from the site
   footer and the consent banner. It names each `localStorage` key of § 16.2–§ 16.3, says nothing leaves the
   browser, and says uploaded files are processed by the backend and dropped with their job after 30 minutes
   (§ 15). Its wording, the banner's and the ask's are approved by the owner before release.
