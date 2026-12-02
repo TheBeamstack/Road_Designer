@@ -63,3 +63,17 @@
 - expires: 2026-12-09
 - ANSWER:
 - answered: -
+
+## P-20261202-02 Starting the next approved milestone without asking
+- opened: 2026-12-02T22:05Z
+- by: brahim
+- item: next-milestone
+- asks: whether the lane starts the next approved milestone on its own once every row of the current one is merged and only your checks and tags remain
+- context: Twice now (D-20261127-02, D-20261130-01) the lane asked whether to start the next milestone while the previous one waited only on your owner checks and its tag; you answered continue once and the other is pending.
+    start-next: the steward cuts the next approved milestone's rows as soon as the current one's are merged; your checks, tags and any TO-CONFIRM wording stay yours, and the lane no longer asks this question.
+    ask-first: the lane keeps opening one question per milestone, as today.
+- options: start-next | ask-first
+- default-if-silent: start-next
+- expires: 2026-12-09
+- ANSWER:
+- answered: -
