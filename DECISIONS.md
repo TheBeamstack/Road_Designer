@@ -49,3 +49,17 @@
 - directions-read: none in force
 - ANSWER:
 - answered: -
+
+## P-20261202-01 The order of the approved milestones after V1.1.0 part 1
+- opened: 2026-12-02T22:05Z
+- by: brahim
+- item: milestone-order
+- asks: the order the lane builds its approved milestones once M-roaddesigner-04 is done
+- context: docs/MILESTONES.toml lists, approved 2026-11-01: 05 clothoids and dévers, 06 LandXML import and sight distance (V1.1.0), then 07 ICTAAL/ARP presets, 08 pavement design, 09 IFC 4.3 (V1.2.0), then 10 culverts, 11 multi-tracé comparison (V1.3.0).
+    as-listed: the lane builds them in that order, one milestone at a time, and never asks you which comes next.
+    other: you name a different order in free-text, e.g. IFC before pavement design; the lane follows it.
+- options: as-listed | other
+- default-if-silent: as-listed
+- expires: 2026-12-09
+- ANSWER:
+- answered: -
