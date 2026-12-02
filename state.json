@@ -372,6 +372,51 @@
     ]
    ],
    "title": "Starting the next approved milestone without asking"
+  },
+  "P-20261202-03": {
+   "fields": [
+    [
+     "opened",
+     "2026-12-02T22:05Z"
+    ],
+    [
+     "by",
+     "brahim"
+    ],
+    [
+     "item",
+     "unconfirmed-figures"
+    ],
+    [
+     "asks",
+     "whether the lane keeps building with an unconfirmed engineering figure marked TO-CONFIRM, or holds the milestone until you or a named engineer confirm it"
+    ],
+    [
+     "context",
+     "M-roaddesigner-04 cites the REFT edition and minimum plan radii (placeholders 425 / 240 / 120 m, taken from ARP); M-07, M-08 and M-10 will cite ICTAAL, ARP, a pavement catalogue and a culvert method the same way.\n  ship-marked: the figure goes in config.py marked TO-CONFIRM, outputs print that it is unconfirmed (e.g. 'REFT — édition non confirmée'), and the milestone stays open until you confirm it; building never waits.\n  hold: no row that uses an unconfirmed figure is cut until it is confirmed."
+    ],
+    [
+     "options",
+     "ship-marked | hold"
+    ],
+    [
+     "default-if-silent",
+     "ship-marked"
+    ],
+    [
+     "expires",
+     "2026-12-09"
+    ],
+    [
+     "ANSWER",
+     ""
+    ],
+    [
+     "answered",
+     "-"
+    ]
+   ],
+   "title": "Engineering figures without a confirmed source"
   }
  },
  "discovered": [],
