@@ -1088,7 +1088,7 @@
     "title": "Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-022": {
    "approved": "",
