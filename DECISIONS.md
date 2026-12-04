@@ -62,7 +62,7 @@
 - default-if-silent: as-listed
 - expires: 2026-12-09
 - ANSWER: as-listed
-- answered: -
+- answered: 2026-12-04T15:05Z
 
 ## P-20261202-02 Starting the next approved milestone without asking
 - opened: 2026-12-02T22:05Z
