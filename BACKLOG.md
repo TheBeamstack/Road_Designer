@@ -25,6 +25,7 @@
 | T-019 | ready | config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min | backend | any | normal | — |
 | T-020 | blocked | Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum | backend | any | normal | T-019 |
 | T-021 | blocked | Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning | backend | any | normal | T-019 |
+| T-022 | blocked | The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n | backend | any | normal | T-021 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -294,6 +295,17 @@
 - depends-on: T-019 · area: backend · machine: any · risk: normal
 - milestone: M-roaddesigner-04
 - from: D-20261130-01
+
+### T-022 — The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n
+- outcome: excel_export.py, pdf_direct.py's cover and dxf_export.py's cartouche print the config.py edition label and, when the custom-value count n > 0, the line 'Valeurs hors REFT : n'
+- implements: docs/INVARIANTS.md §17.4 (second bullet), §17.1 (third bullet: never the bare marker), §9 (cover page), §8 (every entity on a named layer)
+- done-when: with the edition TO-CONFIRM, the XLSX, the text of both PDF covers and the DXF cartouche each contain 'REFT — édition non confirmée' and none contains 'TO-CONFIRM', asserted by tests reading the written files
+- done-when: with one custom value, each of the four outputs contains 'Valeurs hors REFT : 1'; with none, none contains 'Valeurs hors REFT', asserted by tests
+- done-when: the new DXF text sits on the CARTOUCHE layer, asserted by a test
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-021 · area: backend · machine: any · risk: normal
+- milestone: M-roaddesigner-04
 
 ## Discovered
 

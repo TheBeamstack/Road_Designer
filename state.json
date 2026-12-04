@@ -490,7 +490,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 22,
+ "next_id": 23,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1074,6 +1074,31 @@
     "outcome": "the build appends to design.tangent_warnings one warning per REFT_TABLE figure whose DesignConfig value differs from the preset of cfg.road_category, shaped 'Valeur personnalisée : r_summit = 2500 (REFT CAT_1 : 3000)', and exposes the count of custom values to the exporters",
     "risk": "normal",
     "title": "Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-022": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-021",
+    "done_when": [
+     "with the edition TO-CONFIRM, the XLSX, the text of both PDF covers and the DXF cartouche each contain 'REFT — édition non confirmée' and none contains 'TO-CONFIRM', asserted by tests reading the written files",
+     "with one custom value, each of the four outputs contains 'Valeurs hors REFT : 1'; with none, none contains 'Valeurs hors REFT', asserted by tests",
+     "the new DXF text sits on the CARTOUCHE layer, asserted by a test",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §17.4 (second bullet), §17.1 (third bullet: never the bare marker), §9 (cover page), §8 (every entity on a named layer)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-04",
+    "outcome": "excel_export.py, pdf_direct.py's cover and dxf_export.py's cartouche print the config.py edition label and, when the custom-value count n > 0, the line 'Valeurs hors REFT : n'",
+    "risk": "normal",
+    "title": "The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
