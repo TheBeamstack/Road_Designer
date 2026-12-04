@@ -1001,8 +1001,8 @@
   "T-019": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-019-config-py-cites-its-reft-figures-reft-ed",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1022,7 +1022,7 @@
     "title": "config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-020": {
    "approved": "",
