@@ -90,6 +90,8 @@ class DesignConfig:
     r_sag: float = 1500.0                # R_MIN_CUVETTE_NORMAL — CAT 1
     max_radius: float = 6000.0           # cap on chosen vertical curve radius
     max_pente: float = 6.0               # % — absolute max grade
+    r_plan_min: float = 425.0            # m — min horizontal radius, CAT 1
+                                         # (TO-CONFIRM, see REFT_TABLE)
     min_tangent_length: float = 120.0    # m — min distance between two PVIs
     min_straight_tangent: float = 50.0   # m — min STRAIGHT length between
                                          #     two adjacent vertical curve
@@ -176,35 +178,59 @@ class DesignConfig:
 # ─────────────────────────────────────────────────────────────────────────────
 # REFT presets (Moroccan Recueil d'Études Techniques Fondamentales)
 #
-#   CAT 1 — 80-100 km/h    R_summit ≥ 3000, R_sag ≥ 1500, pente ≤ 6 %
-#   CAT 2 — 60-80  km/h    R_summit ≥ 1500, R_sag ≥ 1000, pente ≤ 7 %
-#   CAT 3 — 40-60  km/h    R_summit ≥ 750,  R_sag ≥ 500,  pente ≤ 8 %
-#
-# Values below match REFT "normal" minima (not absolute). For mountain or
-# constrained sections the BET may relax to "absolute" minima — that decision
-# is left to the engineer via the UI.
+# REFT_TABLE is the one home of every REFT figure (INVARIANTS § 17.1): each is
+# {value, source}, the source naming the edition's table or article. An
+# unconfirmed edition or source is the exact string TO_CONFIRM; the owner or a
+# named engineer replaces it. Values match REFT "normal" minima (not absolute).
+# r_plan_min is the ARP minimum absolu at each band's top speed, a placeholder,
+# not a REFT citation (§ 17.2).
 # ─────────────────────────────────────────────────────────────────────────────
 
-REFT_CAT_1: DesignConfig = DesignConfig()  # defaults are CAT 1
+TO_CONFIRM = "TO-CONFIRM"
 
-REFT_CAT_2: DesignConfig = DesignConfig(
-    design_speed=70.0,
-    road_category="CAT_2",
-    r_summit=1500.0,
-    r_sag=1000.0,
-    max_pente=7.0,
-    min_tangent_length=100.0,
+REFT_EDITION: str = TO_CONFIRM
+
+REFT_FIGURES: Tuple[str, ...] = (
+    "design_speed",
+    "r_summit",
+    "r_sag",
+    "max_pente",
+    "min_tangent_length",
+    "min_straight_tangent",
+    "r_plan_min",
 )
 
-REFT_CAT_3: DesignConfig = DesignConfig(
-    design_speed=50.0,
-    road_category="CAT_3",
-    r_summit=750.0,
-    r_sag=500.0,
-    max_pente=8.0,
-    min_tangent_length=80.0,
-    min_straight_tangent=30.0,
-)
+
+def _figures(**values: float) -> Dict[str, Dict[str, Any]]:
+    return {name: {"value": values[name], "source": TO_CONFIRM} for name in REFT_FIGURES}
+
+
+REFT_TABLE: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "CAT_1": _figures(design_speed=90.0, r_summit=3000.0, r_sag=1500.0, max_pente=6.0,
+                      min_tangent_length=120.0, min_straight_tangent=50.0, r_plan_min=425.0),
+    "CAT_2": _figures(design_speed=70.0, r_summit=1500.0, r_sag=1000.0, max_pente=7.0,
+                      min_tangent_length=100.0, min_straight_tangent=50.0, r_plan_min=240.0),
+    "CAT_3": _figures(design_speed=50.0, r_summit=750.0, r_sag=500.0, max_pente=8.0,
+                      min_tangent_length=80.0, min_straight_tangent=30.0, r_plan_min=120.0),
+}
+
+
+def reft_edition_label() -> str:
+    """The edition label printed on outputs; never the bare TO_CONFIRM marker."""
+    edition = REFT_EDITION.strip()
+    if not edition or TO_CONFIRM in edition:
+        return "REFT — édition non confirmée"
+    return edition
+
+
+def _preset_from_table(category: str) -> DesignConfig:
+    figures = {name: fig["value"] for name, fig in REFT_TABLE[category].items()}
+    return DesignConfig(road_category=category, **figures)
+
+
+REFT_CAT_1: DesignConfig = _preset_from_table("CAT_1")
+REFT_CAT_2: DesignConfig = _preset_from_table("CAT_2")
+REFT_CAT_3: DesignConfig = _preset_from_table("CAT_3")
 
 
 def get_preset(name: str) -> DesignConfig:
