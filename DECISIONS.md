@@ -77,7 +77,7 @@
 - expires: 2026-12-09
 - ANSWER: start-next
 - free-text: owner 2026-12-04: start the next milestone on its own only when it is approved and in the approved order; ask only about milestones not yet approved or ordered
-- answered: -
+- answered: 2026-12-04T15:05Z
 
 ## P-20261202-03 Engineering figures without a confirmed source
 - opened: 2026-12-02T22:05Z
