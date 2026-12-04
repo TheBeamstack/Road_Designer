@@ -21,7 +21,7 @@ from scipy.interpolate import UnivariateSpline
 from scipy.optimize import Bounds, minimize
 
 from .axe_parser import AlignmentParser, ArcSegment
-from .config import DesignConfig
+from .config import REFT_TABLE, DesignConfig
 from .design_logic import VerticalAlignment
 from .geometry_engine import offset_points, rotate_points, rotate_vector
 from .mnt_engine import TerrainModel
@@ -41,6 +41,17 @@ def plan_radius_warnings(segments, cfg: DesignConfig) -> List[str]:
         f"{format_pk(seg.end_pk)}"
         for seg in segments
         if isinstance(seg, ArcSegment) and abs(seg.radius) < cfg.r_plan_min
+    ]
+
+
+def custom_value_warnings(cfg: DesignConfig) -> List[str]:
+    """One warning per REFT_TABLE figure differing from cfg's category preset (INVARIANTS § 17.3)."""
+    figures = REFT_TABLE.get(cfg.road_category, {})
+    return [
+        f"Valeur personnalisée : {name} = {getattr(cfg, name):g} "
+        f"(REFT {cfg.road_category} : {fig['value']:g})"
+        for name, fig in figures.items()
+        if getattr(cfg, name) != fig["value"]
     ]
 
 
@@ -150,6 +161,9 @@ class RoadDesign:
             cfg.min_straight_tangent
         )
         self.tangent_warnings += plan_radius_warnings(self.segments, cfg)
+        custom = custom_value_warnings(cfg)
+        self.custom_value_count = len(custom)
+        self.tangent_warnings += custom
         for w in self.tangent_warnings:
             print(f"REFT warning: {w}")
 
