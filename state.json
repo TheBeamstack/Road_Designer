@@ -490,7 +490,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 20,
+ "next_id": 21,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1020,6 +1020,33 @@
     "outcome": "road_designer/config.py holds REFT_EDITION and REFT_TABLE (per category: design_speed, r_summit, r_sag, max_pente, min_tangent_length, min_straight_tangent, r_plan_min, each with value and source), REFT_CAT_1/2/3 and get_preset() are built from it, and a helper returns the edition label printed on outputs",
     "risk": "normal",
     "title": "config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-020": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-019",
+    "done_when": [
+     "a test with an axe holding one arc below r_plan_min and one above gets exactly one plan-radius warning, naming that arc's radius, the minimum, the category and its PK range in the k+mmm form",
+     "a left-turn and a right-turn arc (positive and negative radius) below the minimum each warn, asserted by a test",
+     "the bundled samples/ build with REFT_CAT_1 yields the same warnings count it did at main bccb669 plus exactly the plan-radius warnings its arcs trigger, asserted by a test",
+     "the warning reaches the XLSX Avertissements REFT sheet, asserted by a test reading the written file",
+     "bash scripts/verify.sh is green"
+    ],
+    "from": "D-20261130-01",
+    "implements": "docs/INVARIANTS.md §17.2, §17.4 (first bullet: the warnings join design.tangent_warnings)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-04",
+    "outcome": "the build appends to design.tangent_warnings one warning per ArcSegment with |radius| < cfg.r_plan_min, shaped 'Rayon en plan R=200 m < Rmin 425 m (REFT CAT_1), PK 1+200 à 1+350'",
+    "risk": "normal",
+    "title": "Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
