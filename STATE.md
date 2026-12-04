@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (any) — T-023
+next: builder (box) — T-024
 
 ## Claims
 
-none
+- T-023 zayd on task/T-023-the-backend-s-designconfigin-and-the-spa
 
 ## Review
 

@@ -1118,8 +1118,8 @@
   "T-023": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-023-the-backend-s-designconfigin-and-the-spa",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -1139,7 +1139,7 @@
     "title": "The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-024": {
    "approved": "",
