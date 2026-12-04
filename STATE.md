@@ -4,11 +4,11 @@ next: builder (any) — T-021
 
 ## Claims
 
-- T-020 zayd on task/T-020-every-arc-of-the-trac-en-plan-below-its
+none
 
 ## Review
 
-none
+- T-020 PR #39 by zayd — reviewer (any): PR #39
 
 ## Awaiting approval (R93)
 
@@ -17,7 +17,7 @@ none
 ## BLOCKED
 
 - T-022 — depends on T-021 (ready)
-- T-023 — depends on T-020 (claimed)
+- T-023 — depends on T-020 (review)
 
 ## Open blockers
 
