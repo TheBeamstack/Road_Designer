@@ -24,6 +24,7 @@
 | T-018 | done | The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API | frontend | any | normal | — |
 | T-019 | ready | config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min | backend | any | normal | — |
 | T-020 | blocked | Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum | backend | any | normal | T-019 |
+| T-021 | blocked | Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning | backend | any | normal | T-019 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -275,6 +276,19 @@
 - done-when: a left-turn and a right-turn arc (positive and negative radius) below the minimum each warn, asserted by a test
 - done-when: the bundled samples/ build with REFT_CAT_1 yields the same warnings count it did at main bccb669 plus exactly the plan-radius warnings its arcs trigger, asserted by a test
 - done-when: the warning reaches the XLSX Avertissements REFT sheet, asserted by a test reading the written file
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-019 · area: backend · machine: any · risk: normal
+- milestone: M-roaddesigner-04
+- from: D-20261130-01
+
+### T-021 — Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning
+- outcome: the build appends to design.tangent_warnings one warning per REFT_TABLE figure whose DesignConfig value differs from the preset of cfg.road_category, shaped 'Valeur personnalisée : r_summit = 2500 (REFT CAT_1 : 3000)', and exposes the count of custom values to the exporters
+- implements: docs/INVARIANTS.md §17.3, §17.4 (first bullet)
+- done-when: a preset left unchanged adds no custom-value warning, for each of CAT_1, CAT_2 and CAT_3, asserted by a test
+- done-when: changing r_summit to 2500 on CAT_1 adds exactly one warning equal to 'Valeur personnalisée : r_summit = 2500 (REFT CAT_1 : 3000)', and a stricter value (r_summit = 3500) is flagged too, asserted by a test
+- done-when: a field not in REFT_TABLE (e.g. road_width) never adds a custom-value warning, asserted by a test
+- done-when: the custom-value count is readable from the RoadDesign by the exporters without recomputing it, asserted by a test
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-019 · area: backend · machine: any · risk: normal

@@ -490,7 +490,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 21,
+ "next_id": 22,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1047,6 +1047,33 @@
     "outcome": "the build appends to design.tangent_warnings one warning per ArcSegment with |radius| < cfg.r_plan_min, shaped 'Rayon en plan R=200 m < Rmin 425 m (REFT CAT_1), PK 1+200 à 1+350'",
     "risk": "normal",
     "title": "Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-021": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-019",
+    "done_when": [
+     "a preset left unchanged adds no custom-value warning, for each of CAT_1, CAT_2 and CAT_3, asserted by a test",
+     "changing r_summit to 2500 on CAT_1 adds exactly one warning equal to 'Valeur personnalisée : r_summit = 2500 (REFT CAT_1 : 3000)', and a stricter value (r_summit = 3500) is flagged too, asserted by a test",
+     "a field not in REFT_TABLE (e.g. road_width) never adds a custom-value warning, asserted by a test",
+     "the custom-value count is readable from the RoadDesign by the exporters without recomputing it, asserted by a test",
+     "bash scripts/verify.sh is green"
+    ],
+    "from": "D-20261130-01",
+    "implements": "docs/INVARIANTS.md §17.3, §17.4 (first bullet)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-04",
+    "outcome": "the build appends to design.tangent_warnings one warning per REFT_TABLE figure whose DesignConfig value differs from the preset of cfg.road_category, shaped 'Valeur personnalisée : r_summit = 2500 (REFT CAT_1 : 3000)', and exposes the count of custom values to the exporters",
+    "risk": "normal",
+    "title": "Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
