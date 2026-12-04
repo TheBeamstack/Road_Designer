@@ -1054,8 +1054,8 @@
   "T-021": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-021-every-reft-figure-on-the-designconfig-th",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1076,7 +1076,7 @@
     "title": "Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-022": {
    "approved": "",
