@@ -149,3 +149,37 @@ def test_status_reports_progress_fields(client, done_job):
     body = client.get(f"/designs/{done_job}").json()
     assert body["stage"] == "PDF profils en travers"
     assert body["page"] == body["pages"] > 0
+
+
+def test_r_plan_min_posted_reaches_the_plan_radius_warning(client, axe_path, terrain_path):
+    config = json.dumps({
+        "road_category": "CAT_1",
+        "r_plan_min": 1000,
+        "cartouche": {"company_name": "BeamStack Test"},
+    })
+    with open(axe_path, "rb") as af, open(terrain_path, "rb") as tf:
+        resp = client.post(
+            "/designs",
+            files={"axe": ("a.txt", af, "text/plain"), "terrain": ("t.csv", tf, "text/csv")},
+            data={"config": config},
+        )
+    assert resp.status_code == 202, resp.text
+    final = _wait_until_finished(client, resp.json()["job_id"])
+    assert final["status"] == "done", final
+    assert any("Rmin 1000 m" in w for w in final["warnings"]), final["warnings"]
+
+
+def test_omitted_r_plan_min_takes_the_category_preset(client, done_job):
+    from backend.app import jobs
+    from backend.app.schemas import DesignConfigIn
+    from road_designer.config import REFT_TABLE
+
+    # done_job's POST omits r_plan_min (valid_config_json, CAT_1).
+    assert jobs.get_job(done_job).cfg.r_plan_min == REFT_TABLE["CAT_1"]["r_plan_min"]["value"]
+    warnings = client.get(f"/designs/{done_job}").json()["warnings"]
+    assert any("Rmin 425 m" in w for w in warnings), warnings
+    for cat in ("CAT_2", "CAT_3"):
+        cfg = DesignConfigIn.model_validate({
+            "road_category": cat, "cartouche": {"company_name": "X"},
+        }).to_design_config()
+        assert cfg.r_plan_min == REFT_TABLE[cat]["r_plan_min"]["value"]

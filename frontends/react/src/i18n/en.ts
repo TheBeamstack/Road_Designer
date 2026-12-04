@@ -45,6 +45,8 @@ export const en = {
   "form.roadWidth.label": "Carriageway width (chaussée) [m]",
   "form.roadWidth.hint": "Used for the plan edges, the cross-sections and the earthworks.",
   "form.sampling.label": "Sampling step [m]",
+  "form.rPlanMin.label": "Minimum horizontal radius [m]",
+  "form.rPlanMin.hint": "Each plan arc below this radius adds a warning.",
 
   "form.vertical.title": "Vertical alignment (ligne rouge) — REFT minima",
   "form.rSummit.label": "Minimum crest radius (sommet) [m]",

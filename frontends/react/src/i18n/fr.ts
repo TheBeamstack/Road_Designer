@@ -44,6 +44,8 @@ export const fr: Record<MessageKey, string> = {
   "form.roadWidth.label": "Largeur de chaussée [m]",
   "form.roadWidth.hint": "Utilisée pour les bords en plan, les profils en travers et les cubatures.",
   "form.sampling.label": "Pas d'échantillonnage [m]",
+  "form.rPlanMin.label": "Rayon minimum en plan [m]",
+  "form.rPlanMin.hint": "Chaque arc du tracé sous ce rayon ajoute un avertissement.",
 
   "form.vertical.title": "Ligne rouge — minima REFT",
   "form.rSummit.label": "R minimum sommet [m]",

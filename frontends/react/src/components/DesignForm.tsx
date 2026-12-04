@@ -76,6 +76,7 @@ export function DesignForm({
       max_pente: preset.max_pente,
       min_tangent_length: preset.min_tangent_length,
       min_straight_tangent: preset.min_straight_tangent,
+      r_plan_min: preset.r_plan_min,
     });
   }
 
@@ -272,6 +273,14 @@ export function DesignForm({
               step={0.5}
               value={cfg.profile_sampling}
               onChange={(e) => patch({ profile_sampling: Number(e.target.value) })}
+            />
+            <Field
+              label={t("form.rPlanMin.label")}
+              type="number"
+              step={5}
+              value={cfg.r_plan_min ?? ""}
+              onChange={(e) => patch({ r_plan_min: Number(e.target.value) })}
+              hint={t("form.rPlanMin.hint")}
             />
           </Section>
 
