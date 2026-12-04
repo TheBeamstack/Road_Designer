@@ -331,6 +331,7 @@
 - depends-on: — · area: backend · machine: box · risk: normal
 - note: Unblocks PR #40 (T-021), B-20261204-01; after merge, PR #40's CI must re-run before agent_merge.py
 - milestone: M-roaddesigner-04
+- repair: ci 47413089014
 
 ## Discovered
 

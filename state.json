@@ -1159,6 +1159,7 @@
     "milestone": "M-roaddesigner-04",
     "note": "Unblocks PR #40 (T-021), B-20261204-01; after merge, PR #40's CI must re-run before agent_merge.py",
     "outcome": "A fresh pip install of backend/requirements.txt resolves a fastapi without the fastapi/telemetry get_logger() TypeError seen in CI run 47411317033, and CI verify passes on PR #40 and main",
+    "repair": "ci 47413089014",
     "risk": "normal",
     "title": "backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install",
     "verify": "bash scripts/verify.sh"
