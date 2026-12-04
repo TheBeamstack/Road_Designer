@@ -490,7 +490,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 23,
+ "next_id": 24,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1099,6 +1099,32 @@
     "outcome": "excel_export.py, pdf_direct.py's cover and dxf_export.py's cartouche print the config.py edition label and, when the custom-value count n > 0, the line 'Valeurs hors REFT : n'",
     "risk": "normal",
     "title": "The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-023": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-020",
+    "done_when": [
+     "a backend test POSTs r_plan_min = 1000 with the bundled samples and the job's warnings include a plan-radius warning naming Rmin 1000 m",
+     "omitting r_plan_min in the POST gives the category preset value, asserted by a backend test",
+     "the SPA form shows r_plan_min, its label exists in both src/i18n/en.ts and src/i18n/fr.ts, and switching category resets it to that category's preset, asserted by a vitest test",
+     "git diff main -- frontends/streamlit/ is empty",
+     "bash scripts/verify.sh is green"
+    ],
+    "implements": "docs/INVARIANTS.md §17.4 (third bullet), §16.1 (every UI string in src/i18n/en.ts and fr.ts), §15 (Streamlit frozen)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-04",
+    "outcome": "backend/app/schemas.py DesignConfigIn carries r_plan_min into DesignConfig, and the React form has an r_plan_min field with FR/EN labels that follows the category preset; the frozen Streamlit app is untouched",
+    "risk": "normal",
+    "title": "The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

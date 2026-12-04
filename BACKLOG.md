@@ -26,6 +26,7 @@
 | T-020 | blocked | Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum | backend | any | normal | T-019 |
 | T-021 | blocked | Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning | backend | any | normal | T-019 |
 | T-022 | blocked | The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n | backend | any | normal | T-021 |
+| T-023 | blocked | The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category | frontend | any | normal | T-020 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -305,6 +306,18 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-021 · area: backend · machine: any · risk: normal
+- milestone: M-roaddesigner-04
+
+### T-023 — The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category
+- outcome: backend/app/schemas.py DesignConfigIn carries r_plan_min into DesignConfig, and the React form has an r_plan_min field with FR/EN labels that follows the category preset; the frozen Streamlit app is untouched
+- implements: docs/INVARIANTS.md §17.4 (third bullet), §16.1 (every UI string in src/i18n/en.ts and fr.ts), §15 (Streamlit frozen)
+- done-when: a backend test POSTs r_plan_min = 1000 with the bundled samples and the job's warnings include a plan-radius warning naming Rmin 1000 m
+- done-when: omitting r_plan_min in the POST gives the category preset value, asserted by a backend test
+- done-when: the SPA form shows r_plan_min, its label exists in both src/i18n/en.ts and src/i18n/fr.ts, and switching category resets it to that category's preset, asserted by a vitest test
+- done-when: git diff main -- frontends/streamlit/ is empty
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: T-020 · area: frontend · machine: any · risk: normal
 - milestone: M-roaddesigner-04
 
 ## Discovered
