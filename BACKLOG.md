@@ -22,6 +22,7 @@
 | T-016 | done | The SPA serves its own FR/EN privacy notice at /privacy, linked from the footer and the consent banner | frontend | any | normal | T-013 |
 | T-017 | done | The SPA's vitest moves from 2.1.9 to 4.1.11 with a package-lock.json that npm ci accepts, while the app still builds on Vite 5 | frontend | any | normal | — |
 | T-018 | done | The SPA self-hosts its fonts, so a first page load contacts no origin but its own and the API | frontend | any | normal | — |
+| T-019 | ready | config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min | backend | any | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -252,6 +253,19 @@
 - note: diagnosis 2026-11-29: index.html:12-17 is the only third-party load; package.json has no @fontsource dependency
 - milestone: M-roaddesigner-03
 - from: disc:4
+
+### T-019 — config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min
+- outcome: road_designer/config.py holds REFT_EDITION and REFT_TABLE (per category: design_speed, r_summit, r_sag, max_pente, min_tangent_length, min_straight_tangent, r_plan_min, each with value and source), REFT_CAT_1/2/3 and get_preset() are built from it, and a helper returns the edition label printed on outputs
+- implements: docs/INVARIANTS.md §17.1, §17.2 (first bullet: r_plan_min placeholders), §6 (DesignConfig is the sole configuration contract)
+- done-when: REFT_TABLE has CAT_1, CAT_2 and CAT_3, each with the seven figures of §17.1 as {value, source}; an unconfirmed edition or source is the exact string TO-CONFIRM
+- done-when: every field of REFT_CAT_1, REFT_CAT_2 and REFT_CAT_3 other than the new r_plan_min equals its value at main bccb669, asserted by a test
+- done-when: DesignConfig.r_plan_min defaults to 425.0 and get_preset gives 425 / 240 / 120 for CAT_1 / CAT_2 / CAT_3, each marked TO-CONFIRM in config.py
+- done-when: a config.py function returns 'REFT — édition non confirmée' while REFT_EDITION is TO-CONFIRM and the edition string otherwise, and no output can print the bare TO-CONFIRM marker through it, asserted by a test
+- done-when: bash scripts/verify.sh is green
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: any · risk: normal
+- milestone: M-roaddesigner-04
+- from: D-20261130-01
 
 ## Discovered
 

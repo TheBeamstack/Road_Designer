@@ -490,7 +490,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 19,
+ "next_id": 20,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -997,6 +997,32 @@
     "verify": "bash scripts/verify.sh"
    },
    "status": "done"
+  },
+  "T-019": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "done_when": [
+     "REFT_TABLE has CAT_1, CAT_2 and CAT_3, each with the seven figures of §17.1 as {value, source}; an unconfirmed edition or source is the exact string TO-CONFIRM",
+     "every field of REFT_CAT_1, REFT_CAT_2 and REFT_CAT_3 other than the new r_plan_min equals its value at main bccb669, asserted by a test",
+     "DesignConfig.r_plan_min defaults to 425.0 and get_preset gives 425 / 240 / 120 for CAT_1 / CAT_2 / CAT_3, each marked TO-CONFIRM in config.py",
+     "a config.py function returns 'REFT — édition non confirmée' while REFT_EDITION is TO-CONFIRM and the edition string otherwise, and no output can print the bare TO-CONFIRM marker through it, asserted by a test",
+     "bash scripts/verify.sh is green"
+    ],
+    "from": "D-20261130-01",
+    "implements": "docs/INVARIANTS.md §17.1, §17.2 (first bullet: r_plan_min placeholders), §6 (DesignConfig is the sole configuration contract)",
+    "machine": "any",
+    "milestone": "M-roaddesigner-04",
+    "outcome": "road_designer/config.py holds REFT_EDITION and REFT_TABLE (per category: design_speed, r_summit, r_sag, max_pente, min_tangent_length, min_straight_tangent, r_plan_min, each with value and source), REFT_CAT_1/2/3 and get_preset() are built from it, and a helper returns the edition label printed on outputs",
+    "risk": "normal",
+    "title": "config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
   }
  },
  "schema": 1
