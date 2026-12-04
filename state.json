@@ -1139,7 +1139,7 @@
     "title": "The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-024": {
    "approved": "",
