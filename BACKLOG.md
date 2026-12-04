@@ -27,6 +27,7 @@
 | T-021 | review | Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning | backend | any | normal | T-019 |
 | T-022 | blocked | The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n | backend | any | normal | T-021 |
 | T-023 | ready | The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category | frontend | any | normal | T-020 |
+| T-024 | ready | backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -318,6 +319,17 @@
 - done-when: bash scripts/verify.sh is green
 - verify: bash scripts/verify.sh
 - depends-on: T-020 · area: frontend · machine: any · risk: normal
+- milestone: M-roaddesigner-04
+
+### T-024 — backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install
+- outcome: A fresh pip install of backend/requirements.txt resolves a fastapi without the fastapi/telemetry get_logger() TypeError seen in CI run 47411317033, and CI verify passes on PR #40 and main
+- implements: CLAUDE.md § 15 (backend/requirements.txt pinned), § 10 rule 4 (requirements pinned)
+- done-when: backend/requirements.txt's fastapi line has an upper bound that excludes the first fastapi release shipping fastapi/telemetry/_asgi.py with the get_logger() call that raises in CI run 47411317033, with a one-line comment naming why
+- done-when: the CI verify job passes on this task's PR (a fresh install, not a cached venv)
+- done-when: bash scripts/verify.sh passes locally
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- note: Unblocks PR #40 (T-021), B-20261204-01; after merge, PR #40's CI must re-run before agent_merge.py
 - milestone: M-roaddesigner-04
 
 ## Discovered
