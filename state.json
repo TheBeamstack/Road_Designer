@@ -1049,7 +1049,7 @@
     "title": "Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-021": {
    "approved": "",

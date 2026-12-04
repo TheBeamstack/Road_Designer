@@ -8,7 +8,7 @@ none
 
 ## Review
 
-- T-020 PR #39 by zayd — reviewer (any): PR #39
+none
 
 ## Awaiting approval (R93)
 
@@ -17,7 +17,6 @@ none
 ## BLOCKED
 
 - T-022 — depends on T-021 (ready)
-- T-023 — depends on T-020 (review)
 
 ## Open blockers
 
