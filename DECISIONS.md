@@ -75,7 +75,8 @@
 - options: start-next | ask-first
 - default-if-silent: start-next
 - expires: 2026-12-09
-- ANSWER:
+- ANSWER: start-next
+- free-text: owner 2026-12-04: start the next milestone on its own only when it is approved and in the approved order; ask only about milestones not yet approved or ordered
 - answered: -
 
 ## P-20261202-03 Engineering figures without a confirmed source

@@ -364,7 +364,11 @@
     ],
     [
      "ANSWER",
-     ""
+     "start-next"
+    ],
+    [
+     "free-text",
+     "owner 2026-12-04: start the next milestone on its own only when it is approved and in the approved order; ask only about milestones not yet approved or ordered"
     ],
     [
      "answered",
