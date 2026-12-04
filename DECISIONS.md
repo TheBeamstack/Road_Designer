@@ -61,7 +61,7 @@
 - options: as-listed | other
 - default-if-silent: as-listed
 - expires: 2026-12-09
-- ANSWER:
+- ANSWER: as-listed
 - answered: -
 
 ## P-20261202-02 Starting the next approved milestone without asking
