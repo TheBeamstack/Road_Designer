@@ -20,11 +20,28 @@ import numpy as np
 from scipy.interpolate import UnivariateSpline
 from scipy.optimize import Bounds, minimize
 
-from .axe_parser import AlignmentParser
+from .axe_parser import AlignmentParser, ArcSegment
 from .config import DesignConfig
 from .design_logic import VerticalAlignment
 from .geometry_engine import offset_points, rotate_points, rotate_vector
 from .mnt_engine import TerrainModel
+
+
+def format_pk(pk: float) -> str:
+    """PK in the k+mmm form, rounded to the metre: 1200.4 → '1+200'."""
+    m = int(round(pk))
+    return f"{m // 1000}+{m % 1000:03d}"
+
+
+def plan_radius_warnings(segments, cfg: DesignConfig) -> List[str]:
+    """One warning per arc with |R| < cfg.r_plan_min (INVARIANTS § 17.2)."""
+    return [
+        f"Rayon en plan R={abs(seg.radius):g} m < Rmin {cfg.r_plan_min:g} m "
+        f"(REFT {cfg.road_category}), PK {format_pk(seg.start_pk)} à "
+        f"{format_pk(seg.end_pk)}"
+        for seg in segments
+        if isinstance(seg, ArcSegment) and abs(seg.radius) < cfg.r_plan_min
+    ]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -132,6 +149,7 @@ class RoadDesign:
         self.tangent_warnings = self.v_align.check_curve_overlap(
             cfg.min_straight_tangent
         )
+        self.tangent_warnings += plan_radius_warnings(self.segments, cfg)
         for w in self.tangent_warnings:
             print(f"REFT warning: {w}")
 
