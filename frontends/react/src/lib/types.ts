@@ -50,6 +50,7 @@ export interface DesignConfigIn {
   max_pente: number | null;
   min_tangent_length: number | null;
   min_straight_tangent: number | null;
+  r_plan_min: number | null;
   max_grade_change: number | null;
   vertical_band_ratio: number | null;
 
@@ -121,21 +122,22 @@ export const REFT_PRESETS: Record<RoadCategory, {
   max_pente: number;
   min_tangent_length: number;
   min_straight_tangent: number;
+  r_plan_min: number;
 }> = {
   CAT_1: {
     label: "CAT 1 — 80-100 km/h",
     r_summit: 3000, r_sag: 1500, max_radius: 6000,
-    max_pente: 6, min_tangent_length: 120, min_straight_tangent: 50,
+    max_pente: 6, min_tangent_length: 120, min_straight_tangent: 50, r_plan_min: 425,
   },
   CAT_2: {
     label: "CAT 2 — 60-80 km/h",
     r_summit: 1500, r_sag: 1000, max_radius: 6000,
-    max_pente: 7, min_tangent_length: 100, min_straight_tangent: 50,
+    max_pente: 7, min_tangent_length: 100, min_straight_tangent: 50, r_plan_min: 240,
   },
   CAT_3: {
     label: "CAT 3 — 40-60 km/h",
     r_summit: 750, r_sag: 500, max_radius: 6000,
-    max_pente: 8, min_tangent_length: 80, min_straight_tangent: 30,
+    max_pente: 8, min_tangent_length: 80, min_straight_tangent: 30, r_plan_min: 120,
   },
 };
 
@@ -151,6 +153,7 @@ export function defaultDesignConfig(): DesignConfigIn {
     max_pente: p.max_pente,
     min_tangent_length: p.min_tangent_length,
     min_straight_tangent: p.min_straight_tangent,
+    r_plan_min: p.r_plan_min,
     max_grade_change: 0.005,
     vertical_band_ratio: 0.13,
     h_scale: 1.0,

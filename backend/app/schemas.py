@@ -83,6 +83,7 @@ class DesignConfigIn(BaseModel):
     max_pente: Optional[float] = None
     min_tangent_length: Optional[float] = None
     min_straight_tangent: Optional[float] = None
+    r_plan_min: Optional[float] = None  # min horizontal radius (INVARIANTS § 17.2)
     max_grade_change: Optional[float] = None
     vertical_band_ratio: Optional[float] = None
 
@@ -154,7 +155,7 @@ class DesignConfigIn(BaseModel):
         # otherwise keep the values from the chosen preset.
         for field_name in (
             "r_summit", "r_sag", "max_radius", "max_pente",
-            "min_tangent_length", "min_straight_tangent",
+            "min_tangent_length", "min_straight_tangent", "r_plan_min",
             "max_grade_change", "vertical_band_ratio",
         ):
             value = getattr(self, field_name)
