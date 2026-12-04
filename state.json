@@ -1003,7 +1003,7 @@
    "blockers": [],
    "branch": "task/T-019-config-py-cites-its-reft-figures-reft-ed",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 38,
    "spec": {
     "area": "backend",
     "done_when": [
@@ -1022,7 +1022,7 @@
     "title": "config.py cites its REFT figures: REFT_EDITION and REFT_TABLE build the three presets, and DesignConfig gains r_plan_min",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-020": {
    "approved": "",
