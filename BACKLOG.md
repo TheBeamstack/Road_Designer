@@ -26,7 +26,7 @@
 | T-020 | done | Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum | backend | any | normal | T-019 |
 | T-021 | review | Every REFT figure on the DesignConfig that differs from its category's preset adds one French custom-value warning | backend | any | normal | T-019 |
 | T-022 | blocked | The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n | backend | any | normal | T-021 |
-| T-023 | claimed | The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category | frontend | any | normal | T-020 |
+| T-023 | review | The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category | frontend | any | normal | T-020 |
 | T-024 | ready | backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise

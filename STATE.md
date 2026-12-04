@@ -4,11 +4,12 @@ next: builder (box) — T-024
 
 ## Claims
 
-- T-023 zayd on task/T-023-the-backend-s-designconfigin-and-the-spa
+none
 
 ## Review
 
 - T-021 PR #40 by zayd — reviewer (any): PR #40
+- T-023 PR #41 by zayd — reviewer (any): PR #41
 
 ## Awaiting approval (R93)
 
