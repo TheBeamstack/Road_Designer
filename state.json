@@ -1027,8 +1027,8 @@
   "T-020": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-020-every-arc-of-the-trac-en-plan-below-its",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1049,7 +1049,7 @@
     "title": "Every arc of the tracé en plan below its category's r_plan_min adds one French warning naming its PK range, radius and minimum",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-021": {
    "approved": "",
