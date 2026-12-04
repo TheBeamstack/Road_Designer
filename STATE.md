@@ -20,4 +20,4 @@ none
 
 ## Open blockers
 
-- B-20261204-01 agent_merge.py refuses PR #40: CI verify fails in backend tests on fastapi.telemetry TypeError, not on the diff — need: steward: cut a repair row pinning fastapi in backend/requirements.txt below the release whose fastapi/telemetry/_asgi.py:332 raises get_logger() TypeError in CI run 47411317033
+none

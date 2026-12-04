@@ -132,7 +132,7 @@
   },
   "B-20261204-01": {
    "by": "hmdnah",
-   "cleared": "-",
+   "cleared": "2026-12-04T19:55Z",
    "item": "T-021",
    "key": "merge-ci-fastapi-telemetry",
    "need": "steward: cut a repair row pinning fastapi in backend/requirements.txt below the release whose fastapi/telemetry/_asgi.py:332 raises get_logger() TypeError in CI run 47411317033",
