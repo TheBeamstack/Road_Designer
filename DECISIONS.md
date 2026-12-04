@@ -47,7 +47,7 @@
 - default-if-silent: continue
 - expires: 2026-12-07
 - directions-read: none in force
-- ANSWER:
+- ANSWER: continue
 - answered: -
 
 ## P-20261202-01 The order of the approved milestones after V1.1.0 part 1
