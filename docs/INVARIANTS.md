@@ -1057,8 +1057,9 @@ go in `REFT_TABLE` (§ 17.1), and a placeholder is `TO-CONFIRM` and ships marked
   `|R| < r_non_deverse` (§ 18.3), adds one warning naming its PK, e.g.
   `Raccordement sans clothoïde : PK 1+200, R=300 m (Lmin 68 m)`.
 - In `"compute"` mode, each `D`–`C`–`D` with no `K` gets two symmetric clothoïdes of length `L`: both straights'
-  lines, their intersection and `R` are kept, the arc's centre moves inward along the bisector by the shift, and
-  every later station's PK is re-chained from the new lengths. An insertion the deflection or either straight
+  lines, their intersection and `R` are kept, the arc's centre moves inward along the bisector by `p / cos(Δ/2)`
+  (`p` the clothoïde's shift, `Δ` the deflection) so the arc stays tangent to both, and every later station's PK
+  is re-chained from the new lengths. An insertion the deflection or either straight
   cannot fit is skipped with a warning; every other junction is handled as in `"file"` mode.
 
 ### 18.3 Dévers
