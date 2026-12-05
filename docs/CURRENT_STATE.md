@@ -26,4 +26,4 @@ Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1) and M-roadde
 
 ## What is next
 
-M-roaddesigner-05's rows against §18, once this spec is on main (owner P-20261202-02: `start-next`).
+M-roaddesigner-05's rows T-025–T-032 against §18, T-025 (`K` clothoïdes in the axe file) first.
