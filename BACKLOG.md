@@ -32,6 +32,7 @@
 | T-026 | blocked | REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned | backend | box | normal | T-025 |
 | T-027 | blocked | In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs | backend | box | normal | T-026 |
 | T-028 | blocked | Every cross-section carries its dévers from devers_at_pk, and cubatures follow | backend | box | normal | T-026 |
+| T-029 | blocked | The XLSX and every profil en travers show the dévers of each side | backend | box | normal | T-028 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -384,6 +385,17 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-026 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-05
+
+### T-029 — The XLSX and every profil en travers show the dévers of each side
+- outcome: The XLSX has Dévers gauche (%) and Dévers droit (%) after Pente entrante, and each PT page of the PDF and the DXF reads Dévers G x,x % — D y,y %
+- implements: docs/INVARIANTS.md §18.4 (XLSX and profil en travers bullets), §5 excel_export
+- done-when: a test pins the two XLSX columns, their place after Pente entrante, and their values from devers_at_pk at each station
+- done-when: a test pins Dévers G x,x % — D y,y % (French decimal comma) in the PT PDF text and on the DXF PT_xx layout, on layer PT_TEXT
+- done-when: §1, §4 and §5 of CLAUDE.md and docs/INVARIANTS.md say 14 columns
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-028 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-05
 
 ## Discovered

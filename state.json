@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 29,
+ "next_id": 30,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1266,6 +1266,31 @@
     "outcome": "devers_at_pk returns each side fall per §18.3, and section_at_pk builds the chaussée and accotements from it, rotating about the axis",
     "risk": "normal",
     "title": "Every cross-section carries its dévers from devers_at_pk, and cubatures follow",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-029": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-028",
+    "done_when": [
+     "a test pins the two XLSX columns, their place after Pente entrante, and their values from devers_at_pk at each station",
+     "a test pins Dévers G x,x % — D y,y % (French decimal comma) in the PT PDF text and on the DXF PT_xx layout, on layer PT_TEXT",
+     "§1, §4 and §5 of CLAUDE.md and docs/INVARIANTS.md say 14 columns",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.4 (XLSX and profil en travers bullets), §5 excel_export",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "The XLSX has Dévers gauche (%) and Dévers droit (%) after Pente entrante, and each PT page of the PDF and the DXF reads Dévers G x,x % — D y,y %",
+    "risk": "normal",
+    "title": "The XLSX and every profil en travers show the dévers of each side",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
