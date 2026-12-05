@@ -26,6 +26,7 @@ the license of each project applies to whatever compatible version is installed.
 | openpyxl | `>=3.1,<4.0` | MIT License | `MIT` |
 | matplotlib | `>=3.9,<4.0` | Matplotlib License (BSD-style, PSF-derived) | `matplotlib` / `PSF-2.0` |
 | pytest | `>=8.0` | MIT License (test only) | `MIT` |
+| pypdf | `>=4.0,<7.0` | BSD 3-Clause (test only) | `BSD-3-Clause` |
 
 ## FastAPI backend (`backend/requirements.txt`) — adds
 

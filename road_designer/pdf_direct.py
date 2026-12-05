@@ -28,8 +28,10 @@ from __future__ import annotations
 
 import datetime as _dt
 import io
+from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, List, Optional, Sequence, Tuple, Union
+from typing import (TYPE_CHECKING, Callable, Iterator, List, Optional, Sequence,
+                    Tuple, Union)
 
 import matplotlib
 matplotlib.use("Agg")  # Streamlit-Cloud-safe (rule 9.3)
@@ -41,8 +43,17 @@ import matplotlib.patheffects as pe
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch, Polygon as MplPolygon, Rectangle
 
+from .config import reft_custom_label, reft_edition_label
+
 if TYPE_CHECKING:
     from .road_design import RoadDesign
+
+
+@contextmanager
+def _pdf_pages(target: Union[str, Path, io.BytesIO]) -> Iterator[PdfPages]:
+    """PdfPages with TrueType fonts, so the text extracts as Unicode (em dash included)."""
+    with plt.rc_context({"pdf.fonttype": 42}), PdfPages(target) as pdf:
+        yield pdf
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -261,6 +272,7 @@ def _cover_page(pdf: PdfPages, design: "RoadDesign", title: str,
         ("Bureau d'études",    c.bet or "—"),
         ("Concepteur",         c.designer or "—"),
         ("Catégorie REFT",     f"{cfg.road_category}  ({cfg.design_speed:.0f} km/h)"),
+        ("Référentiel",        reft_edition_label()),
         ("Longueur du tracé",  f"{L:.1f} m   (PK {pk_min:.1f} → {pk_max:.1f})"),
         ("Échelle plan PDF",   _scale_label(cfg.pdf_plan_h_scale,
                                             cfg.pdf_plan_v_scale,
@@ -364,6 +376,11 @@ def _cover_page(pdf: PdfPages, design: "RoadDesign", title: str,
                 "voir l'onglet 2 du fichier Excel.",
                 fontsize=FS_ROW - 1, color="#D97706",
                 family="sans-serif", ha="left", va="center")
+    custom = reft_custom_label(design.custom_value_count)
+    if custom:
+        ax.text(BOX_RIGHT, 0.075, custom,
+                fontsize=FS_ROW - 1, color="#D97706",
+                family="sans-serif", ha="right", va="center")
 
     # ── Footer ──────────────────────────────────────────────────────
     ax.plot([BOX_LEFT, BOX_RIGHT], [0.045, 0.045],
@@ -1035,7 +1052,7 @@ def write_plan_pdf(dxf_path: Union[str, Path, None],
     windows = _plan_windows(design)
     n_pages = len(windows)
     report = progress or (lambda page, pages: None)
-    with PdfPages(out_path) as pdf:
+    with _pdf_pages(out_path) as pdf:
         _cover_page(pdf, design, "Plan + Profil en long — par sections",
                     A1_LANDSCAPE_IN, n_pages)
         report(1, n_pages + 1)
@@ -1050,7 +1067,7 @@ def to_plan_pdf_bytes(dxf_path, design: "RoadDesign") -> bytes:
     buf = io.BytesIO()
     windows = _plan_windows(design)
     n = len(windows)
-    with PdfPages(buf) as pdf:
+    with _pdf_pages(buf) as pdf:
         _cover_page(pdf, design, "Plan + Profil en long — par sections",
                     A1_LANDSCAPE_IN, n)
         for k, (a, b) in enumerate(windows, start=1):
@@ -1274,7 +1291,7 @@ def write_pt_pdf(dxf_path: Union[str, Path, None],
         sections = all_sections(design)
     n = len(sections)
     report = progress or (lambda page, pages: None)
-    with PdfPages(out_path) as pdf:
+    with _pdf_pages(out_path) as pdf:
         _cover_page(pdf, design, "Profils en travers",
                     PT_PAGE_IN, n)
         report(1, n + 1)
@@ -1292,7 +1309,7 @@ def to_pt_pdf_bytes(dxf_path, design: "RoadDesign") -> bytes:
         sections = all_sections(design)
     n = len(sections)
     buf = io.BytesIO()
-    with PdfPages(buf) as pdf:
+    with _pdf_pages(buf) as pdf:
         _cover_page(pdf, design, "Profils en travers",
                     PT_PAGE_IN, n)
         for k, sec in enumerate(sections, start=1):

@@ -15,3 +15,4 @@ matplotlib>=3.9,<4.0
 
 # Test-only — not needed on Streamlit Cloud but cheap
 pytest>=8.0
+pypdf>=4.0,<7.0

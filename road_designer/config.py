@@ -223,6 +223,11 @@ def reft_edition_label() -> str:
     return edition
 
 
+def reft_custom_label(count: int) -> str:
+    """The custom-value line printed on outputs (§ 17.4); empty when no value is custom."""
+    return f"Valeurs hors REFT : {count}" if count > 0 else ""
+
+
 def _preset_from_table(category: str) -> DesignConfig:
     figures = {name: fig["value"] for name, fig in REFT_TABLE[category].items()}
     return DesignConfig(road_category=category, **figures)
