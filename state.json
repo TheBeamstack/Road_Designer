@@ -1171,7 +1171,7 @@
    "blockers": [],
    "branch": "task/T-025-the-axe-file-reads-k-clotho-des-into-a-c",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 45,
    "spec": {
     "area": "backend",
     "done_when": [
@@ -1190,7 +1190,7 @@
     "title": "The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-026": {
    "approved": "",
