@@ -8,7 +8,7 @@ none
 
 ## Review
 
-- T-022 PR #42 by zayd — reviewer (any): PR #42
+none
 
 ## Awaiting approval (R93)
 
