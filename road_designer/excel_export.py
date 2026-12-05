@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING, Union
 import io
 import pandas as pd
 
+from .config import reft_custom_label, reft_edition_label
+
 if TYPE_CHECKING:
     from .road_design import RoadDesign
 
@@ -84,10 +86,16 @@ def to_dataframe(design: "RoadDesign") -> pd.DataFrame:
 def write_xlsx(design: "RoadDesign", out_path: Union[str, Path]) -> Path:
     """Write the tableau as an .xlsx with frozen header + totals footer."""
     out_path = Path(out_path)
+    _write_book(design, out_path)
+    print(f"XLSX generated: {out_path}")
+    return out_path
+
+
+def _write_book(design: "RoadDesign", target: Union[Path, io.BytesIO]) -> None:
     df = to_dataframe(design)
     cub = design.cubatures
 
-    with pd.ExcelWriter(out_path, engine="openpyxl") as xl:
+    with pd.ExcelWriter(target, engine="openpyxl") as xl:
         df.to_excel(xl, sheet_name="Profil en long", index=False,
                     startrow=0, freeze_panes=(1, 0))
         ws = xl.sheets["Profil en long"]
@@ -114,6 +122,10 @@ def write_xlsx(design: "RoadDesign", out_path: Union[str, Path]) -> Path:
                 value=f"Mode : plateforme W = {design.cfg.road_width:.2f} m, "
                 f"talus déb={design.cfg.typical_section.talus_deblai_h_v:.3f}, "
                 f"rem={design.cfg.typical_section.talus_remblai_h_v:.3f}")
+        ws.cell(row=total_row + 3, column=1, value=reft_edition_label())
+        custom = reft_custom_label(design.custom_value_count)
+        if custom:
+            ws.cell(row=total_row + 4, column=1, value=custom)
 
         # REFT warnings (C6) — sheet 2
         if design.tangent_warnings:
@@ -122,9 +134,6 @@ def write_xlsx(design: "RoadDesign", out_path: Union[str, Path]) -> Path:
             for k, msg in enumerate(design.tangent_warnings, start=2):
                 ws2.cell(row=k, column=1, value=msg)
             ws2.column_dimensions["A"].width = 80
-
-    print(f"XLSX generated: {out_path}")
-    return out_path
 
 
 def write_csv(design: "RoadDesign", out_path: Union[str, Path]) -> Path:
@@ -139,14 +148,5 @@ def write_csv(design: "RoadDesign", out_path: Union[str, Path]) -> Path:
 def to_xlsx_bytes(design: "RoadDesign") -> bytes:
     """In-memory XLSX (for Streamlit download_button)."""
     buf = io.BytesIO()
-    df = to_dataframe(design)
-    cub = design.cubatures
-    with pd.ExcelWriter(buf, engine="openpyxl") as xl:
-        df.to_excel(xl, sheet_name="Profil en long", index=False,
-                    freeze_panes=(1, 0))
-        ws = xl.sheets["Profil en long"]
-        total_row = len(df) + 3
-        ws.cell(row=total_row, column=1, value="TOTAUX")
-        ws.cell(row=total_row, column=8, value=round(cub.total_deb, 2))
-        ws.cell(row=total_row, column=9, value=round(cub.total_rem, 2))
+    _write_book(design, buf)
     return buf.getvalue()

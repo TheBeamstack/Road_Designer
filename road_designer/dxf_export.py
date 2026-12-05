@@ -11,6 +11,7 @@ import numpy as np
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.math import Vec2
 
+from .config import reft_custom_label, reft_edition_label
 from .geometry_engine import compute_normal, cutting_line_points
 
 if TYPE_CHECKING:
@@ -1018,6 +1019,8 @@ def _ensure_cartouche_block(doc):
         ("DATE_TXT",      Vec2(110, rows[1] + 7), 2.8),
         ("ECH_H",         Vec2(20, rows[1] + 7), 2.8),
         ("ECH_V",         Vec2(60, rows[1] + 7), 2.8),
+        ("REFT_EDITION",  Vec2(5,  rows[2] + 3), 2.4),
+        ("HORS_REFT",     Vec2(95, rows[2] + 3), 2.4),
     ]
     for tag, pos, height in attdefs:
         blk.add_attdef(
@@ -1084,6 +1087,8 @@ def _draw_plan_layouts(doc, design: "RoadDesign"):
             "DATE_TXT":      cfg.cartouche.date or "—",
             "ECH_H":         cfg.cartouche.echelle_h,
             "ECH_V":         cfg.cartouche.echelle_v,
+            "REFT_EDITION":  reft_edition_label(),
+            "HORS_REFT":     reft_custom_label(design.custom_value_count),
         })
 
 
