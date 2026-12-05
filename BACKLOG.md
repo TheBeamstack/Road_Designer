@@ -29,6 +29,7 @@
 | T-023 | done | The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category | frontend | any | normal | T-020 |
 | T-024 | done | backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install | backend | box | normal | — |
 | T-025 | ready | The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one | backend | box | normal | — |
+| T-026 | blocked | REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned | backend | box | normal | T-025 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -345,6 +346,18 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-05
+
+### T-026 — REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned
+- outcome: clothoid_mode, clothoid_l_min, devers_max, r_devers_min and r_non_deverse are on DesignConfig with TO-CONFIRM placeholders in REFT_TABLE, and every short or missing clothoïde adds a warning
+- implements: docs/INVARIANTS.md §18.2 (clothoid_mode, the L rule, file mode), §18.3 (the three figures), §18.4 (warnings and custom-value bullet), §17.1, §6
+- done-when: road_designer/config.py: DesignConfig gains clothoid_mode = "file" and the four figures; REFT_FIGURES and REFT_TABLE gain clothoid_l_min 68/54/41, devers_max 0.07, r_devers_min 900/650/450, r_non_deverse 1300/900/600, each source TO-CONFIRM
+- done-when: a test pins that each preset carries those values and that a changed one yields a Valeur personnalisée warning
+- done-when: a test pins one warning per clothoïde shorter than max(clothoid_l_min, R/9) and per D–C or C–D junction with no K and |R| < r_non_deverse, in the form Raccordement sans clothoïde : PK k+mmm, R=… m (Lmin … m), joining design.tangent_warnings
+- done-when: §17.1 of CLAUDE.md and docs/INVARIANTS.md lists the four new figures
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-025 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-05
 
 ## Discovered

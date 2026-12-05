@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 26,
+ "next_id": 27,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1188,6 +1188,32 @@
     "outcome": "An axe file with K blocks parses into ClothoidSegment objects whose curvature runs linearly between the neighbouring elements, and samples/ ships one such file",
     "risk": "normal",
     "title": "The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-026": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-025",
+    "done_when": [
+     "road_designer/config.py: DesignConfig gains clothoid_mode = \"file\" and the four figures; REFT_FIGURES and REFT_TABLE gain clothoid_l_min 68/54/41, devers_max 0.07, r_devers_min 900/650/450, r_non_deverse 1300/900/600, each source TO-CONFIRM",
+     "a test pins that each preset carries those values and that a changed one yields a Valeur personnalisée warning",
+     "a test pins one warning per clothoïde shorter than max(clothoid_l_min, R/9) and per D–C or C–D junction with no K and |R| < r_non_deverse, in the form Raccordement sans clothoïde : PK k+mmm, R=… m (Lmin … m), joining design.tangent_warnings",
+     "§17.1 of CLAUDE.md and docs/INVARIANTS.md lists the four new figures",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.2 (clothoid_mode, the L rule, file mode), §18.3 (the three figures), §18.4 (warnings and custom-value bullet), §17.1, §6",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "clothoid_mode, clothoid_l_min, devers_max, r_devers_min and r_non_deverse are on DesignConfig with TO-CONFIRM placeholders in REFT_TABLE, and every short or missing clothoïde adds a warning",
+    "risk": "normal",
+    "title": "REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
