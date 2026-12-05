@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 27,
+ "next_id": 28,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1214,6 +1214,32 @@
     "outcome": "clothoid_mode, clothoid_l_min, devers_max, r_devers_min and r_non_deverse are on DesignConfig with TO-CONFIRM placeholders in REFT_TABLE, and every short or missing clothoïde adds a warning",
     "risk": "normal",
     "title": "REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-027": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-026",
+    "done_when": [
+     "a test on a D–C–D with deflection Δ pins: both straights lines and R unchanged, the arc centre moved inward along the bisector by p / cos(Δ/2), each clothoïde of length max(clothoid_l_min, R/9), and position and tangent continuous at every new station within 1 mm and 1e-4 rad",
+     "a test pins that every later station PK is re-chained from the new segment lengths",
+     "a test pins that an insertion the deflection or either straight cannot fit is skipped with a warning naming its PK, and other junctions keep their file-mode warnings",
+     "clothoid_mode = \"file\" leaves the bundled sample output unchanged (existing tests stay green)",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.2 (compute mode)",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "clothoid_mode = \"compute\" turns each D–C–D with no K into D–K–C–K–D of length L, keeping both straights lines, their intersection and R, and every later PK follows",
+    "risk": "normal",
+    "title": "In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

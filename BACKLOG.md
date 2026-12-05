@@ -30,6 +30,7 @@
 | T-024 | done | backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install | backend | box | normal | — |
 | T-025 | ready | The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one | backend | box | normal | — |
 | T-026 | blocked | REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned | backend | box | normal | T-025 |
+| T-027 | blocked | In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs | backend | box | normal | T-026 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -358,6 +359,18 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-025 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-05
+
+### T-027 — In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs
+- outcome: clothoid_mode = "compute" turns each D–C–D with no K into D–K–C–K–D of length L, keeping both straights lines, their intersection and R, and every later PK follows
+- implements: docs/INVARIANTS.md §18.2 (compute mode)
+- done-when: a test on a D–C–D with deflection Δ pins: both straights lines and R unchanged, the arc centre moved inward along the bisector by p / cos(Δ/2), each clothoïde of length max(clothoid_l_min, R/9), and position and tangent continuous at every new station within 1 mm and 1e-4 rad
+- done-when: a test pins that every later station PK is re-chained from the new segment lengths
+- done-when: a test pins that an insertion the deflection or either straight cannot fit is skipped with a warning naming its PK, and other junctions keep their file-mode warnings
+- done-when: clothoid_mode = "file" leaves the bundled sample output unchanged (existing tests stay green)
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-026 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-05
 
 ## Discovered
