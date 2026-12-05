@@ -1144,8 +1144,8 @@
   "T-024": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-024-backend-requirements-txt-caps-fastapi-be",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1164,7 +1164,7 @@
     "title": "backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   }
  },
  "schema": 1

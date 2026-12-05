@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-024
+next: nothing
 
 ## Claims
 
-none
+- T-024 zayd on task/T-024-backend-requirements-txt-caps-fastapi-be
 
 ## Review
 
