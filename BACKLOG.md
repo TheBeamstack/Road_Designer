@@ -31,6 +31,7 @@
 | T-025 | ready | The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one | backend | box | normal | — |
 | T-026 | blocked | REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned | backend | box | normal | T-025 |
 | T-027 | blocked | In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs | backend | box | normal | T-026 |
+| T-028 | blocked | Every cross-section carries its dévers from devers_at_pk, and cubatures follow | backend | box | normal | T-026 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -368,6 +369,18 @@
 - done-when: a test pins that every later station PK is re-chained from the new segment lengths
 - done-when: a test pins that an insertion the deflection or either straight cannot fit is skipped with a warning naming its PK, and other junctions keep their file-mode warnings
 - done-when: clothoid_mode = "file" leaves the bundled sample output unchanged (existing tests stay green)
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-026 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-05
+
+### T-028 — Every cross-section carries its dévers from devers_at_pk, and cubatures follow
+- outcome: devers_at_pk returns each side fall per §18.3, and section_at_pk builds the chaussée and accotements from it, rotating about the axis
+- implements: docs/INVARIANTS.md §18.3
+- done-when: devers_at_pk(design, pk) returns (d_left, d_right); tests pin crown for R ≥ r_non_deverse, one plane at crown_slope for r_devers_min ≤ R < r_non_deverse, d linear in 1/R from crown_slope at r_devers_min to devers_max at r_plan_min, capped, with the inside falling for both turn signs
+- done-when: tests pin the linear change along a clothoïde, and at a junction with no clothoïde over L on the straight ending at the arc, halved when the straight other end also has one, with a warning when it cannot fit
+- done-when: a test pins section_at_pk: z_axis unchanged, each chaussée half falling d_left / d_right, each accotement falling max(accotement_slope, that side fall)
+- done-when: a straight-only alignment gives the same sections and cubatures as before (existing tests stay green)
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-026 · area: backend · machine: box · risk: normal

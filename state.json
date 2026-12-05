@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 28,
+ "next_id": 29,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1240,6 +1240,32 @@
     "outcome": "clothoid_mode = \"compute\" turns each D–C–D with no K into D–K–C–K–D of length L, keeping both straights lines, their intersection and R, and every later PK follows",
     "risk": "normal",
     "title": "In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-028": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-026",
+    "done_when": [
+     "devers_at_pk(design, pk) returns (d_left, d_right); tests pin crown for R ≥ r_non_deverse, one plane at crown_slope for r_devers_min ≤ R < r_non_deverse, d linear in 1/R from crown_slope at r_devers_min to devers_max at r_plan_min, capped, with the inside falling for both turn signs",
+     "tests pin the linear change along a clothoïde, and at a junction with no clothoïde over L on the straight ending at the arc, halved when the straight other end also has one, with a warning when it cannot fit",
+     "a test pins section_at_pk: z_axis unchanged, each chaussée half falling d_left / d_right, each accotement falling max(accotement_slope, that side fall)",
+     "a straight-only alignment gives the same sections and cubatures as before (existing tests stay green)",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.3",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "devers_at_pk returns each side fall per §18.3, and section_at_pk builds the chaussée and accotements from it, rotating about the axis",
+    "risk": "normal",
+    "title": "Every cross-section carries its dévers from devers_at_pk, and cubatures follow",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
