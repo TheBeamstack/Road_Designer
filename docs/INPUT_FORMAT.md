@@ -4,7 +4,7 @@ Ce document décrit les **deux fichiers d'entrée** attendus par l'application :
 
 | Fichier | Description | Exemple bundle |
 |---|---|---|
-| `axe.txt`     | Tracé en plan (segments droits + courbes circulaires) | `samples/sample_axe.txt` |
+| `axe.txt`     | Tracé en plan (segments droits, courbes circulaires, clothoïdes) | `samples/sample_axe.txt`, `samples/sample_axe_clothoide.txt` |
 | `terrain.csv` | Modèle Numérique de Terrain (semis de points X, Y, Z) | `samples/sample_terrain.csv` |
 
 ---
@@ -19,6 +19,7 @@ Le fichier décrit le tracé sous forme d'une **suite de segments** :
 - chaque segment suivant est introduit par un mot-clé :
   - `D{n}` — segment **droit** (ligne droite) ;
   - `C{n}` — segment en **courbe** circulaire ;
+  - `K{n}` — **clothoïde** de raccordement ;
 - chaque segment est immédiatement suivi de **la station d'arrivée** (PK, X, Y).
 
 ```
@@ -31,6 +32,23 @@ Curve (courbe circulaire):
           YC = yc
           R  = radius    length           ← rayon signé
   PK   X   Y                              ← station de fin
+Clothoïde:
+  K{n}    A = a       length              ← paramètre A (m)
+  PK   X   Y                              ← station de fin
+```
+
+### 1.1 bis Clothoïdes
+
+- La courbure d'une clothoïde varie linéairement le long du PK, de celle de l'élément qui la précède à celle de
+  l'élément qui la suit (0 sur un `D`, `1/R` signé sur un `C`) ; elle part de la station précédente, tangente à
+  l'élément précédent. Sa longueur est l'écart des PK de ses deux stations.
+- Une clothoïde en premier ou en dernier, ou accolée à une autre clothoïde, est une erreur qui cite sa ligne.
+- Un avertissement est émis si le point final calculé s'écarte de plus de 0,1 m de la station donnée, ou si `A`
+  s'écarte de plus de 1 % de `√(L / |Δκ|)` (Δκ : écart de courbure entre ses deux extrémités).
+
+```
+ K1     A =   200.000     80.000          ← clothoïde, A = 200 m, L = 80 m
+               230.000    448215.352    255080.651
 ```
 
 ### 1.2 Convention de signe sur R
