@@ -4,7 +4,7 @@ Claims and `## BLOCKED` are the STATE.md view on this lane's `diwan-state` branc
 
 ## Phase
 
-Every row of R-roaddesigner-01 (V1.0.0) and R-roaddesigner-02 (V1.0.1) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-04 (V1.1.0 part 1) is specified in docs/INVARIANTS.md §17.
+Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1) and M-roaddesigner-04 (V1.1.0 part 1) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-05 (V1.1.0 part 2) is specified in docs/INVARIANTS.md §18.
 
 ## What works
 
@@ -18,11 +18,12 @@ Every row of R-roaddesigner-01 (V1.0.0) and R-roaddesigner-02 (V1.0.1) is done; 
 - `build_design` on the samples is faster: vectorised terrain queries and ligne-rouge objective (T-006, T-007).
 - A box-1 systemd timer pings `/health` every 20-120 min; the GitHub keep-alive workflow is gone (T-008).
 - The SPA speaks English or French, asks consent before storing anything, counts runs in the browser, asks repeat users about the newsletter, serves `/privacy`, and self-hosts its fonts (§16, T-009–T-018).
+- REFT figures cite their edition (`TO-CONFIRM` until the owner confirms), plan radii are checked, and custom values are flagged on every output (§17).
 
 ## What is broken or absent
 
-- REFT figures cite no edition, plan radii are not checked, and custom values are not flagged (§17).
+- The tracé has no clothoïdes and every section keeps its crown: no dévers (§18).
 
 ## What is next
 
-M-roaddesigner-04's rows against §17, once the phase decision is answered `continue`.
+M-roaddesigner-05's rows against §18, once this spec is on main (owner P-20261202-02: `start-next`).
