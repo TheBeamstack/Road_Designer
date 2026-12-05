@@ -1164,7 +1164,7 @@
     "title": "backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   }
  },
  "schema": 1
