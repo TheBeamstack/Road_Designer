@@ -1146,7 +1146,7 @@
    "blockers": [],
    "branch": "task/T-024-backend-requirements-txt-caps-fastapi-be",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 43,
    "spec": {
     "area": "backend",
     "done_when": [
@@ -1164,7 +1164,7 @@
     "title": "backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   }
  },
  "schema": 1

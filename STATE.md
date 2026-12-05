@@ -1,14 +1,14 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: nothing
+next: reviewer (box): PR #43 — T-024
 
 ## Claims
 
-- T-024 zayd on task/T-024-backend-requirements-txt-caps-fastapi-be
+none
 
 ## Review
 
-none
+- T-024 PR #43 by zayd — reviewer (box): PR #43
 
 ## Awaiting approval (R93)
 
