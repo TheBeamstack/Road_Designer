@@ -28,13 +28,13 @@
 | T-022 | done | The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n | backend | any | normal | T-021 |
 | T-023 | done | The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category | frontend | any | normal | T-020 |
 | T-024 | done | backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install | backend | box | normal | — |
-| T-025 | review | The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one | backend | box | normal | — |
-| T-026 | blocked | REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned | backend | box | normal | T-025 |
+| T-025 | done | The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one | backend | box | normal | — |
+| T-026 | ready | REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned | backend | box | normal | T-025 |
 | T-027 | blocked | In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs | backend | box | normal | T-026 |
 | T-028 | blocked | Every cross-section carries its dévers from devers_at_pk, and cubatures follow | backend | box | normal | T-026 |
 | T-029 | blocked | The XLSX and every profil en travers show the dévers of each side | backend | box | normal | T-028 |
 | T-030 | blocked | A dévers diagram runs under the profile in the plan PDF and the DXF | backend | box | normal | T-028 |
-| T-031 | blocked | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
+| T-031 | ready | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
 | T-032 | blocked | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise

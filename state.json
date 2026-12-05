@@ -1190,7 +1190,7 @@
     "title": "The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-026": {
    "approved": "",
