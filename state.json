@@ -1093,8 +1093,8 @@
   "T-022": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-022-the-xlsx-both-pdf-covers-and-the-dxf-car",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1113,7 +1113,7 @@
     "title": "The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-023": {
    "approved": "",

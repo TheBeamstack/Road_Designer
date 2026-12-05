@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (any) — T-022
+next: builder (box) — T-024
 
 ## Claims
 
-none
+- T-022 zayd on task/T-022-the-xlsx-both-pdf-covers-and-the-dxf-car
 
 ## Review
 
