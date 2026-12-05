@@ -28,6 +28,7 @@
 | T-022 | done | The XLSX, both PDF covers and the DXF cartouche name the cited REFT edition and, when any value is custom, Valeurs hors REFT : n | backend | any | normal | T-021 |
 | T-023 | done | The backend's DesignConfigIn and the SPA's form expose r_plan_min, prefilled from the chosen REFT category | frontend | any | normal | T-020 |
 | T-024 | done | backend/requirements.txt caps fastapi below the release whose telemetry breaks the backend tests, so CI verify is green on a fresh install | backend | box | normal | — |
+| T-025 | ready | The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -332,6 +333,19 @@
 - note: Unblocks PR #40 (T-021), B-20261204-01; after merge, PR #40's CI must re-run before agent_merge.py
 - milestone: M-roaddesigner-04
 - repair: ci 47413089014
+
+### T-025 — The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one
+- outcome: An axe file with K blocks parses into ClothoidSegment objects whose curvature runs linearly between the neighbouring elements, and samples/ ships one such file
+- implements: docs/INVARIANTS.md §18.1, §18.4 (samples bullet)
+- done-when: road_designer/axe_parser.py parses `K{n}    A = a    length` + its end station into a ClothoidSegment with point_at_distance, direction_at_distance, normal_at_distance, start_pk, end_pk, length
+- done-when: a test pins a D→K→C clothoïde point and tangent against the exact clothoïde (scipy.special.fresnel) within 1 mm and 1e-4 rad
+- done-when: a test pins that a K first, last, or next to another K raises ValueError naming its line, and that an end point > 0.1 m off or an A > 1 % off √(L/|Δκ|) adds a warning
+- done-when: docs/INPUT_FORMAT.md documents the K block beside D and C
+- done-when: samples/ holds an axe file with at least one K between a D and a C, and a test runs build_design on it with a synthetic terrain
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-05
 
 ## Discovered
 

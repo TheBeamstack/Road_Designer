@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 25,
+ "next_id": 26,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1165,6 +1165,32 @@
     "verify": "bash scripts/verify.sh"
    },
    "status": "done"
+  },
+  "T-025": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "done_when": [
+     "road_designer/axe_parser.py parses `K{n}    A = a    length` + its end station into a ClothoidSegment with point_at_distance, direction_at_distance, normal_at_distance, start_pk, end_pk, length",
+     "a test pins a D→K→C clothoïde point and tangent against the exact clothoïde (scipy.special.fresnel) within 1 mm and 1e-4 rad",
+     "a test pins that a K first, last, or next to another K raises ValueError naming its line, and that an end point > 0.1 m off or an A > 1 % off √(L/|Δκ|) adds a warning",
+     "docs/INPUT_FORMAT.md documents the K block beside D and C",
+     "samples/ holds an axe file with at least one K between a D and a C, and a test runs build_design on it with a synthetic terrain",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.1, §18.4 (samples bullet)",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "An axe file with K blocks parses into ClothoidSegment objects whose curvature runs linearly between the neighbouring elements, and samples/ ships one such file",
+    "risk": "normal",
+    "title": "The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
   }
  },
  "schema": 1
