@@ -30,6 +30,7 @@ FastAPI service on Hugging Face Spaces (`backend/`), and the local CLI (`python 
 15. [Deployment architecture — three surfaces](#15-deployment-architecture--three-surfaces)
 16. [V 1.0.1 — interface language, consent, newsletter ask](#16-v-101--interface-language-consent-newsletter-ask)
 17. [V 1.1.0 (part 1) — cited REFT figures, plan radii, custom values](#17-v-110-part-1--cited-reft-figures-plan-radii-custom-values)
+18. [V 1.1.0 (part 2) — clothoïdes and dévers](#18-v-110-part-2--clothoïdes-and-dévers)
 
 ---
 
@@ -443,6 +444,11 @@ class DesignConfig:
     max_radius:             float = 6000.0
     max_pente:              float = 6.0
     r_plan_min:             float = 425.0    # min horizontal radius, § 17.2 (TO-CONFIRM)
+    clothoid_mode:          str   = "file"   # "file" | "compute", § 18.2
+    clothoid_l_min:         float = 68.0     # min clothoïde length, § 18.2 (TO-CONFIRM)
+    devers_max:             float = 0.07     # § 18.3 (TO-CONFIRM)
+    r_devers_min:           float = 900.0    # § 18.3 (TO-CONFIRM)
+    r_non_deverse:          float = 1300.0   # § 18.3 (TO-CONFIRM)
     min_tangent_length:     float = 120.0    # min distance between PVIs
     min_straight_tangent:   float = 50.0     # min STRAIGHT between curve ends (C6)
     max_grade_change:       float = 0.005
@@ -1010,3 +1016,73 @@ stay French (§ 11); figures go in `config.py` (§ 6), never in a business modul
   custom, `Valeurs hors REFT : n` with n the count.
 - The backend's `DesignConfigIn` and the SPA's form expose `r_plan_min`; the frozen Streamlit app takes the
   preset value unchanged (§ 15).
+
+---
+
+## 18. V 1.1.0 (part 2) — clothoïdes and dévers
+
+Scope: M-roaddesigner-05. The tracé en plan gains clothoïdes, read from the axe file or computed from the
+category's figures, and every section carries its dévers, shown on a diagram. Labels stay French (§ 11); figures
+go in `REFT_TABLE` (§ 17.1), and a placeholder is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
+
+### 18.1 Clothoïdes in the axe file
+
+- A `K{n}    A = a    length` line, followed by its end station `PK X Y`, is a clothoïde; `docs/INPUT_FORMAT.md`
+  documents it beside `D` and `C`.
+- `ClothoidSegment` (`axe_parser.py`) has the segment interface of § 5 (`point_at_distance`,
+  `direction_at_distance`, `normal_at_distance`, `start_pk`, `end_pk`, `length`). Its curvature varies linearly
+  in PK from the curvature of the element before it to that of the element after it (0 on a `D`, `1/R` signed on a
+  `C`); it starts at the previous station, tangent to the previous element, and is integrated numerically.
+- A `K` first or last in the file, or next to another `K`, is a parse error naming its line.
+- As for arcs, a computed end point more than 0.1 m from the given station, or an `A` more than 1 % from
+  `√(L / |Δκ|)`, adds a warning.
+
+### 18.2 Clothoïdes computed from the category
+
+- `DesignConfig.clothoid_mode` is `"file"` (default: the axe file is used as read) or `"compute"`.
+- The minimum length is `L = max(clothoid_l_min, R / 9)` (the second term is `A ≥ R / 3`). `clothoid_l_min` (m) is a
+  `REFT_TABLE` figure: `TO-CONFIRM` placeholders CAT_1 `68`, CAT_2 `54`, CAT_3 `41` (`6 · r_plan_min^0.4`, the
+  ICTAAL rule, not a REFT citation).
+- In `"file"` mode, each clothoïde shorter than its `L`, and each `D`–`C` or `C`–`D` junction with no `K` whose
+  `|R| < r_non_deverse` (§ 18.3), adds one warning naming its PK, e.g.
+  `Raccordement sans clothoïde : PK 1+200, R=300 m (Lmin 68 m)`.
+- In `"compute"` mode, each `D`–`C`–`D` with no `K` gets two symmetric clothoïdes of length `L`: both straights'
+  lines, their intersection and `R` are kept, the arc's centre moves inward along the bisector by `p / cos(Δ/2)`
+  (`p` the clothoïde's shift, `Δ` the deflection) so the arc stays tangent to both, and every later station's PK
+  is re-chained from the new lengths. An insertion the deflection or either straight
+  cannot fit is skipped with a warning; every other junction is handled as in `"file"` mode.
+
+### 18.3 Dévers
+
+- `devers_at_pk(design, pk)` returns `(d_left, d_right)`: the fall of each half of the chaussée away from the axis,
+  as a fraction (the crown is `(crown_slope, crown_slope)`; a negative value rises away from the axis).
+- On an arc of radius `R`: `R ≥ r_non_deverse` keeps the crown; `r_devers_min ≤ R < r_non_deverse` is one plane
+  falling `crown_slope` towards the inside of the curve; below `r_devers_min` the inside falls `d` and the outside
+  rises `d`, with `d` linear in `1/R` from `crown_slope` at `r_devers_min` to `devers_max` at `r_plan_min`, capped
+  at `devers_max`.
+- `devers_max`, `r_devers_min` and `r_non_deverse` are `REFT_TABLE` figures: `TO-CONFIRM` placeholders `0.07` for
+  every category, and CAT_1 `900` / `1300`, CAT_2 `650` / `900`, CAT_3 `450` / `600` m (the ARP `R_dm` and `R_nd` at
+  each band's top speed, not a REFT citation).
+- Each side's fall varies linearly in PK along a clothoïde, from the state of the element before to that of the
+  element after. At a junction with no clothoïde the change runs over the length `L` of § 18.2 on the straight,
+  ending at the arc, shortened to half the straight when its other end also has one; a change that cannot fit
+  adds a warning.
+- `section_at_pk` builds the chaussée from `devers_at_pk`, rotating about the axis (`z_axis` unchanged); each
+  accotement falls outward at `max(accotement_slope, that side's fall)`. Cut/fill areas and cubatures follow from
+  the section (§ 7.3, § 7.4).
+
+### 18.4 Where they show
+
+- Plan (PDF and DXF): each clothoïde is drawn as part of the axis and annotated `A=… L=…` with ticks at both ends,
+  on the arc layers (§ 8).
+- A dévers diagram, `Dévers (%)` with the left and right falls against PK and each value labelled where it
+  changes, is a band of the plan PDF between the grade diagram and the Bruckner, and a modelspace row of the DXF
+  on a new `DEVERS` layer (colour 30).
+- Each profil en travers (PDF and DXF) shows `Dévers G x,x % — D y,y %`.
+- The XLSX gains `Dévers gauche (%)` and `Dévers droit (%)` after `Pente entrante`; § 1, § 4 and § 5 then say 14
+  columns.
+- § 18.1–§ 18.3 warnings join `design.tangent_warnings` (§ 17.4); the four new figures are flagged when custom
+  (§ 17.3).
+- The backend's `DesignConfigIn` and the SPA's form expose `clothoid_mode` and the four figures; the frozen
+  Streamlit app takes the presets and `"file"` (§ 15).
+- `samples/` gains an axe file with at least one `K` between a `D` and a `C`.
