@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 32,
+ "next_id": 33,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1340,6 +1340,31 @@
     "outcome": "Each ClothoidSegment is drawn as part of the axis and annotated A=… L=… with ticks at both ends on the arc layers, never labelled as a straight",
     "risk": "normal",
     "title": "The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-032": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-027",
+    "done_when": [
+     "backend/app/schemas.py DesignConfigIn carries the five fields with the engine defaults; a backend test pins that clothoid_mode outside file | compute returns 422",
+     "the SPA form shows the five fields with labels in src/i18n/en.ts and fr.ts, prefilled per category as r_plan_min is, and a vitest pins that they reach the request",
+     "frontends/streamlit/ is unchanged",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.4 (backend and SPA bullet), §15, §16.1",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "DesignConfigIn accepts clothoid_mode (file | compute), clothoid_l_min, devers_max, r_devers_min and r_non_deverse, and the SPA form sends them, prefilled from the selected category",
+    "risk": "normal",
+    "title": "The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

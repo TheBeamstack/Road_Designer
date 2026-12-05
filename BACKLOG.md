@@ -35,6 +35,7 @@
 | T-029 | blocked | The XLSX and every profil en travers show the dévers of each side | backend | box | normal | T-028 |
 | T-030 | blocked | A dévers diagram runs under the profile in the plan PDF and the DXF | backend | box | normal | T-028 |
 | T-031 | blocked | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
+| T-032 | blocked | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -419,6 +420,17 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-025 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-05
+
+### T-032 — The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures
+- outcome: DesignConfigIn accepts clothoid_mode (file | compute), clothoid_l_min, devers_max, r_devers_min and r_non_deverse, and the SPA form sends them, prefilled from the selected category
+- implements: docs/INVARIANTS.md §18.4 (backend and SPA bullet), §15, §16.1
+- done-when: backend/app/schemas.py DesignConfigIn carries the five fields with the engine defaults; a backend test pins that clothoid_mode outside file | compute returns 422
+- done-when: the SPA form shows the five fields with labels in src/i18n/en.ts and fr.ts, prefilled per category as r_plan_min is, and a vitest pins that they reach the request
+- done-when: frontends/streamlit/ is unchanged
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-027 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-05
 
 ## Discovered
