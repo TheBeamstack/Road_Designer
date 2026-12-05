@@ -34,6 +34,7 @@
 | T-028 | blocked | Every cross-section carries its dévers from devers_at_pk, and cubatures follow | backend | box | normal | T-026 |
 | T-029 | blocked | The XLSX and every profil en travers show the dévers of each side | backend | box | normal | T-028 |
 | T-030 | blocked | A dévers diagram runs under the profile in the plan PDF and the DXF | backend | box | normal | T-028 |
+| T-031 | blocked | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -408,6 +409,16 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-028 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-05
+
+### T-031 — The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends
+- outcome: Each ClothoidSegment is drawn as part of the axis and annotated A=… L=… with ticks at both ends on the arc layers, never labelled as a straight
+- implements: docs/INVARIANTS.md §18.4 (plan bullet), §8
+- done-when: road_design.py get_arc_annotations and get_line_annotations classify a ClothoidSegment as neither an arc nor a straight (today both test for a radius attribute), and a clothoïde annotation getter feeds both renderers
+- done-when: a test on the K sample pins an A=… L=… label and two ticks per clothoïde in the DXF modelspace on layers ARC_ARROW and TICKS, and in the plan PDF text
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-025 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-05
 
 ## Discovered

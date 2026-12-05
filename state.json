@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 31,
+ "next_id": 32,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1316,6 +1316,30 @@
     "outcome": "A Dévers (%) band with the left and right falls against PK, each value labelled where it changes, sits between the grade diagram and the Bruckner in the plan PDF and as a DXF modelspace row on layer DEVERS",
     "risk": "normal",
     "title": "A dévers diagram runs under the profile in the plan PDF and the DXF",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-031": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-025",
+    "done_when": [
+     "road_design.py get_arc_annotations and get_line_annotations classify a ClothoidSegment as neither an arc nor a straight (today both test for a radius attribute), and a clothoïde annotation getter feeds both renderers",
+     "a test on the K sample pins an A=… L=… label and two ticks per clothoïde in the DXF modelspace on layers ARC_ARROW and TICKS, and in the plan PDF text",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.4 (plan bullet), §8",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "Each ClothoidSegment is drawn as part of the axis and annotated A=… L=… with ticks at both ends on the arc layers, never labelled as a straight",
+    "risk": "normal",
+    "title": "The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
