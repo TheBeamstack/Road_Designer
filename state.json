@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 30,
+ "next_id": 31,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1291,6 +1291,31 @@
     "outcome": "The XLSX has Dévers gauche (%) and Dévers droit (%) after Pente entrante, and each PT page of the PDF and the DXF reads Dévers G x,x % — D y,y %",
     "risk": "normal",
     "title": "The XLSX and every profil en travers show the dévers of each side",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-030": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-028",
+    "done_when": [
+     "a test pins that each plan PDF page draws a band titled Dévers (%) between the grade diagram band and the Bruckner band, PK-aligned with the profile",
+     "a test pins that the DXF modelspace carries the left and right dévers polylines and their labels on layer DEVERS (colour 30), and that the Bruckner stays below it",
+     "the §8 layer table of CLAUDE.md and docs/INVARIANTS.md lists DEVERS",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §18.4 (dévers diagram bullet), §8",
+    "machine": "box",
+    "milestone": "M-roaddesigner-05",
+    "outcome": "A Dévers (%) band with the left and right falls against PK, each value labelled where it changes, sits between the grade diagram and the Bruckner in the plan PDF and as a DXF modelspace row on layer DEVERS",
+    "risk": "normal",
+    "title": "A dévers diagram runs under the profile in the plan PDF and the DXF",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
