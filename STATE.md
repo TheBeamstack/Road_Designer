@@ -4,11 +4,11 @@ next: builder (box) — T-024
 
 ## Claims
 
-- T-022 zayd on task/T-022-the-xlsx-both-pdf-covers-and-the-dxf-car
+none
 
 ## Review
 
-none
+- T-022 PR #42 by zayd — reviewer (any): PR #42
 
 ## Awaiting approval (R93)
 
