@@ -5,7 +5,8 @@
 # (the Streamlit frontend is a separate deployable, see
 # frontends/streamlit/app.py) plus the API layer.
 
-fastapi>=0.115,<1.0
+# <0.142: 0.142.0 added fastapi/telemetry/_asgi.py, whose _logs.get_logger() call raised TypeError in CI run 47411317033.
+fastapi>=0.115,<0.142
 uvicorn[standard]>=0.30,<1.0
 python-multipart>=0.0.9,<1.0
 pydantic>=2.7,<3.0
