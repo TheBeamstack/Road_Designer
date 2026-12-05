@@ -14,16 +14,26 @@ Then repeating blocks:
                 R = radius   length         ← signed radius (+/- = direction)
         PK   X   Y                          ← end-of-arc station
 
+  - Clothoïde (INVARIANTS § 18.1):
+        K{n}    A = a       length
+        PK   X   Y                          ← end-of-clothoïde station
+
 Radii are signed in the input: positive = curve turning left, negative = right.
 """
 from __future__ import annotations
 
 import re
-from math import atan2, cos, pi, sin
+from math import atan2, cos, pi, sin, sqrt
 from pathlib import Path
-from typing import List, Tuple, Union
+from typing import List, Optional, Tuple, Union
 
 import numpy as np
+
+# Gauss-Legendre nodes/weights on [0, 1]: exact to ~1e-12 m for the smooth
+# clothoïde integrand over any realistic length.
+_GL_X, _GL_W = np.polynomial.legendre.leggauss(32)
+_GL_X = (_GL_X + 1.0) / 2.0
+_GL_W = _GL_W / 2.0
 
 
 class LineSegment:
@@ -96,6 +106,60 @@ class ArcSegment:
         return np.array([-dir_vec[1], dir_vec[0]])
 
 
+def format_pk(pk: float) -> str:
+    """PK in the k+mmm form, rounded to the metre: 1200.4 → '1+200'."""
+    m = int(round(pk))
+    return f"{m // 1000}+{m % 1000:03d}"
+
+
+def _end_curvature(seg) -> float:
+    """Signed curvature (left positive) of a D (0) or C (1/R) segment."""
+    return 1.0 / seg.radius if isinstance(seg, ArcSegment) else 0.0
+
+
+class ClothoidSegment:
+    """Clothoïde whose curvature runs linearly in PK from ``k_start`` to ``k_end``.
+
+    It starts at ``start`` with heading ``theta0`` (tangent to the previous
+    element); positions are integrated numerically. ``end`` is the given
+    station, ``computed_end`` the integrated one. Deliberately has no
+    ``radius`` attribute: the arc annotations key on it.
+    """
+
+    def __init__(self, start, end, theta0, k_start, k_end, a_param,
+                 start_pk, end_pk):
+        self.start = np.array(start, dtype=float)
+        self.end = np.array(end, dtype=float)
+        self.theta0 = float(theta0)
+        self.k_start = float(k_start)
+        self.k_end = float(k_end)
+        self.A = float(a_param)
+        self.start_pk = float(start_pk)
+        self.end_pk = float(end_pk)
+        self.length = self.end_pk - self.start_pk
+        if self.length <= 0:
+            raise ValueError(f"Non-positive clothoïde length at PK {self.start_pk}")
+        self.computed_end = self.point_at_distance(self.length)
+
+    def _theta(self, s):
+        return (self.theta0 + self.k_start * s
+                + (self.k_end - self.k_start) * s * s / (2.0 * self.length))
+
+    def point_at_distance(self, d):
+        s = d * _GL_X
+        th = self._theta(s)
+        return self.start + d * np.array([np.dot(_GL_W, np.cos(th)),
+                                          np.dot(_GL_W, np.sin(th))])
+
+    def direction_at_distance(self, d):
+        th = self._theta(d)
+        return np.array([cos(th), sin(th)])
+
+    def normal_at_distance(self, d):
+        dir_vec = self.direction_at_distance(d)
+        return np.array([-dir_vec[1], dir_vec[0]])
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 
 class AlignmentParser:
@@ -105,12 +169,18 @@ class AlignmentParser:
         self.filename = Path(filename)
         self.segments: List = []
         self.station_points: List[Tuple[float, float, float]] = []
+        # French warnings (clothoïde checks, § 18.1); RoadDesign adds them to
+        # tangent_warnings.
+        self.warnings: List[str] = []
 
     # ------------------------------------------------------------------ API
 
     def parse(self):
         with open(self.filename, "r", encoding="utf-8-sig") as f:
-            lines = [ln.rstrip("\n") for ln in f if ln.strip() != ""]
+            numbered = [(n, ln.rstrip("\n"))
+                        for n, ln in enumerate(f, start=1) if ln.strip() != ""]
+        linenos = [n for n, _ in numbered]
+        lines = [ln for _, ln in numbered]
 
         if not lines:
             raise ValueError(f"Axe file is empty: {self.filename}")
@@ -197,9 +267,77 @@ class AlignmentParser:
                 idx += 1
                 continue
 
+            # ── Clothoïde (resolved once its neighbours are known) ──
+            if line[0].upper() == "K":
+                name, lineno = line.split()[0], linenos[idx]
+                m = re.search(r"A\s*=\s*([0-9.\-]+)", line)
+                if not m:
+                    raise ValueError(
+                        f"Clothoïde {name} at line {lineno}: missing 'A = a'"
+                    )
+                idx += 1
+                if idx >= len(lines):
+                    raise ValueError(
+                        f"Clothoïde {name} at line {lineno}: missing end station"
+                    )
+                parts = lines[idx].split()
+                if len(parts) != 3:
+                    raise ValueError(
+                        f"Expected PK X Y after clothoïde, got: {lines[idx]!r}"
+                    )
+                end_pk, end_x, end_y = (float(v) for v in parts)
+                self.segments.append({
+                    "name": name, "line": lineno, "A": float(m.group(1)),
+                    "start": current_point, "end": (end_x, end_y),
+                    "start_pk": current_pk, "end_pk": end_pk,
+                })
+                current_pk, current_point = end_pk, (end_x, end_y)
+                self.station_points.append((end_pk, end_x, end_y))
+                idx += 1
+                continue
+
             raise ValueError(f"Unexpected line format: {line!r}")
 
+        self._resolve_clothoids()
         return self.segments
+
+    def _resolve_clothoids(self):
+        """Replace each pending K record by its ClothoidSegment (§ 18.1)."""
+        segs = self.segments
+        for i, rec in enumerate(segs):
+            if not isinstance(rec, dict):
+                continue
+            where = f"Clothoïde {rec['name']} at line {rec['line']}"
+            if i == 0:
+                raise ValueError(f"{where}: a clothoïde cannot be first")
+            if i == len(segs) - 1:
+                raise ValueError(f"{where}: a clothoïde cannot be last")
+            if isinstance(segs[i - 1], (dict, ClothoidSegment)) or \
+                    isinstance(segs[i + 1], dict):
+                raise ValueError(f"{where}: a clothoïde cannot follow or "
+                                 f"precede another clothoïde")
+            prev, nxt = segs[i - 1], segs[i + 1]
+            tangent = prev.direction_at_distance(prev.length)
+            seg = ClothoidSegment(
+                rec["start"], rec["end"], atan2(tangent[1], tangent[0]),
+                _end_curvature(prev), _end_curvature(nxt), rec["A"],
+                rec["start_pk"], rec["end_pk"],
+            )
+            segs[i] = seg
+
+            label = (f"Clothoïde {rec['name']}, PK {format_pk(seg.start_pk)} à "
+                     f"{format_pk(seg.end_pk)}")
+            gap = float(np.hypot(*(seg.computed_end - seg.end)))
+            if gap > 0.1:
+                self.warnings.append(
+                    f"{label} : point final calculé à {gap:.3f} m de la "
+                    f"station donnée")
+            dk = abs(seg.k_end - seg.k_start)
+            a_expected = sqrt(seg.length / dk) if dk > 0 else float("inf")
+            if not abs(seg.A - a_expected) <= 0.01 * a_expected:
+                self.warnings.append(
+                    f"{label} : A={seg.A:g} m diffère de plus de 1 % de "
+                    f"√(L/|Δκ|)={a_expected:.3f} m")
 
     def sample_points(self, step: float) -> List[Tuple[float, float, float]]:
         """Return list of (PK, X, Y) sampled along all segments at ``step`` m.

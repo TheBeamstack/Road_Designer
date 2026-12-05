@@ -20,17 +20,11 @@ import numpy as np
 from scipy.interpolate import UnivariateSpline
 from scipy.optimize import Bounds, minimize
 
-from .axe_parser import AlignmentParser, ArcSegment
+from .axe_parser import AlignmentParser, ArcSegment, LineSegment, format_pk
 from .config import REFT_TABLE, DesignConfig
 from .design_logic import VerticalAlignment
 from .geometry_engine import offset_points, rotate_points, rotate_vector
 from .mnt_engine import TerrainModel
-
-
-def format_pk(pk: float) -> str:
-    """PK in the k+mmm form, rounded to the metre: 1200.4 → '1+200'."""
-    m = int(round(pk))
-    return f"{m // 1000}+{m % 1000:03d}"
 
 
 def plan_radius_warnings(segments, cfg: DesignConfig) -> List[str]:
@@ -161,6 +155,7 @@ class RoadDesign:
             cfg.min_straight_tangent
         )
         self.tangent_warnings += plan_radius_warnings(self.segments, cfg)
+        self.tangent_warnings += self.parser.warnings
         custom = custom_value_warnings(cfg)
         self.custom_value_count = len(custom)
         self.tangent_warnings += custom
@@ -385,7 +380,7 @@ class RoadDesign:
 
     def get_line_annotations(self) -> Iterable[dict]:
         for seg in self.segments:
-            if hasattr(seg, "radius"):
+            if not isinstance(seg, LineSegment):
                 continue
             start_orig = np.array(seg.start)
             end_orig = np.array(seg.end)
