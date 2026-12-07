@@ -1216,7 +1216,7 @@
     "title": "REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-027": {
    "approved": "",
