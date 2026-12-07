@@ -1242,7 +1242,7 @@
     "title": "In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-028": {
    "approved": "",

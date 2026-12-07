@@ -8,7 +8,7 @@ none
 
 ## Review
 
-- T-027 PR #47 by zayd — reviewer (box): PR #47
+none
 
 ## Awaiting approval (R93)
 
@@ -18,7 +18,6 @@ none
 
 - T-029 — depends on T-028 (ready)
 - T-030 — depends on T-028 (ready)
-- T-032 — depends on T-027 (review)
 
 ## Open blockers
 
