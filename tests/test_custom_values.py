@@ -25,10 +25,23 @@ def test_changed_r_summit_on_cat_1_adds_exactly_one_warning(value):
     ]
 
 
+@pytest.mark.parametrize("name, value, ref", [
+    ("clothoid_l_min", 80.0, "68"), ("devers_max", 0.05, "0.07"),
+    ("r_devers_min", 700.0, "900"), ("r_non_deverse", 1500.0, "1300"),
+])
+def test_changed_clothoid_or_devers_figure_warns(name, value, ref):
+    cfg = get_preset("CAT_1")
+    setattr(cfg, name, value)
+    assert custom_value_warnings(cfg) == [
+        f"Valeur personnalisée : {name} = {value:g} (REFT CAT_1 : {ref})"
+    ]
+
+
 def test_field_outside_reft_table_never_warns():
     cfg = get_preset("CAT_1")
     cfg.road_width = 9.0
     cfg.max_radius = 9000.0
+    cfg.clothoid_mode = "compute"
     assert custom_value_warnings(cfg) == []
 
 

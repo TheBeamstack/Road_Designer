@@ -84,7 +84,12 @@ def test_samples_add_exactly_their_plan_radius_warnings(design):
     below = [s for s in design.segments
              if isinstance(s, ArcSegment) and abs(s.radius) < design.cfg.r_plan_min]
     assert below and len(_plan_warnings(design)) == len(below)
-    assert len(design.tangent_warnings) == WARNINGS_AT_BCCB669 + len(below)
+    # § 18.2: the samples have no K, and every arc lies between two straights.
+    junctions = [w for w in design.tangent_warnings if w.startswith("Raccordement sans clothoïde")]
+    near = [s for s in design.segments
+            if isinstance(s, ArcSegment) and abs(s.radius) < design.cfg.r_non_deverse]
+    assert len(junctions) == 2 * len(near)
+    assert len(design.tangent_warnings) == WARNINGS_AT_BCCB669 + len(below) + len(junctions)
 
 
 def test_plan_radius_warning_reaches_the_xlsx(axe_path, terrain_path, tmp_path):

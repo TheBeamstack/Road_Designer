@@ -999,7 +999,8 @@ stay French (§ 11); figures go in `config.py` (§ 6), never in a business modul
 
 - `config.py` holds `REFT_EDITION` (the cited edition, a string) and `REFT_TABLE`: per category, each REFT figure
   with its value and its `source` (the edition's table or article). The figures are `design_speed`, `r_summit`,
-  `r_sag`, `max_pente`, `min_tangent_length`, `min_straight_tangent` and `r_plan_min` (§ 17.2).
+  `r_sag`, `max_pente`, `min_tangent_length`, `min_straight_tangent`, `r_plan_min` (§ 17.2), `clothoid_l_min`
+  (§ 18.2), `devers_max`, `r_devers_min` and `r_non_deverse` (§ 18.3).
 - `REFT_CAT_1/2/3` and `get_preset()` are built from `REFT_TABLE`; their values are unchanged by this section.
 - An unconfirmed edition or source is the string `TO-CONFIRM`; the outputs then print
   `REFT — édition non confirmée`, never the marker itself. The owner or a named engineer confirms each one
@@ -1053,8 +1054,9 @@ go in `REFT_TABLE` (§ 17.1), and a placeholder is `TO-CONFIRM` and ships marked
 - The minimum length is `L = max(clothoid_l_min, R / 9)` (the second term is `A ≥ R / 3`). `clothoid_l_min` (m) is a
   `REFT_TABLE` figure: `TO-CONFIRM` placeholders CAT_1 `68`, CAT_2 `54`, CAT_3 `41` (`6 · r_plan_min^0.4`, the
   ICTAAL rule, not a REFT citation).
-- In `"file"` mode, each clothoïde shorter than its `L`, and each `D`–`C` or `C`–`D` junction with no `K` whose
-  `|R| < r_non_deverse` (§ 18.3), adds one warning naming its PK, e.g.
+- In `"file"` mode, each clothoïde shorter than its `L` (the larger `L` of its neighbouring arcs), and each `D`–`C` or
+  `C`–`D` junction with no `K` whose `|R| < r_non_deverse` (§ 18.3), adds one warning naming its PK, e.g.
+  `Clothoïde trop courte : PK 0+580, L=60 m, R=400 m (Lmin 68 m)` and
   `Raccordement sans clothoïde : PK 1+200, R=300 m (Lmin 68 m)`.
 - In `"compute"` mode, each `D`–`C`–`D` with no `K` gets two symmetric clothoïdes of length `L`: both straights'
   lines, their intersection and `R` are kept, the arc's centre moves inward along the bisector by `p / cos(Δ/2)`
