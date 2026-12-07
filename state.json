@@ -1223,7 +1223,7 @@
    "blockers": [],
    "branch": "task/T-027-in-compute-mode-the-engine-inserts-symme",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 47,
    "spec": {
     "area": "backend",
     "depends_on": "T-026",
@@ -1242,7 +1242,7 @@
     "title": "In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-028": {
    "approved": "",

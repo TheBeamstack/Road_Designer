@@ -4,11 +4,11 @@ next: builder (box) — T-028
 
 ## Claims
 
-- T-027 zayd on task/T-027-in-compute-mode-the-engine-inserts-symme
+none
 
 ## Review
 
-none
+- T-027 PR #47 by zayd — reviewer (box): PR #47
 
 ## Awaiting approval (R93)
 
@@ -18,7 +18,7 @@ none
 
 - T-029 — depends on T-028 (ready)
 - T-030 — depends on T-028 (ready)
-- T-032 — depends on T-027 (claimed)
+- T-032 — depends on T-027 (review)
 
 ## Open blockers
 
