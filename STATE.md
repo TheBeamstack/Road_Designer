@@ -4,11 +4,11 @@ next: builder (box) — T-031
 
 ## Claims
 
-- T-026 zayd on task/T-026-reft-table-carries-the-clotho-de-and-d-v
+none
 
 ## Review
 
-none
+- T-026 PR #46 by zayd — reviewer (box): PR #46
 
 ## Awaiting approval (R93)
 
@@ -16,8 +16,8 @@ none
 
 ## BLOCKED
 
-- T-027 — depends on T-026 (claimed)
-- T-028 — depends on T-026 (claimed)
+- T-027 — depends on T-026 (review)
+- T-028 — depends on T-026 (review)
 - T-029 — depends on T-028 (ready)
 - T-030 — depends on T-028 (ready)
 - T-032 — depends on T-027 (ready)

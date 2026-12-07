@@ -1197,7 +1197,7 @@
    "blockers": [],
    "branch": "task/T-026-reft-table-carries-the-clotho-de-and-d-v",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 46,
    "spec": {
     "area": "backend",
     "depends_on": "T-025",
@@ -1216,7 +1216,7 @@
     "title": "REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-027": {
    "approved": "",
