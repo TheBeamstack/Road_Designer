@@ -20,7 +20,8 @@ import numpy as np
 from scipy.interpolate import UnivariateSpline
 from scipy.optimize import Bounds, minimize
 
-from .axe_parser import AlignmentParser, ArcSegment, LineSegment, format_pk
+from .axe_parser import (AlignmentParser, ArcSegment, ClothoidSegment, LineSegment,
+                         format_pk)
 from .config import REFT_TABLE, DesignConfig
 from .design_logic import VerticalAlignment
 from .geometry_engine import offset_points, rotate_points, rotate_vector
@@ -36,6 +37,48 @@ def plan_radius_warnings(segments, cfg: DesignConfig) -> List[str]:
         for seg in segments
         if isinstance(seg, ArcSegment) and abs(seg.radius) < cfg.r_plan_min
     ]
+
+
+def clothoid_l_required(radius: float, cfg: DesignConfig) -> float:
+    """Minimum clothoïde length next to an arc of radius R: max(clothoid_l_min, R/9) (§ 18.2)."""
+    return max(cfg.clothoid_l_min, abs(radius) / 9.0)
+
+
+def _m(x: float) -> str:
+    return f"{round(x, 1):g}"
+
+
+def clothoid_warnings(segments, cfg: DesignConfig) -> List[str]:
+    """File-mode clothoïde checks (INVARIANTS § 18.2), in PK order.
+
+    One warning per clothoïde shorter than its L (the larger L of its
+    neighbouring arcs, ``clothoid_l_min`` with none), and one per D–C or C–D
+    junction with no K whose |R| < r_non_deverse.
+    """
+    out: List[str] = []
+    for i, seg in enumerate(segments):
+        prev = segments[i - 1] if i > 0 else None
+        if isinstance(seg, ClothoidSegment):
+            arcs = [s for s in (prev, segments[i + 1] if i + 1 < len(segments) else None)
+                    if isinstance(s, ArcSegment)]
+            l_req = max([clothoid_l_required(a.radius, cfg) for a in arcs],
+                        default=cfg.clothoid_l_min)
+            if seg.length < l_req:
+                r_txt = "".join(f", R={abs(a.radius):g} m" for a in arcs)
+                out.append(f"Clothoïde trop courte : PK {format_pk(seg.start_pk)}, "
+                           f"L={_m(seg.length)} m{r_txt} (Lmin {_m(l_req)} m)")
+            continue
+        if prev is None:
+            continue
+        pair = {type(prev), type(seg)}
+        if pair != {LineSegment, ArcSegment}:
+            continue
+        arc = seg if isinstance(seg, ArcSegment) else prev
+        if abs(arc.radius) < cfg.r_non_deverse:
+            out.append(f"Raccordement sans clothoïde : PK {format_pk(seg.start_pk)}, "
+                       f"R={abs(arc.radius):g} m "
+                       f"(Lmin {_m(clothoid_l_required(arc.radius, cfg))} m)")
+    return out
 
 
 def custom_value_warnings(cfg: DesignConfig) -> List[str]:
@@ -156,6 +199,7 @@ class RoadDesign:
         )
         self.tangent_warnings += plan_radius_warnings(self.segments, cfg)
         self.tangent_warnings += self.parser.warnings
+        self.tangent_warnings += clothoid_warnings(self.segments, cfg)
         custom = custom_value_warnings(cfg)
         self.custom_value_count = len(custom)
         self.tangent_warnings += custom

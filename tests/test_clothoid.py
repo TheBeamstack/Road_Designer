@@ -114,4 +114,4 @@ def test_build_design_runs_on_the_clothoid_sample(tmp_path):
     out = build_design(cfg, SAMPLE, terrain, tmp_path / "out", return_design=True)
     for kind in ("dxf", "xlsx", "pdf_plan", "pdf_pt"):
         assert Path(out[kind]).stat().st_size > 0
-    assert not any("Clothoïde" in w for w in out["warnings"])
+    assert not any(w.startswith("Clothoïde K") for w in out["warnings"])  # § 18.1 checks
