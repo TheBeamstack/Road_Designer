@@ -1062,7 +1062,8 @@ go in `REFT_TABLE` (§ 17.1), and a placeholder is `TO-CONFIRM` and ships marked
   lines, their intersection and `R` are kept, the arc's centre moves inward along the bisector by `p / cos(Δ/2)`
   (`p` the clothoïde's shift, `Δ` the deflection) so the arc stays tangent to both, and every later station's PK
   is re-chained from the new lengths. An insertion the deflection or either straight
-  cannot fit is skipped with a warning; every other junction is handled as in `"file"` mode.
+  cannot fit is skipped with a warning, e.g. `Clothoïdes non insérées : PK 1+030, R=500 m (L 68 m) — déviation ou
+  alignement droit trop court`; every other junction is handled as in `"file"` mode.
 
 ### 18.3 Dévers
 

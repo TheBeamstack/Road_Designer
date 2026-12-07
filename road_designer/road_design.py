@@ -13,6 +13,8 @@ attached here via ``self.cubatures``.
 """
 from __future__ import annotations
 
+import copy
+from math import atan2, cos, sin, sqrt, tan
 from pathlib import Path
 from typing import Callable, Iterable, List, Optional, Tuple, Union
 
@@ -81,6 +83,105 @@ def clothoid_warnings(segments, cfg: DesignConfig) -> List[str]:
     return out
 
 
+def _clothoid(start, theta0, k0, k1, length, pk):
+    """ClothoïdeSegment of the given length; its end is its own integrated end point."""
+    seg = ClothoidSegment(start, start, theta0, k0, k1,
+                          sqrt(length / abs(k1 - k0)), pk, pk + length)
+    seg.end = seg.computed_end
+    return seg
+
+
+def _rotate(v, a):
+    return np.array([v[0] * cos(a) - v[1] * sin(a), v[0] * sin(a) + v[1] * cos(a)])
+
+
+def _plan_insertion(prev, arc, nxt, s1, cfg: DesignConfig):
+    """Symmetric K–C–K replacing ``arc`` between straights ``prev`` and ``nxt`` (§ 18.2).
+
+    ``s1`` is the incoming straight's current start (an earlier insertion may
+    have trimmed it). Returns None when the deflection or a straight cannot
+    fit the two clothoïdes.
+    """
+    u1, u2 = prev.direction, nxt.direction
+    cross = u1[0] * u2[1] - u1[1] * u2[0]
+    delta = atan2(cross, float(np.dot(u1, u2)))
+    if abs(cross) < 1e-12:
+        return None
+    sgn = 1.0 if delta > 0 else -1.0
+    r = abs(arc.radius)
+    length = clothoid_l_required(r, cfg)
+    tau = length / (2.0 * r)
+    xs, ys = _clothoid((0.0, 0.0), 0.0, 0.0, 1.0 / r, length, 0.0).computed_end
+    p = ys - r * (1.0 - cos(tau))
+    k = xs - r * sin(tau)
+    t = (r + p) * tan(abs(delta) / 2.0) + k
+    # Intersection of the two straights' lines.
+    w = nxt.start - prev.end
+    v = prev.end + (w[0] * u2[1] - w[1] * u2[0]) / cross * u1
+    arc_len = r * (abs(delta) - 2.0 * tau)
+    if (arc_len <= 1e-3 or float(np.dot(v - s1, u1)) - t <= 1e-3
+            or float(np.dot(nxt.end - v, u2)) - t <= 1e-3):
+        return None
+    return dict(sgn=sgn, r=r, length=length, tau=tau, delta=delta, p=p,
+                vertex=v, ts=v - t * u1, st=v + t * u2, arc_len=arc_len,
+                theta=atan2(u1[1], u1[0]))
+
+
+def compute_clothoids(parser: AlignmentParser, cfg: DesignConfig) -> List[str]:
+    """Compute mode (INVARIANTS § 18.2): each D–C–D gets two symmetric clothoïdes.
+
+    Rewrites ``parser.segments`` and ``parser.station_points`` in place, with
+    every later PK re-chained from the new lengths; returns one warning per
+    insertion skipped because it cannot fit.
+    """
+    segs = parser.segments
+    starts, ends, plans, skipped, warns = {}, {}, {}, set(), []
+    for i in range(1, len(segs) - 1):
+        prev, arc, nxt = segs[i - 1], segs[i], segs[i + 1]
+        if not (isinstance(arc, ArcSegment) and isinstance(prev, LineSegment)
+                and isinstance(nxt, LineSegment)):
+            continue
+        plan = _plan_insertion(prev, arc, nxt, starts.get(i - 1, prev.start), cfg)
+        if plan is None:
+            skipped.add(i)
+            continue
+        plans[i], ends[i - 1], starts[i + 1] = plan, plan["ts"], plan["st"]
+
+    pk = parser.station_points[0][0]
+    out = []
+    for j, seg in enumerate(segs):
+        if j in plans:
+            pl = plans[j]
+            k1 = _clothoid(pl["ts"], pl["theta"], 0.0, pl["sgn"] / pl["r"], pl["length"], pk)
+            th_sc = pl["theta"] + pl["sgn"] * pl["tau"]
+            centre = k1.end + pl["sgn"] * pl["r"] * np.array([-sin(th_sc), cos(th_sc)])
+            cs = centre + _rotate(k1.end - centre, pl["sgn"] * (abs(pl["delta"]) - 2 * pl["tau"]))
+            c = ArcSegment(k1.end, cs, centre, pl["sgn"] * pl["r"], k1.end_pk,
+                           k1.end_pk + pl["arc_len"], pl["arc_len"])
+            k2 = _clothoid(cs, pl["theta"] + pl["sgn"] * (abs(pl["delta"]) - pl["tau"]),
+                           pl["sgn"] / pl["r"], 0.0, pl["length"], c.end_pk)
+            out += [k1, c, k2]
+            pk = k2.end_pk
+            continue
+        if j in starts or j in ends:
+            s, e = starts.get(j, seg.start), ends.get(j, seg.end)
+            length = ((seg.end_pk - seg.start_pk) - float(np.dot(s - seg.start, seg.direction))
+                      - float(np.dot(seg.end - e, seg.direction)))
+            new = LineSegment(s, e, pk, pk + length)
+        else:
+            new = copy.copy(seg)
+            new.start_pk, new.end_pk = pk, pk + (seg.end_pk - seg.start_pk)
+        if j in skipped:  # named at its re-chained PK, as every output shows it
+            warns.append(f"Clothoïdes non insérées : PK {format_pk(new.start_pk)}, "
+                         f"R={abs(new.radius):g} m (L {_m(clothoid_l_required(new.radius, cfg))} m) "
+                         f"— déviation ou alignement droit trop court")
+        out.append(new)
+        pk = new.end_pk
+    parser.segments[:] = out
+    parser.station_points[1:] = [(s.end_pk, float(s.end[0]), float(s.end[1])) for s in out]
+    return warns
+
+
 def custom_value_warnings(cfg: DesignConfig) -> List[str]:
     """One warning per REFT_TABLE figure differing from cfg's category preset (INVARIANTS § 17.3)."""
     figures = REFT_TABLE.get(cfg.road_category, {})
@@ -110,6 +211,8 @@ class RoadDesign:
         self.parser = AlignmentParser(axe_txt)
         self.segments = self.parser.parse()
         self.station_vertices = self.parser.station_points
+        compute_warnings = (compute_clothoids(self.parser, cfg)
+                            if cfg.clothoid_mode == "compute" else [])
 
         if not self.station_vertices:
             raise ValueError("No station points found in axe file.")
@@ -199,6 +302,7 @@ class RoadDesign:
         )
         self.tangent_warnings += plan_radius_warnings(self.segments, cfg)
         self.tangent_warnings += self.parser.warnings
+        self.tangent_warnings += compute_warnings
         self.tangent_warnings += clothoid_warnings(self.segments, cfg)
         custom = custom_value_warnings(cfg)
         self.custom_value_count = len(custom)
