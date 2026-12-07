@@ -135,7 +135,7 @@ def compute_clothoids(parser: AlignmentParser, cfg: DesignConfig) -> List[str]:
     insertion skipped because it cannot fit.
     """
     segs = parser.segments
-    starts, ends, plans, warns = {}, {}, {}, []
+    starts, ends, plans, skipped, warns = {}, {}, {}, set(), []
     for i in range(1, len(segs) - 1):
         prev, arc, nxt = segs[i - 1], segs[i], segs[i + 1]
         if not (isinstance(arc, ArcSegment) and isinstance(prev, LineSegment)
@@ -143,9 +143,7 @@ def compute_clothoids(parser: AlignmentParser, cfg: DesignConfig) -> List[str]:
             continue
         plan = _plan_insertion(prev, arc, nxt, starts.get(i - 1, prev.start), cfg)
         if plan is None:
-            warns.append(f"Clothoïdes non insérées : PK {format_pk(arc.start_pk)}, "
-                         f"R={abs(arc.radius):g} m (L {_m(clothoid_l_required(arc.radius, cfg))} m) "
-                         f"— déviation ou alignement droit trop court")
+            skipped.add(i)
             continue
         plans[i], ends[i - 1], starts[i + 1] = plan, plan["ts"], plan["st"]
 
@@ -173,6 +171,10 @@ def compute_clothoids(parser: AlignmentParser, cfg: DesignConfig) -> List[str]:
         else:
             new = copy.copy(seg)
             new.start_pk, new.end_pk = pk, pk + (seg.end_pk - seg.start_pk)
+        if j in skipped:  # named at its re-chained PK, as every output shows it
+            warns.append(f"Clothoïdes non insérées : PK {format_pk(new.start_pk)}, "
+                         f"R={abs(new.radius):g} m (L {_m(clothoid_l_required(new.radius, cfg))} m) "
+                         f"— déviation ou alignement droit trop court")
         out.append(new)
         pk = new.end_pk
     parser.segments[:] = out

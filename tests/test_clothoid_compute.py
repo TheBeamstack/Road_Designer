@@ -10,7 +10,8 @@ import numpy as np
 import pytest
 from scipy.special import fresnel
 
-from road_designer.axe_parser import AlignmentParser, ArcSegment, ClothoidSegment, LineSegment
+from road_designer.axe_parser import (AlignmentParser, ArcSegment, ClothoidSegment, LineSegment,
+                                      format_pk)
 from road_designer.config import REFT_CAT_1
 from road_designer.road_design import RoadDesign, compute_clothoids
 from tests.test_plan_radius import _write_axe, _write_terrain
@@ -108,6 +109,19 @@ def test_every_later_station_pk_is_rechained(tmp_path):
         t = (r + shift) * math.tan(delta / 2) + k
         gain += 2 * length + r * (delta - 2 * tau) - arc_len - 2 * (t - r * math.tan(delta / 2))
     assert st[-1][0] == pytest.approx(old_end + gain, abs=1e-3)  # file coordinates: 1e-4 m
+
+
+def test_skip_warning_names_the_rechained_pk(tmp_path):
+    # Four insertions move the skipped last arc from PK 4+300 to 4+299.
+    blocks = [("D", 300.0)] + [("C", 500.0, 300.0), ("D", 400.0),
+                               ("C", -900.0, 400.0), ("D", 400.0)] * 2 + [("C", 50.0, 1.0), ("D", 200.0)]
+    p = _parse(tmp_path, blocks)
+    file_pk = p.segments[-2].start_pk
+    warns = compute_clothoids(p, _cfg())
+    arc = p.segments[-2]
+    assert isinstance(arc, ArcSegment) and format_pk(arc.start_pk) != format_pk(file_pk)
+    assert warns == [f"Clothoïdes non insérées : PK {format_pk(arc.start_pk)}, R=50 m (L 68 m) "
+                     "— déviation ou alignement droit trop court"]
 
 
 @pytest.mark.parametrize("blocks, why", [
