@@ -35,7 +35,7 @@
 | T-029 | done | The XLSX and every profil en travers show the dévers of each side | backend | box | normal | T-028 |
 | T-030 | done | A dévers diagram runs under the profile in the plan PDF and the DXF | backend | box | normal | T-028 |
 | T-031 | done | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
-| T-032 | ready | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
+| T-032 | claimed | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
