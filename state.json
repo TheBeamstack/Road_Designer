@@ -1318,7 +1318,7 @@
     "title": "A dévers diagram runs under the profile in the plan PDF and the DXF",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-031": {
    "approved": "",
