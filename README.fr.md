@@ -156,7 +156,7 @@ road_designer/          ← moteur — inchangé, partagé par les 3 surfaces
 ├── cross_section.py   ← TypicalSection + CrossSectionDrawer (polygones cut/fill)
 ├── cubature.py        ← aires plateforme + Bruckner
 ├── dxf_export.py      ← assemblage DXF complet (modelspace + paperspace)
-├── excel_export.py    ← XLSX 12 colonnes + onglet REFT warnings
+├── excel_export.py    ← XLSX 14 colonnes + onglet REFT warnings
 ├── pdf_direct.py      ← PDF vectoriel matplotlib (cover BET + headers)
 └── samples_api.py     ← accès aux exemples et terrain synthétique
 

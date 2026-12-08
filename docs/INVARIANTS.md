@@ -61,7 +61,7 @@ cartouche    (company_name [mandatory], projet, BET, …)       • Tableau (7 r
        │                ↓                       ↓                with cartouche block
        │           SLSQP-optim                 polygon
        │           PVIs                        cut/fill        tableau_profil_en_long.xlsx
-       │                                       areas             • 12 columns
+       │                                       areas             • 14 columns
        ▼                                                          • TOTAUX footer
   TerrainModel  (TIN + KDTree fallback)                           • REFT-warnings sheet
        │
@@ -257,7 +257,7 @@ Road_designe/
                 ▼
       ┌──────────────────┐
       │ excel_export.py  │
-      │ • 12 columns     │
+      │ • 14 columns     │
       │ • TOTAUX footer  │
       │ • REFT warnings  │
       └──────────────────┘
@@ -392,7 +392,7 @@ Auto-cap (in `_render_pt_page`): if the user-forced scales produce a drawing big
 
 ### `road_designer/excel_export.py` (≈ 150 lines)
 
-- `to_dataframe(design)` — 12 columns: Profil, PK, Distance Partielle, Cote TN, Cote Projet, h, Pente entrante, V Déblai segment, V Remblai segment, V Déblai cumulé, V Remblai cumulé, Bruckner M(PK).
+- `to_dataframe(design)` — 14 columns: Profil, PK, Distance Partielle, Cote TN, Cote Projet, h, Pente entrante, Dévers gauche, Dévers droit, V Déblai segment, V Remblai segment, V Déblai cumulé, V Remblai cumulé, Bruckner M(PK).
 - `write_xlsx(design, path)` — openpyxl writer, frozen header, auto-widened columns, TOTAUX footer (Σ Déblai, Σ Remblai, Bilan), platform-mode note. Second sheet "Avertissements REFT" lists every `tangent_warning` from the design.
 - `write_csv(design, path)` — UTF-8-BOM, semicolon-separated, Excel-FR-friendly.
 - `to_xlsx_bytes(design)` — in-memory variant for the Streamlit downloader.

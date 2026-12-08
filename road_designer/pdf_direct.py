@@ -44,6 +44,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch, Polygon as MplPolygon, Rectangle
 
 from .config import reft_custom_label, reft_edition_label
+from .cross_section import devers_label
 
 if TYPE_CHECKING:
     from .road_design import RoadDesign
@@ -1247,6 +1248,8 @@ def _render_pt_page(pdf: PdfPages, design: "RoadDesign", sec,
              f"Cote projet (axe) = {sec.z_axis_proj:.3f} m   •   "
              f"Cote TN (axe) = {sec.z_axis_tn:.3f} m   •   "
              f"h = {sec.z_axis_proj - sec.z_axis_tn:+.3f} m",
+             fontsize=9, ha="center", color="#5A5A5A")
+    fig.text(0.5, 0.850, devers_label(sec.devers),
              fontsize=9, ha="center", color="#5A5A5A")
 
     # Footer with areas + scales

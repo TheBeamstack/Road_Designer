@@ -148,7 +148,7 @@ road_designer/          ← engine — unchanged, shared by all 3 surfaces
 ├── cross_section.py     ← TypicalSection + cut/fill polygons
 ├── cubature.py          ← average-end-area volumes + Bruckner
 ├── dxf_export.py        ← full DXF assembly (modelspace + paperspace)
-├── excel_export.py      ← 12-column XLSX + REFT-warnings sheet
+├── excel_export.py      ← 14-column XLSX + REFT-warnings sheet
 ├── pdf_direct.py        ← vector matplotlib PDF (BET cover + headers)
 └── samples_api.py       ← sample-file access + synthetic terrain
 
