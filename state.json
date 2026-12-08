@@ -1293,7 +1293,7 @@
     "title": "The XLSX and every profil en travers show the dévers of each side",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-030": {
    "approved": "",
