@@ -1273,8 +1273,8 @@
   "T-029": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-029-the-xlsx-and-every-profil-en-travers-sho",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1293,7 +1293,7 @@
     "title": "The XLSX and every profil en travers show the dévers of each side",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-030": {
    "approved": "",
