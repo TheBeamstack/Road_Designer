@@ -1349,7 +1349,7 @@
    "blockers": [],
    "branch": "task/T-032-the-backend-and-the-spa-form-expose-clot",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 52,
    "spec": {
     "area": "frontend",
     "depends_on": "T-027",
@@ -1367,7 +1367,7 @@
     "title": "The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   }
  },
  "schema": 1
