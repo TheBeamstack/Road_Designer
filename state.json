@@ -1342,7 +1342,7 @@
     "title": "The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-032": {
    "approved": "",
