@@ -122,8 +122,7 @@ class ClothoidSegment:
 
     It starts at ``start`` with heading ``theta0`` (tangent to the previous
     element); positions are integrated numerically. ``end`` is the given
-    station, ``computed_end`` the integrated one. Deliberately has no
-    ``radius`` attribute: the arc annotations key on it.
+    station, ``computed_end`` the integrated one.
     """
 
     def __init__(self, start, end, theta0, k_start, k_end, a_param,
