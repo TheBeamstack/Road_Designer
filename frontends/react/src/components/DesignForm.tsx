@@ -9,6 +9,7 @@ import { fetchSampleFile, sampleFileUrl, ApiError } from "@/lib/api";
 import {
   REFT_PRESETS,
   defaultDesignConfig,
+  type ClothoidMode,
   type DesignConfigIn,
   type RoadCategory,
 } from "@/lib/types";
@@ -77,6 +78,10 @@ export function DesignForm({
       min_tangent_length: preset.min_tangent_length,
       min_straight_tangent: preset.min_straight_tangent,
       r_plan_min: preset.r_plan_min,
+      clothoid_l_min: preset.clothoid_l_min,
+      devers_max: preset.devers_max,
+      r_devers_min: preset.r_devers_min,
+      r_non_deverse: preset.r_non_deverse,
     });
   }
 
@@ -281,6 +286,43 @@ export function DesignForm({
               value={cfg.r_plan_min ?? ""}
               onChange={(e) => patch({ r_plan_min: Number(e.target.value) })}
               hint={t("form.rPlanMin.hint")}
+            />
+            <Select
+              label={t("form.clothoidMode.label")}
+              value={cfg.clothoid_mode}
+              onChange={(e) => patch({ clothoid_mode: e.target.value as ClothoidMode })}
+            >
+              <option value="file">{t("form.clothoidMode.file")}</option>
+              <option value="compute">{t("form.clothoidMode.compute")}</option>
+            </Select>
+            <Field
+              label={t("form.clothoidLMin.label")}
+              type="number"
+              step={1}
+              value={cfg.clothoid_l_min ?? ""}
+              onChange={(e) => patch({ clothoid_l_min: Number(e.target.value) })}
+            />
+            <Field
+              label={t("form.deversMax.label")}
+              type="number"
+              step={0.5}
+              value={cfg.devers_max == null ? "" : +(cfg.devers_max * 100).toFixed(4)}
+              onChange={(e) => patch({ devers_max: Number(e.target.value) / 100 })}
+            />
+            <Field
+              label={t("form.rDeversMin.label")}
+              type="number"
+              step={50}
+              value={cfg.r_devers_min ?? ""}
+              onChange={(e) => patch({ r_devers_min: Number(e.target.value) })}
+            />
+            <Field
+              label={t("form.rNonDeverse.label")}
+              type="number"
+              step={50}
+              value={cfg.r_non_deverse ?? ""}
+              onChange={(e) => patch({ r_non_deverse: Number(e.target.value) })}
+              hint={t("form.rNonDeverse.hint")}
             />
           </Section>
 

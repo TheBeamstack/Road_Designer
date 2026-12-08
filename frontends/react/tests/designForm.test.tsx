@@ -127,9 +127,101 @@ describe("§17.4 the form exposes r_plan_min and follows the category preset", (
     container.remove();
   });
 
+  it("mirrors config.py's §18 presets", () => {
+    const presets = [REFT_PRESETS.CAT_1, REFT_PRESETS.CAT_2, REFT_PRESETS.CAT_3];
+    expect(presets.map((p) => [p.clothoid_l_min, p.devers_max, p.r_devers_min, p.r_non_deverse]))
+      .toEqual([[68, 0.07, 900, 1300], [54, 0.07, 650, 900], [41, 0.07, 450, 600]]);
+    expect(defaultDesignConfig().clothoid_mode).toBe("file");
+  });
+
   it("mirrors config.py's r_plan_min presets", () => {
     expect([REFT_PRESETS.CAT_1, REFT_PRESETS.CAT_2, REFT_PRESETS.CAT_3].map((p) => p.r_plan_min))
       .toEqual([425, 240, 120]);
     expect(defaultDesignConfig().r_plan_min).toBe(REFT_PRESETS.CAT_1.r_plan_min);
+  });
+});
+
+describe("§18.4 the form exposes clothoid_mode and the four §18 figures", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(["en", "fr"] as const)("prefills them per category and posts them (%s)", async (lang) => {
+    vi.stubGlobal("navigator", { ...navigator, language: lang === "fr" ? "fr-FR" : "en-US" });
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const onSubmit = vi.fn<(p: DesignFormSubmitPayload) => void>();
+    await act(async () => {
+      root.render(
+        <LangProvider>
+          <DesignForm onSubmit={onSubmit} submitting={false} />
+        </LangProvider>,
+      );
+    });
+    const goTo = async (n: number) => {
+      const btn = container.querySelectorAll("ol button")[n - 1] as HTMLButtonElement;
+      await act(async () => btn.click());
+    };
+    const byLabel = <T extends HTMLElement>(key: Parameters<typeof translate>[1]) => {
+      const text = translate(lang, key);
+      expect(text).not.toBe(key);
+      const label = [...container.querySelectorAll("label")].find((l) =>
+        l.textContent?.startsWith(text),
+      )!;
+      return document.getElementById(label.htmlFor) as T;
+    };
+    const setInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    const type = async (key: Parameters<typeof translate>[1], value: string) => {
+      const input = byLabel<HTMLInputElement>(key);
+      await act(async () => {
+        setInput.call(input, value);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    };
+    const choose = async (key: Parameters<typeof translate>[1], value: string) => {
+      const select = byLabel<HTMLSelectElement>(key);
+      await act(async () => {
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    };
+    const shown = () => ({
+      mode: byLabel<HTMLSelectElement>("form.clothoidMode.label").value,
+      l: Number(byLabel<HTMLInputElement>("form.clothoidLMin.label").value),
+      dPct: Number(byLabel<HTMLInputElement>("form.deversMax.label").value),
+      rdm: Number(byLabel<HTMLInputElement>("form.rDeversMin.label").value),
+      rnd: Number(byLabel<HTMLInputElement>("form.rNonDeverse.label").value),
+    });
+
+    await goTo(2);
+    for (const cat of ["CAT_1", "CAT_2", "CAT_3"] as const) {
+      await choose("form.category.label", cat);
+      const p = REFT_PRESETS[cat];
+      expect(shown()).toEqual({
+        mode: "file", l: p.clothoid_l_min, dPct: Math.round(p.devers_max * 1e4) / 100,
+        rdm: p.r_devers_min, rnd: p.r_non_deverse,
+      });
+    }
+
+    await choose("form.clothoidMode.label", "compute");
+    await type("form.clothoidLMin.label", "80");
+    await type("form.deversMax.label", "6");
+    await type("form.rDeversMin.label", "700");
+    await type("form.rNonDeverse.label", "1100");
+
+    await goTo(4);
+    await type("form.company.label", "BET Test");
+    const generate = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    await act(async () => generate.click());
+    await act(async () => root.unmount());
+    container.remove();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const sent = onSubmit.mock.calls[0][0].config;
+    expect(sent.road_category).toBe("CAT_3");
+    expect(sent.clothoid_mode).toBe("compute");
+    expect(sent.clothoid_l_min).toBe(80);
+    expect(sent.devers_max).toBeCloseTo(0.06, 12);
+    expect(sent.r_devers_min).toBe(700);
+    expect(sent.r_non_deverse).toBe(1100);
   });
 });

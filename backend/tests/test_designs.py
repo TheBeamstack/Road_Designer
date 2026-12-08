@@ -183,3 +183,49 @@ def test_omitted_r_plan_min_takes_the_category_preset(client, done_job):
             "road_category": cat, "cartouche": {"company_name": "X"},
         }).to_design_config()
         assert cfg.r_plan_min == REFT_TABLE[cat]["r_plan_min"]["value"]
+
+
+_SECTION_18_FIGURES = ("clothoid_l_min", "devers_max", "r_devers_min", "r_non_deverse")
+
+
+def test_clothoid_mode_outside_file_compute_is_rejected(client, axe_path, terrain_path):
+    config = json.dumps({
+        "road_category": "CAT_1",
+        "clothoid_mode": "auto",
+        "cartouche": {"company_name": "BeamStack Test"},
+    })
+    with open(axe_path, "rb") as af, open(terrain_path, "rb") as tf:
+        resp = client.post(
+            "/designs",
+            files={"axe": ("a.txt", af, "text/plain"), "terrain": ("t.csv", tf, "text/csv")},
+            data={"config": config},
+        )
+    assert resp.status_code == 422, resp.text
+
+
+def test_omitted_section_18_fields_take_the_engine_defaults():
+    from backend.app.schemas import DesignConfigIn
+    from road_designer.config import DesignConfig, get_preset
+
+    assert DesignConfigIn.model_fields["clothoid_mode"].default == DesignConfig().clothoid_mode
+    for cat in ("CAT_1", "CAT_2", "CAT_3"):
+        cfg = DesignConfigIn.model_validate({
+            "road_category": cat, "cartouche": {"company_name": "X"},
+        }).to_design_config()
+        preset = get_preset(cat)
+        assert cfg.clothoid_mode == "file"
+        for name in _SECTION_18_FIGURES:
+            assert getattr(cfg, name) == getattr(preset, name), (cat, name)
+
+
+def test_posted_section_18_fields_reach_the_design_config():
+    from backend.app.schemas import DesignConfigIn
+
+    posted = {"clothoid_l_min": 80.0, "devers_max": 0.06, "r_devers_min": 700.0,
+              "r_non_deverse": 1100.0}
+    cfg = DesignConfigIn.model_validate({
+        "road_category": "CAT_2", "clothoid_mode": "compute",
+        "cartouche": {"company_name": "X"}, **posted,
+    }).to_design_config()
+    assert cfg.clothoid_mode == "compute"
+    assert {name: getattr(cfg, name) for name in posted} == posted

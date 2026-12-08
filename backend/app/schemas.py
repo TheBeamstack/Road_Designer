@@ -84,6 +84,11 @@ class DesignConfigIn(BaseModel):
     min_tangent_length: Optional[float] = None
     min_straight_tangent: Optional[float] = None
     r_plan_min: Optional[float] = None  # min horizontal radius (INVARIANTS § 17.2)
+    clothoid_mode: Literal["file", "compute"] = "file"  # INVARIANTS § 18.2
+    clothoid_l_min: Optional[float] = None  # m, § 18.2
+    devers_max: Optional[float] = None  # fraction, § 18.3
+    r_devers_min: Optional[float] = None  # m, § 18.3
+    r_non_deverse: Optional[float] = None  # m, § 18.3
     max_grade_change: Optional[float] = None
     vertical_band_ratio: Optional[float] = None
 
@@ -148,6 +153,7 @@ class DesignConfigIn(BaseModel):
             pdf_plan_v_scale=self.pdf_plan_v_scale,
             pdf_pt_h_scale=self.pdf_pt_h_scale,
             pdf_pt_v_scale=self.pdf_pt_v_scale,
+            clothoid_mode=self.clothoid_mode,
             typical_section=ts,
             cartouche=cart,
         )
@@ -156,6 +162,7 @@ class DesignConfigIn(BaseModel):
         for field_name in (
             "r_summit", "r_sag", "max_radius", "max_pente",
             "min_tangent_length", "min_straight_tangent", "r_plan_min",
+            "clothoid_l_min", "devers_max", "r_devers_min", "r_non_deverse",
             "max_grade_change", "vertical_band_ratio",
         ):
             value = getattr(self, field_name)
