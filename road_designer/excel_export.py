@@ -12,6 +12,7 @@ import io
 import pandas as pd
 
 from .config import reft_custom_label, reft_edition_label
+from .road_design import devers_at_pk
 
 if TYPE_CHECKING:
     from .road_design import RoadDesign
@@ -27,6 +28,8 @@ COLUMNS = [
     "Cote Projet (m)",
     "h = Projet - TN (m)",        # >0 remblai, <0 déblai
     "Pente entrante (%)",
+    "Dévers gauche (%)",
+    "Dévers droit (%)",
     "V Déblai segment (m³)",
     "V Remblai segment (m³)",
     "V Déblai cumulé (m³)",
@@ -61,6 +64,7 @@ def to_dataframe(design: "RoadDesign") -> pd.DataFrame:
             ) / dpk
 
     for i in range(n):
+        d_left, d_right = devers_at_pk(design, float(design.vert_pks[i]))
         rows.append({
             COLUMNS[0]:  f"P{i + 1}",
             COLUMNS[1]:  round(float(design.vert_pks[i]), 3),
@@ -71,13 +75,15 @@ def to_dataframe(design: "RoadDesign") -> pd.DataFrame:
             COLUMNS[5]:  round(float(cub.h_per_vertex[i]), 3),
             COLUMNS[6]:  ("" if incoming_grade[i] is None
                           else round(incoming_grade[i], 3)),
-            COLUMNS[7]:  ("" if i == 0
+            COLUMNS[7]:  round(100.0 * d_left, 3),
+            COLUMNS[8]:  round(100.0 * d_right, 3),
+            COLUMNS[9]:  ("" if i == 0
                           else round(float(cub.V_deb_per_seg[i - 1]), 2)),
-            COLUMNS[8]:  ("" if i == 0
+            COLUMNS[10]: ("" if i == 0
                           else round(float(cub.V_rem_per_seg[i - 1]), 2)),
-            COLUMNS[9]:  round(float(cub.V_deb_cum[i]), 2),
-            COLUMNS[10]: round(float(cub.V_rem_cum[i]), 2),
-            COLUMNS[11]: round(float(cub.bruckner[i]), 2),
+            COLUMNS[11]: round(float(cub.V_deb_cum[i]), 2),
+            COLUMNS[12]: round(float(cub.V_rem_cum[i]), 2),
+            COLUMNS[13]: round(float(cub.bruckner[i]), 2),
         })
     df = pd.DataFrame(rows, columns=COLUMNS)
     return df
@@ -111,12 +117,11 @@ def _write_book(design: "RoadDesign", target: Union[Path, io.BytesIO]) -> None:
         # Totals footer
         total_row = len(df) + 3
         ws.cell(row=total_row, column=1, value="TOTAUX")
-        ws.cell(row=total_row, column=8,
-                value=round(cub.total_deb, 2))  # V Déblai segment
-        ws.cell(row=total_row, column=9,
-                value=round(cub.total_rem, 2))  # V Remblai segment
+        col_deb = COLUMNS.index("V Déblai segment (m³)") + 1
+        ws.cell(row=total_row, column=col_deb, value=round(cub.total_deb, 2))
+        ws.cell(row=total_row, column=col_deb + 1, value=round(cub.total_rem, 2))
         ws.cell(row=total_row + 1, column=1, value="Bilan (Remb − Déb)")
-        ws.cell(row=total_row + 1, column=9,
+        ws.cell(row=total_row + 1, column=col_deb + 1,
                 value=round(cub.balance, 2))
         ws.cell(row=total_row + 2, column=1,
                 value=f"Mode : plateforme W = {design.cfg.road_width:.2f} m, "

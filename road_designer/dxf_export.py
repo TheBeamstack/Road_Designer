@@ -12,6 +12,7 @@ from ezdxf.enums import TextEntityAlignment
 from ezdxf.math import Vec2
 
 from .config import reft_custom_label, reft_edition_label
+from .cross_section import devers_label
 from .geometry_engine import compute_normal, cutting_line_points
 
 if TYPE_CHECKING:
@@ -809,6 +810,7 @@ def _draw_one_pt(lay, design: "RoadDesign", sec, page_index: int, n_total: int):
     #   ┌─ frame ──────────────────────────────────────────┐
     #   │ Title:  Profil en travers n° PT_xx  —  PK = …    │
     #   │ Cote projet axe = …   Cote TN axe = …            │
+    #   │ Dévers G x,x % — D y,y %                          │
     #   │                                                    │
     #   │            (drawing area)                          │
     #   │                                                    │
@@ -863,6 +865,13 @@ def _draw_one_pt(lay, design: "RoadDesign", sec, page_index: int, n_total: int):
     ).set_placement(
         Vec2((margin + PT_PAGE_W_MM - margin) / 2,
              PT_PAGE_H_MM - margin - title_h / 2 - 2.5),
+        align=TextEntityAlignment.MIDDLE_CENTER,
+    )
+    lay.add_text(
+        devers_label(sec.devers), height=2.5, dxfattribs={"layer": "PT_TEXT"},
+    ).set_placement(
+        Vec2((margin + PT_PAGE_W_MM - margin) / 2,
+             PT_PAGE_H_MM - margin - title_h / 2 - 6.5),
         align=TextEntityAlignment.MIDDLE_CENTER,
     )
 

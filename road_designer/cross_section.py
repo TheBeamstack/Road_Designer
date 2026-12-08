@@ -49,6 +49,7 @@ class CrossSectionResult:
     fill_area: float = 0.0                         # m² (>= 0)
     z_axis_proj: float = 0.0                       # projet elevation at t=0
     z_axis_tn: float = 0.0                         # TN elevation at t=0
+    devers: Tuple[float, float] = (0.0, 0.0)       # (d_left, d_right), devers_at_pk
     # Break points on the projet line, useful for cotation
     projet_break_points: List[Tuple[float, float, str]] = field(
         default_factory=list
@@ -253,7 +254,8 @@ def section_at_pk(design: "RoadDesign", pk: float) -> CrossSectionResult:
 
     # 3) Projet section anchored at v_align.get_z(pk), rotated about the axis by its dévers
     z_axis = float(design.v_align.get_z(pk))
-    projet_pts = build_projet_polyline(ts, z_axis, devers_at_pk(design, pk))
+    devers = devers_at_pk(design, pk)
+    projet_pts = build_projet_polyline(ts, z_axis, devers)
 
     # 4) Close talus on each side against TN
     left_end = projet_pts[0]    # outermost left point (berge fossé gauche)
@@ -301,8 +303,16 @@ def section_at_pk(design: "RoadDesign", pk: float) -> CrossSectionResult:
         fill_area=fill_a,
         z_axis_proj=z_axis,
         z_axis_tn=float(np.interp(0.0, t_vals, tn_z)),
+        devers=(float(devers[0]), float(devers[1])),
         projet_break_points=proj_breaks,
     )
+
+
+def devers_label(devers: Tuple[float, float]) -> str:
+    """``Dévers G x,x % — D y,y %`` for a ``(d_left, d_right)`` fraction pair (§ 18.4)."""
+    def pct(d: float) -> str:
+        return f"{round(100.0 * d, 1) + 0.0:.1f}".replace(".", ",")
+    return f"Dévers G {pct(devers[0])} % — D {pct(devers[1])} %"
 
 
 def _axis_point_and_tangent(design: "RoadDesign", pk: float):
