@@ -1247,8 +1247,8 @@
   "T-028": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-028-every-cross-section-carries-its-d-vers-f",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1268,7 +1268,7 @@
     "title": "Every cross-section carries its dévers from devers_at_pk, and cubatures follow",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-029": {
    "approved": "",

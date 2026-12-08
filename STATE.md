@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-028
+next: builder (box) — T-031
 
 ## Claims
 
-none
+- T-028 zayd on task/T-028-every-cross-section-carries-its-d-vers-f
 
 ## Review
 
@@ -16,8 +16,8 @@ none
 
 ## BLOCKED
 
-- T-029 — depends on T-028 (ready)
-- T-030 — depends on T-028 (ready)
+- T-029 — depends on T-028 (claimed)
+- T-030 — depends on T-028 (claimed)
 
 ## Open blockers
 

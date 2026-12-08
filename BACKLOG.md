@@ -31,7 +31,7 @@
 | T-025 | done | The axe file reads K clothoïdes into a ClothoidSegment, documented, with a sample that uses one | backend | box | normal | — |
 | T-026 | done | REFT_TABLE carries the clothoïde and dévers figures, and file-mode clothoïde shortfalls are warned | backend | box | normal | T-025 |
 | T-027 | done | In compute mode the engine inserts symmetric clothoïdes into every D–C–D with none, re-chaining the PKs | backend | box | normal | T-026 |
-| T-028 | ready | Every cross-section carries its dévers from devers_at_pk, and cubatures follow | backend | box | normal | T-026 |
+| T-028 | claimed | Every cross-section carries its dévers from devers_at_pk, and cubatures follow | backend | box | normal | T-026 |
 | T-029 | blocked | The XLSX and every profil en travers show the dévers of each side | backend | box | normal | T-028 |
 | T-030 | blocked | A dévers diagram runs under the profile in the plan PDF and the DXF | backend | box | normal | T-028 |
 | T-031 | ready | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
