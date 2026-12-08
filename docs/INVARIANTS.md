@@ -1081,9 +1081,9 @@ go in `REFT_TABLE` (§ 17.1), and a placeholder is `TO-CONFIRM` and ships marked
   ending at the arc, shortened to half the straight when its other end also has one; a change that cannot fit
   (an arc–arc junction has no straight) adds a warning, e.g.
   `Transition de dévers trop courte : PK 1+450, R=600 m, L=50 m (Lmin 68 m)`.
-- `section_at_pk` builds the chaussée from `devers_at_pk`, `t < 0` on the left looking up-PK, rotating about the axis (`z_axis` unchanged); each
-  accotement falls outward at `max(accotement_slope, that side's fall)`. Cut/fill areas and cubatures follow from
-  the section (§ 7.3, § 7.4).
+- `section_at_pk` builds the chaussée from `devers_at_pk` (`t < 0` on the left looking up-PK), rotating about the
+  axis (`z_axis` unchanged); each accotement falls outward at `max(accotement_slope, that side's fall)`. Cut/fill
+  areas and cubatures follow from the section (§ 7.3, § 7.4).
 
 ### 18.4 Where they show
 
