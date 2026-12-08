@@ -31,6 +31,7 @@ FastAPI service on Hugging Face Spaces (`backend/`), and the local CLI (`python 
 16. [V 1.0.1 — interface language, consent, newsletter ask](#16-v-101--interface-language-consent-newsletter-ask)
 17. [V 1.1.0 (part 1) — cited REFT figures, plan radii, custom values](#17-v-110-part-1--cited-reft-figures-plan-radii-custom-values)
 18. [V 1.1.0 (part 2) — clothoïdes and dévers](#18-v-110-part-2--clothoïdes-and-dévers)
+19. [V 1.1.0 (part 3) — LandXML import and stopping sight distance](#19-v-110-part-3--landxml-import-and-stopping-sight-distance)
 
 ---
 
@@ -449,6 +450,9 @@ class DesignConfig:
     devers_max:             float = 0.07     # § 18.3 (TO-CONFIRM)
     r_devers_min:           float = 900.0    # § 18.3 (TO-CONFIRM)
     r_non_deverse:          float = 1300.0   # § 18.3 (TO-CONFIRM)
+    d_arret:                float = 130.0    # stopping sight distance, § 19.2 (TO-CONFIRM)
+    h_oeil:                 float = 1.00     # § 19.2 (TO-CONFIRM)
+    h_obstacle:             float = 0.15     # § 19.2 (TO-CONFIRM)
     min_tangent_length:     float = 120.0    # min distance between PVIs
     min_straight_tangent:   float = 50.0     # min STRAIGHT between curve ends (C6)
     max_grade_change:       float = 0.005
@@ -1092,3 +1096,55 @@ go in `REFT_TABLE` (§ 17.1), and a placeholder is `TO-CONFIRM` and ships marked
 - The backend's `DesignConfigIn` and the SPA's form expose `clothoid_mode` and the four figures; the frozen
   Streamlit app takes the presets and `"file"` (§ 15).
 - `samples/` gains an axe file with at least one `K` between a `D` and a `C`.
+
+---
+
+## 19. V 1.1.0 (part 3) — LandXML import and stopping sight distance
+
+Scope: M-roaddesigner-06. The tracé en plan can be read from a LandXML alignment, and the ligne rouge is checked
+for stopping sight distance at every PK. Labels stay French (§ 11); figures go in `REFT_TABLE` (§ 17.1), and a
+placeholder is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
+
+### 19.1 LandXML alignment
+
+- `AlignmentParser.parse()` reads a file whose first non-blank character is `<` as LandXML 1.2, any other as the
+  axe grammar (§ 5, § 18.1); the CLI, `build_design` and the backend (its temp file stays `axe.txt`) need no new path.
+- The first `<Alignment>` under `<Alignments>` is read; more than one adds a warning naming the count and the one read.
+  Its `staStart` is PK0 (0 when absent), and each child of its `<CoordGeom>`, in order, is one segment: `<Line>` a
+  `LineSegment`, `<Curve>` an `ArcSegment` (radius positive for `rot="ccw"`, negative for `rot="cw"`), `<Spiral>`
+  with `spiType="clothoid"` or none a `ClothoidSegment` whose curvature runs from `1/radiusStart` to `1/radiusEnd`
+  (`INF` is 0), signed by `rot`.
+- A LandXML point is `northing easting`; the parser swaps it to `(X, Y)` and keeps the coordinates as read (§ 11).
+- PKs chain from `staStart` by each element's `length` (a `<Line>` with none: its start–end distance). An element
+  whose `<Start>` is more than 0.1 m from the previous `<End>`, or a `<Spiral>` whose end curvature differs by more
+  than 1 % from the neighbouring element's, adds a warning naming its PK.
+- No `<Alignment>`, an empty `<CoordGeom>`, any other child (e.g. `<IrregularLine>`, `<Chain>`) or another
+  `spiType` is a parse error naming the element. `<Profile>`, `<Surfaces>` and every other element are ignored: the
+  ligne rouge stays optimised (§ 7.1) and the terrain stays the CSV.
+- The segments then follow § 17 and § 18 unchanged (plan radius, clothoïde checks, `"compute"` mode, dévers).
+- `docs/INPUT_FORMAT.md` documents the accepted subset beside `D`, `C` and `K`; `samples/` gains
+  `sample_axe_clothoide.xml`, the tracé of `sample_axe_clothoide.txt`, and a test pins that both give the same
+  `station_points` within 1 mm.
+
+### 19.2 Stopping sight distance
+
+- `REFT_TABLE` gains `d_arret`, `h_oeil` and `h_obstacle` (m): `TO-CONFIRM` placeholders CAT_1 `130`, CAT_2 `85`,
+  CAT_3 `50` for `d_arret` (the ARP distance d'arrêt en alignement droit at each preset's `design_speed`, not a REFT
+  citation), and `1.00` and `0.15` for every category (the ARP eye and obstacle heights).
+- `sight_distance_at_pk(design, pk, direction)` (`road_designer/visibility.py`, `direction` `+1` up-PK or `-1`) is the
+  largest `s ≤ d_arret` such that for every `u ≤ s` on the `profile_sampling` grid, the line from `h_oeil` above the
+  projet at `pk` to `h_obstacle` above the projet at `pk + direction·u` stays above the projet at every grid PK
+  between them. Distances are horizontal, in PK.
+- A grid PK whose `pk + direction·d_arret` lies inside the alignment and whose distance is below `d_arret` is a
+  shortfall; each run of consecutive shortfalls in one direction adds one warning naming its PK range, direction,
+  smallest distance and minimum, e.g. `Distance de visibilité insuffisante : PK 0+420 à 0+510, sens croissant,
+  96 m < 130 m (REFT CAT_1)`.
+- Only the profile is checked: plan sight lines in curves and sag curves at night need roadside and headlight data
+  neither input carries.
+
+### 19.3 Where they show
+
+- § 19.1 and § 19.2 warnings join `design.tangent_warnings` (§ 17.4); the three new figures are flagged when custom
+  (§ 17.3).
+- The backend's `DesignConfigIn` and the SPA's form expose the three figures, prefilled per category, and the SPA's
+  axe upload accepts `.xml` beside `.txt`; the frozen Streamlit app takes the presets (§ 15).
