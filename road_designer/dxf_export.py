@@ -12,7 +12,7 @@ from ezdxf.enums import TextEntityAlignment
 from ezdxf.math import Vec2
 
 from .config import reft_custom_label, reft_edition_label
-from .cross_section import devers_label
+from .cross_section import devers_diagram, devers_label, devers_pct
 from .geometry_engine import compute_normal, cutting_line_points
 
 if TYPE_CHECKING:
@@ -45,6 +45,7 @@ LAYERS = {
     "BRUCKNER":       6,   # mass-haul curve
     "BRUCKNER_BASE":  7,   # baseline + frame
     "BRUCKNER_TEXT":  7,   # labels
+    "DEVERS":        30,   # dévers diagram (§ 18.4)
     # Step 7 — Profils en travers
     "PT_TN":          3,   # green TN line
     "PT_PROJET":      1,   # red projet (chaussée + accotement + fossé + talus)
@@ -90,6 +91,7 @@ def write_dxf(design: "RoadDesign", out_path: Union[str, Path]) -> Path:
     _draw_plan(msp, design)
     _draw_profile(msp, design)
     _draw_table(msp, design)         # includes the 7th cubature row
+    _draw_devers(msp, design)        # § 18.4 — between curvature row and Bruckner
     _draw_bruckner(msp, design)      # Step 5 — mass-haul diagram
     _draw_cross_sections(doc, design)  # Step 7 — paperspace PT_01..PT_M
     _draw_plan_layouts(doc, design)    # Step 8 — paperspace PLAN_01..PLAN_N
@@ -642,6 +644,54 @@ def _build_curvature_segments(design):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# § 18.4: Dévers (%) — left and right falls against PK, under the curvature row
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _devers_row(design: "RoadDesign"):
+    """``(y_top, y_bot)`` of the dévers row: 4 units under the curvature diagram."""
+    _, _, _, _, _, profile_base_y = design.get_profile_data()
+    y_top = (profile_base_y - 5.0 - sum(ROW_HEIGHTS) - CURV_DIAG_ROW_HEIGHT - 4.0)
+    return y_top, y_top - design.cfg.devers_row_height
+
+
+def _draw_devers(msp, design: "RoadDesign"):
+    """Draw the dévers row on layer DEVERS, same PK X-axis as profile + table."""
+    pk_a, pk_b = float(design.vert_pks[0]), float(design.vert_pks[-1])
+    left, right = devers_diagram(design, pk_a, pk_b)
+    y_top, y_bot = _devers_row(design)
+    y_zero = (y_top + y_bot) / 2
+    d_max = max([design.cfg.devers_max] + [abs(d) for _, d in left + right])
+    scale = (y_top - y_bot) / 2 * 0.7 / d_max
+    x_min, x_max = design.pk_to_x(pk_a) - 10.0, design.pk_to_x(pk_b) + 10.0
+    x_title = x_min - 35.0
+    att = {"layer": "DEVERS"}
+    for y in (y_top, y_bot):
+        msp.add_line(Vec2(x_title, y), Vec2(x_max, y), dxfattribs=att)
+    for x in (x_title, x_min, x_max):
+        msp.add_line(Vec2(x, y_top), Vec2(x, y_bot), dxfattribs=att)
+    msp.add_line(Vec2(x_min, y_zero), Vec2(x_max, y_zero),
+                 dxfattribs={**att, "linetype": "CENTER"})
+    msp.add_text("Dévers (%)", height=1.8, dxfattribs=att).set_placement(
+        Vec2(x_title + 1, y_zero), align=TextEntityAlignment.MIDDLE_LEFT)
+    for pts, tag, dy, linetype in ((left, "G", 1.0, "CONTINUOUS"),
+                                   (right, "D", -1.0, "DASHED")):
+        xy = [Vec2(design.pk_to_x(pk), y_zero + d * scale) for pk, d in pts]
+        msp.add_lwpolyline(xy, dxfattribs={**att, "linetype": linetype})
+        for k, ((pk, d), p) in enumerate(zip(pts, xy)):
+            if k + 1 < len(pts) and pts[k + 1][0] == pk:
+                align = (TextEntityAlignment.BOTTOM_RIGHT if dy > 0
+                         else TextEntityAlignment.TOP_RIGHT)
+            elif k > 0 and pts[k - 1][0] == pk:
+                align = (TextEntityAlignment.BOTTOM_LEFT if dy > 0
+                         else TextEntityAlignment.TOP_LEFT)
+            else:
+                align = (TextEntityAlignment.BOTTOM_CENTER if dy > 0
+                         else TextEntityAlignment.TOP_CENTER)
+            msp.add_text(f"{tag} {devers_pct(d)}", height=1.2, dxfattribs=att
+                         ).set_placement(Vec2(p.x, p.y + dy), align=align)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Step 5: Diagramme de Bruckner (mass-haul) — drawn under the curvature row
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -657,15 +707,8 @@ def _draw_bruckner(msp, design: "RoadDesign"):
 
     cfg = design.cfg
 
-    # Vertical position: under the curvature diagram (which itself is right
-    # under the table). We reproduce the same Y math without coupling.
-    _, _, _, _, _, profile_base_y = design.get_profile_data()
-    table_top = profile_base_y - 5.0
-    table_bottom = table_top - sum(ROW_HEIGHTS)
-    diag_top = table_bottom
-    diag_bottom = diag_top - CURV_DIAG_ROW_HEIGHT
-
-    y_top = diag_bottom - 4.0
+    # Vertical position: under the dévers row (§ 18.4).
+    y_top = _devers_row(design)[1] - 4.0
     y_bot = y_top - cfg.bruckner_row_height
     y_zero = (y_top + y_bot) / 2     # baseline at M=0
 
@@ -1135,6 +1178,7 @@ def _add_profile_viewport(lay, design, pk_start: float, pk_end: float):
     bottom = (profile_base_y - 5.0
               - sum(ROW_HEIGHTS)
               - CURV_DIAG_ROW_HEIGHT
+              - 4.0 - cfg.devers_row_height
               - 4.0 - cfg.bruckner_row_height - 5.0)
     cx, cy = (x0 + x1) / 2, (top + bottom) / 2
     view_h = top - bottom

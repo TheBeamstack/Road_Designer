@@ -17,9 +17,9 @@ from road_designer.config import (
 FIGURES = {"design_speed", "r_summit", "r_sag", "max_pente",
            "min_tangent_length", "min_straight_tangent", "r_plan_min",
            "clothoid_l_min", "devers_max", "r_devers_min", "r_non_deverse"}
-# Fields added to DesignConfig after bccb669 (§ 17.2, § 18.2, § 18.3).
+# Fields added to DesignConfig after bccb669 (§ 17.2, § 18.2, § 18.3, § 18.4).
 _ADDED = ("r_plan_min", "clothoid_mode", "clothoid_l_min", "devers_max", "r_devers_min",
-          "r_non_deverse")
+          "r_non_deverse", "devers_row_height")
 
 # Every DesignConfig field of the presets at main bccb669, before REFT_TABLE existed.
 _BASE = dict(

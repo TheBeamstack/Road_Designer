@@ -44,7 +44,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch, Polygon as MplPolygon, Rectangle
 
 from .config import reft_custom_label, reft_edition_label
-from .cross_section import devers_label
+from .cross_section import devers_diagram, devers_label, devers_pct
 
 if TYPE_CHECKING:
     from .road_design import RoadDesign
@@ -723,6 +723,32 @@ def _draw_grade_diagram_band(
                 fontsize=4.5, ha="center", va="top", color="#5A5A5A")
 
 
+def _draw_devers_band(
+    ax: plt.Axes, design: "RoadDesign", pk_start: float, pk_end: float,
+    y_top: float, y_bot: float,
+):
+    """``Dévers (%)`` band — left and right falls against PK (§ 18.4)."""
+    left, right = devers_diagram(design, pk_start, pk_end)
+    y_zero = (y_top + y_bot) / 2
+    d_max = max([design.cfg.devers_max] + [abs(d) for _, d in left + right])
+    scale = (y_top - y_bot) / 2 * 0.7 / d_max
+    x0, x1 = design.pk_to_x(pk_start), design.pk_to_x(pk_end)
+    ax.plot([x0, x1], [y_zero, y_zero], color="#1C1C1C", linewidth=0.4, linestyle="--")
+    ax.text(x0 - 4, y_zero, "Dévers (%)", fontsize=5.5, ha="right", va="center",
+            color="#0E7490", fontstyle="italic")
+    for pts, gid, color, ls, tag, dy, va in (
+            (left, "devers_left", "#0E7490", "-", "G", 0.6, "bottom"),
+            (right, "devers_right", "#B45309", "--", "D", -0.6, "top")):
+        xs = [design.pk_to_x(pk) for pk, _ in pts]
+        ys = [y_zero + d * scale for _, d in pts]
+        ax.plot(xs, ys, color=color, linewidth=0.8, linestyle=ls, gid=gid)
+        for k, ((pk, d), x, y) in enumerate(zip(pts, xs, ys)):
+            ha = ("right" if k + 1 < len(pts) and pts[k + 1][0] == pk else
+                  "left" if k > 0 and pts[k - 1][0] == pk else "center")
+            ax.text(x, y + dy, f"{tag} {devers_pct(d)}", fontsize=4.5,
+                    ha=ha, va=va, color=color)
+
+
 def _draw_bruckner_band(
     ax: plt.Axes, design: "RoadDesign", pk_start: float, pk_end: float,
     y_top: float, y_bot: float,
@@ -996,12 +1022,15 @@ def _render_plan_page(
     table_bot = table_top - table_h
     grade_top = table_bot - 2.0
     grade_bot = grade_top - 8.0
-    bruck_top = grade_bot - 4.0
+    devers_top = grade_bot - 2.0
+    devers_bot = devers_top - 12.0
+    bruck_top = devers_bot - 4.0
     bruck_bot = bruck_top - 20.0
 
     _draw_table_window(ax_main, design, pk_start, pk_end, table_top, table_h)
     _draw_grade_diagram_band(ax_main, design, pk_start, pk_end,
                               grade_top, grade_bot)
+    _draw_devers_band(ax_main, design, pk_start, pk_end, devers_top, devers_bot)
     _draw_bruckner_band(ax_main, design, pk_start, pk_end,
                          bruck_top, bruck_bot)
 

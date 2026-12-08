@@ -308,11 +308,49 @@ def section_at_pk(design: "RoadDesign", pk: float) -> CrossSectionResult:
     )
 
 
+def devers_pct(d: float) -> str:
+    """A dévers fraction as French-decimal percent, one place: ``0.025 → 2,5``."""
+    return f"{round(100.0 * d, 1) + 0.0:.1f}".replace(".", ",")
+
+
 def devers_label(devers: Tuple[float, float]) -> str:
     """``Dévers G x,x % — D y,y %`` for a ``(d_left, d_right)`` fraction pair (§ 18.4)."""
-    def pct(d: float) -> str:
-        return f"{round(100.0 * d, 1) + 0.0:.1f}".replace(".", ",")
-    return f"Dévers G {pct(devers[0])} % — D {pct(devers[1])} %"
+    return f"Dévers G {devers_pct(devers[0])} % — D {devers_pct(devers[1])} %"
+
+
+def devers_diagram(design: "RoadDesign", pk_start: float, pk_end: float):
+    """``(left, right)`` vertex lists ``[(pk, d)]`` of the dévers diagram over a PK window (§ 18.4).
+
+    The dévers is piecewise linear in PK, so each list keeps only the points where that side's
+    value changes slope; a jump (arc–arc junction) is two vertices at one PK.
+    """
+    eps = 1e-6
+    breaks = {s.start_pk for s in design.segments} | {s.end_pk for s in design.segments}
+    for a, b, _, _ in design.devers_ramps:
+        breaks |= {a, b}
+    raw = [(pk_start, devers_at_pk(design, pk_start + eps))]
+    for bp in sorted(b for b in breaks if pk_start < b < pk_end):
+        before, after = devers_at_pk(design, bp - eps), devers_at_pk(design, bp + eps)
+        raw.append((bp, before))
+        if not np.allclose(before, after, atol=1e-6):
+            raw.append((bp, after))
+    raw.append((pk_end, devers_at_pk(design, pk_end - eps)))
+
+    def side(k: int) -> List[Tuple[float, float]]:
+        pts: List[Tuple[float, float]] = []
+        for pk, d in raw:
+            v = round(float(d[k]), 6)
+            if pts and pts[-1][0] == pk and pts[-1][1] == v:
+                continue
+            pts.append((pk, v))
+            # Drop the middle of three collinear points with distinct PKs.
+            if len(pts) >= 3:
+                (p0, v0), (p1, v1), (p2, v2) = pts[-3:]
+                if p0 < p1 < p2 and abs(v0 + (v2 - v0) * (p1 - p0) / (p2 - p0) - v1) < 1e-6:
+                    del pts[-2]
+        return pts
+
+    return side(0), side(1)
 
 
 def _axis_point_and_tangent(design: "RoadDesign", pk: float):
