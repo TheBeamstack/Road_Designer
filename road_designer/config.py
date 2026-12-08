@@ -146,6 +146,7 @@ class DesignConfig:
     # ── Bruckner diagram (Step 5) ───────────────────────────────────────
     bruckner_row_height: float = 18.0    # vertical extent of the diagram [m]
     bruckner_v_scale: float = 0.002      # m³ → drawing unit (1 m³ = 0.002 m)
+    devers_row_height: float = 12.0      # DXF dévers row, above the Bruckner [m] (§ 18.4)
 
     # ── PDF scales (user-configurable, one set per PDF) ─────────────────
     # Denominators of 1:N. ``None`` means "use current default behaviour".

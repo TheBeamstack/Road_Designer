@@ -484,6 +484,7 @@ class DesignConfig:
     # Bruckner band
     bruckner_row_height:    float = 18.0
     bruckner_v_scale:       float = 0.002   # m³ → drawing unit
+    devers_row_height:      float = 12.0    # DXF dévers row (§ 18.4)
 
     # PDF scales (configurable per PDF, both fields per PDF)
     pdf_plan_h_scale:       Optional[int] = None   # None = auto-fit (current look)
@@ -590,6 +591,7 @@ For each PK in `all_sections`:
 | `BRUCKNER` | 6 | Mass-haul curve |
 | `BRUCKNER_BASE` | 7 | Baseline + frame |
 | `BRUCKNER_TEXT` | 7 | Bruckner labels |
+| `DEVERS` | 30 | Dévers diagram row (left/right falls + labels, § 18.4) |
 | `PT_TN` | 3 | Cross-section TN line |
 | `PT_PROJET` | 1 | Cross-section projet line |
 | `PT_CUT_HATCH` | 1 | Cross-section déblai hatch |
