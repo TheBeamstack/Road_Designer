@@ -34,7 +34,7 @@
 | T-028 | done | Every cross-section carries its dévers from devers_at_pk, and cubatures follow | backend | box | normal | T-026 |
 | T-029 | done | The XLSX and every profil en travers show the dévers of each side | backend | box | normal | T-028 |
 | T-030 | done | A dévers diagram runs under the profile in the plan PDF and the DXF | backend | box | normal | T-028 |
-| T-031 | claimed | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
+| T-031 | review | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
 | T-032 | ready | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise

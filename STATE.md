@@ -4,11 +4,11 @@ next: builder (box) — T-032
 
 ## Claims
 
-- T-031 zayd on task/T-031-the-plan-pdf-and-dxf-annotates-each-clot
+none
 
 ## Review
 
-none
+- T-031 PR #51 by zayd — reviewer (box): PR #51
 
 ## Awaiting approval (R93)
 
