@@ -3,6 +3,7 @@ courbures, rappel lines. Cartouches and profils en travers land in later steps.
 """
 from __future__ import annotations
 
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, Union
 
@@ -124,8 +125,8 @@ def _draw_plan(msp, design: "RoadDesign"):
         dxfattribs={"layer": "EDGES"},
     )
 
-    # Arc annotations — ticks + curved arrow
-    for arc in design.get_arc_annotations():
+    # Arc and clothoïde annotations — ticks + curved arrow (§ 18.4)
+    for arc in chain(design.get_arc_annotations(), design.get_clothoid_annotations()):
         for endpoint_xy, tangent in (
             (arc["start_xy_rot"], arc["start_tangent_rot"]),
             (arc["end_xy_rot"], arc["end_tangent_rot"]),
@@ -138,6 +139,8 @@ def _draw_plan(msp, design: "RoadDesign"):
             p2 = np.array([x_rot, y_rot]) - normal * (cfg.tick_length / 2)
             msp.add_line(Vec2(p1[0], p1[1]), Vec2(p2[0], p2[1]),
                          dxfattribs={"layer": "TICKS"})
+            if "radius" not in arc:
+                continue
             tp = p1 + normal * cfg.tick_offset
             msp.add_text(
                 f"R={arc['radius']:.3f}", height=2.0,

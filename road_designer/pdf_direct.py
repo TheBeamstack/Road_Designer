@@ -29,6 +29,7 @@ from __future__ import annotations
 import datetime as _dt
 import io
 from contextlib import contextmanager
+from itertools import chain
 from pathlib import Path
 from typing import (TYPE_CHECKING, Callable, Iterator, List, Optional, Sequence,
                     Tuple, Union)
@@ -495,7 +496,7 @@ def _draw_plan_window(ax: plt.Axes, design: "RoadDesign",
     # arrow polyline + midpoint "R= L=" label + per-endpoint tick + R= label
     tick_len = cfg.tick_length
     tick_offset = cfg.tick_offset
-    for arc in design.get_arc_annotations():
+    for arc in chain(design.get_arc_annotations(), design.get_clothoid_annotations()):
         if arc["end_pk"] < pk_start or arc["start_pk"] > pk_end:
             continue
 
@@ -515,6 +516,8 @@ def _draw_plan_window(ax: plt.Axes, design: "RoadDesign",
             p2 = (ex - nxe * tick_len / 2, ey - nye * tick_len / 2)
             ax.plot([p1[0], p2[0]], [p1[1], p2[1]],
                     color="#0891B2", linewidth=0.7, zorder=4)
+            if "radius" not in arc:
+                continue
             tp = (p1[0] + nxe * tick_offset, p1[1] + nye * tick_offset)
             ax.text(
                 tp[0], tp[1], f"R={arc['radius']:.3f}",

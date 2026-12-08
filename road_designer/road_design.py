@@ -571,7 +571,7 @@ class RoadDesign:
             for pk, x, y in zip(self.vert_pks, self.vert_x_rot, self.vert_y_rot)
         }
         for seg in self.segments:
-            if not hasattr(seg, "radius"):
+            if not isinstance(seg, ArcSegment):
                 continue
             start_xy_rot = pk_to_rot.get(seg.start_pk)
             end_xy_rot = pk_to_rot.get(seg.end_pk)
@@ -610,6 +610,42 @@ class RoadDesign:
                 "midpoint_rot": mid_rot,
                 "label": f"R={seg.radius:.3f}  L={seg.length:.3f}",
                 "radius": seg.radius, "length": seg.length,
+            }
+
+    def get_clothoid_annotations(self) -> Iterable[dict]:
+        """One ``A=… L=…`` annotation per ClothoidSegment, ticked at both ends (§ 18.4).
+
+        Same keys as an arc annotation, minus ``radius``; the arrow is offset
+        to the outside of the turn (opposite the mean curvature).
+        """
+        pk_to_rot = {
+            pk: (x, y)
+            for pk, x, y in zip(self.vert_pks, self.vert_x_rot, self.vert_y_rot)
+        }
+        for seg in self.segments:
+            if not isinstance(seg, ClothoidSegment):
+                continue
+            start_xy_rot = pk_to_rot.get(seg.start_pk)
+            end_xy_rot = pk_to_rot.get(seg.end_pk)
+            side = -1.0 if seg.k_start + seg.k_end > 0 else 1.0
+            off = self.cfg.arc_arrow_offset
+            outward = [
+                seg.point_at_distance(d) + side * off * seg.normal_at_distance(d)
+                for d in np.linspace(0.0, seg.length, self.cfg.arc_arrow_steps + 1)
+            ]
+            outward_rot = rotate_points(np.array(outward), self.rot_angle)
+            yield {
+                "type": "clothoid",
+                "start_pk": seg.start_pk, "end_pk": seg.end_pk,
+                "start_xy_rot": start_xy_rot, "end_xy_rot": end_xy_rot,
+                "start_tangent_rot": rotate_vector(seg.direction_at_distance(0.0),
+                                                   self.rot_angle),
+                "end_tangent_rot": rotate_vector(seg.direction_at_distance(seg.length),
+                                                 self.rot_angle),
+                "arrow_points_rot": outward_rot,
+                "midpoint_rot": outward_rot[len(outward_rot) // 2],
+                "label": f"A={seg.A:.3f}  L={seg.length:.3f}",
+                "A": seg.A, "length": seg.length,
             }
 
     def get_line_annotations(self) -> Iterable[dict]:
