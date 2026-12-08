@@ -1323,8 +1323,8 @@
   "T-031": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-031-the-plan-pdf-and-dxf-annotates-each-clot",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1342,7 +1342,7 @@
     "title": "The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-032": {
    "approved": "",
