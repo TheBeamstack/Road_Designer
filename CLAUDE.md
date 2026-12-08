@@ -996,7 +996,7 @@ stay French (§ 11); figures go in `config.py` (§ 6), never in a business modul
 - `config.py` holds `REFT_EDITION` (the cited edition, a string) and `REFT_TABLE`: per category, each REFT figure
   with its value and its `source` (the edition's table or article). The figures are `design_speed`, `r_summit`,
   `r_sag`, `max_pente`, `min_tangent_length`, `min_straight_tangent`, `r_plan_min` (§ 17.2), `clothoid_l_min`
-  (§ 18.2), `devers_max`, `r_devers_min` and `r_non_deverse` (§ 18.3).
+  (§ 18.2), `devers_max`, `r_devers_min`, `r_non_deverse` (§ 18.3), `d_arret`, `h_oeil` and `h_obstacle` (§ 19.2).
 - `REFT_CAT_1/2/3` and `get_preset()` are built from `REFT_TABLE`; their values are unchanged by this section.
 - An unconfirmed edition or source is the string `TO-CONFIRM`; the outputs then print
   `REFT — édition non confirmée`, never the marker itself. The owner or a named engineer confirms each one
