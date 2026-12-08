@@ -1,6 +1,6 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-031
+next: builder (box) — T-029
 
 ## Claims
 
@@ -8,7 +8,7 @@ none
 
 ## Review
 
-- T-028 PR #48 by zayd — reviewer (box): PR #48
+none
 
 ## Awaiting approval (R93)
 
@@ -16,8 +16,7 @@ none
 
 ## BLOCKED
 
-- T-029 — depends on T-028 (review)
-- T-030 — depends on T-028 (review)
+none
 
 ## Open blockers
 
