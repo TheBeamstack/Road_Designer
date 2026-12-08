@@ -4,11 +4,11 @@ next: builder (box) — T-031
 
 ## Claims
 
-- T-028 zayd on task/T-028-every-cross-section-carries-its-d-vers-f
+none
 
 ## Review
 
-none
+- T-028 PR #48 by zayd — reviewer (box): PR #48
 
 ## Awaiting approval (R93)
 
@@ -16,8 +16,8 @@ none
 
 ## BLOCKED
 
-- T-029 — depends on T-028 (claimed)
-- T-030 — depends on T-028 (claimed)
+- T-029 — depends on T-028 (review)
+- T-030 — depends on T-028 (review)
 
 ## Open blockers
 
