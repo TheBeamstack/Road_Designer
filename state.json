@@ -1300,7 +1300,7 @@
    "blockers": [],
    "branch": "task/T-030-a-d-vers-diagram-runs-under-the-profile",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 50,
    "spec": {
     "area": "backend",
     "depends_on": "T-028",
@@ -1318,7 +1318,7 @@
     "title": "A dévers diagram runs under the profile in the plan PDF and the DXF",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-031": {
    "approved": "",

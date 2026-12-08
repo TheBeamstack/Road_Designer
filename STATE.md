@@ -4,11 +4,11 @@ next: builder (box) — T-031
 
 ## Claims
 
-- T-030 zayd on task/T-030-a-d-vers-diagram-runs-under-the-profile
+none
 
 ## Review
 
-none
+- T-030 PR #50 by zayd — reviewer (box): PR #50
 
 ## Awaiting approval (R93)
 
