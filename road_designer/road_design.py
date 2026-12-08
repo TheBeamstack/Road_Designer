@@ -182,6 +182,90 @@ def compute_clothoids(parser: AlignmentParser, cfg: DesignConfig) -> List[str]:
     return warns
 
 
+def arc_devers(radius: float, cfg: DesignConfig) -> Tuple[float, float]:
+    """(d_left, d_right) on an arc of signed radius (+ = left turn), INVARIANTS § 18.3."""
+    c = cfg.typical_section.crown_slope
+    r = abs(radius)
+    if r >= cfg.r_non_deverse:
+        return (c, c)
+    d = c
+    if r < cfg.r_devers_min:
+        span = 1.0 / cfg.r_plan_min - 1.0 / cfg.r_devers_min
+        d = cfg.devers_max if span <= 0 else \
+            c + (cfg.devers_max - c) * (1.0 / r - 1.0 / cfg.r_devers_min) / span
+        d = min(d, cfg.devers_max)
+    return (d, -d) if radius > 0 else (-d, d)
+
+
+def _element_devers(seg, cfg: DesignConfig) -> Tuple[float, float]:
+    if isinstance(seg, ArcSegment):
+        return arc_devers(seg.radius, cfg)
+    c = cfg.typical_section.crown_slope
+    return (c, c)
+
+
+def devers_transitions(segments, cfg: DesignConfig):
+    """Dévers changes at junctions with no clothoïde (INVARIANTS § 18.3).
+
+    Returns ``(ramps, warnings)``: each ramp ``(pk_a, pk_b, state_a, state_b)``
+    lies on a straight and ends at the arc, over the arc's L (§ 18.2), shortened
+    to half the straight when its other end also changes; one warning per change
+    that cannot fit its L.
+    """
+    crown = _element_devers(None, cfg)
+    ramps, warns = [], []
+
+    def warn(pk, r, avail):
+        warns.append(f"Transition de dévers trop courte : PK {format_pk(pk)}, "
+                     f"R={abs(r):g} m, L={_m(avail)} m "
+                     f"(Lmin {_m(clothoid_l_required(r, cfg))} m)")
+
+    for i, seg in enumerate(segments):
+        prev = segments[i - 1] if i > 0 else None
+        nxt = segments[i + 1] if i + 1 < len(segments) else None
+        if isinstance(seg, ArcSegment) and isinstance(prev, ArcSegment):
+            if arc_devers(seg.radius, cfg) != arc_devers(prev.radius, cfg):
+                warn(seg.start_pk, min(seg.radius, prev.radius, key=abs), 0.0)
+            continue
+        if not isinstance(seg, LineSegment):
+            continue
+        ends = [(arc, at_start) for arc, at_start in ((prev, True), (nxt, False))
+                if isinstance(arc, ArcSegment) and arc_devers(arc.radius, cfg) != crown]
+        avail = seg.end_pk - seg.start_pk
+        if len(ends) == 2:
+            avail /= 2.0
+        for arc, at_start in ends:
+            length = clothoid_l_required(arc.radius, cfg)
+            if length > avail + 1e-9:
+                warn(seg.start_pk if at_start else seg.end_pk, arc.radius, avail)
+                length = avail
+            if length <= 0:
+                continue
+            state = arc_devers(arc.radius, cfg)
+            ramps.append((seg.start_pk, seg.start_pk + length, state, crown) if at_start
+                         else (seg.end_pk - length, seg.end_pk, crown, state))
+    return ramps, warns
+
+
+def _lerp(a, b, f):
+    return (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
+
+
+def devers_at_pk(design: "RoadDesign", pk: float) -> Tuple[float, float]:
+    """(d_left, d_right): each chaussée half's fall away from the axis, a fraction (§ 18.3)."""
+    for a, b, sa, sb in design.devers_ramps:
+        if a <= pk <= b:
+            return _lerp(sa, sb, (pk - a) / (b - a))
+    segs, cfg = design.segments, design.cfg
+    i = next((k for k, s in enumerate(segs) if s.start_pk <= pk <= s.end_pk),
+             0 if pk < segs[0].start_pk else len(segs) - 1)
+    seg = segs[i]
+    if isinstance(seg, ClothoidSegment):
+        f = min(1.0, max(0.0, (pk - seg.start_pk) / seg.length))
+        return _lerp(_element_devers(segs[i - 1], cfg), _element_devers(segs[i + 1], cfg), f)
+    return _element_devers(seg, cfg)
+
+
 def custom_value_warnings(cfg: DesignConfig) -> List[str]:
     """One warning per REFT_TABLE figure differing from cfg's category preset (INVARIANTS § 17.3)."""
     figures = REFT_TABLE.get(cfg.road_category, {})
@@ -304,6 +388,8 @@ class RoadDesign:
         self.tangent_warnings += self.parser.warnings
         self.tangent_warnings += compute_warnings
         self.tangent_warnings += clothoid_warnings(self.segments, cfg)
+        self.devers_ramps, devers_warns = devers_transitions(self.segments, cfg)
+        self.tangent_warnings += devers_warns
         custom = custom_value_warnings(cfg)
         self.custom_value_count = len(custom)
         self.tangent_warnings += custom

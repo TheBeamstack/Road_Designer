@@ -10,9 +10,10 @@ import numpy as np
 from road_designer.config import REFT_CAT_1
 from road_designer.road_design import build_design
 
-# Measured on main at 8c448c7 (CAT_1, bundled samples).
-GOLDEN_TOTAL_DEB = 35829.532239073305
-GOLDEN_TOTAL_REM = 17254.32342570709
+# PVIs measured on main at 8c448c7 (CAT_1, bundled samples); Σ measured on aarch64 (box) once
+# every section carries its dévers (T-028, § 18.3) — before it, 35829.532 / 17254.323.
+GOLDEN_TOTAL_DEB = 34771.30365124178
+GOLDEN_TOTAL_REM = 18336.736214379718
 GOLDEN_PVI = [  # (PK, Z)
     (0.0, 780.442408875594),
     (1689.982, 774.9696911290338),

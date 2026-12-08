@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, List, Tuple
 import numpy as np
 
 from .geometry_engine import compute_normal
+from .road_design import devers_at_pk
 
 if TYPE_CHECKING:
     from .road_design import RoadDesign
@@ -58,22 +59,22 @@ class CrossSectionResult:
 # Typical-section construction (projet line)
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _build_projet_half(ts, z_axis: float, side: int):
+def _build_projet_half(ts, z_axis: float, side: int, fall: float):
     """Build the projet polyline on one side of the axis.
 
     Returns a list of (t, z) running from the axis (t=0) outward.
-    ``side`` = +1 right, -1 left.
+    ``side`` = +1 right, -1 left; ``fall`` is that half's dévers (§ 18.3).
     """
     pts: List[Tuple[float, float, str]] = [(0.0, z_axis, "axe")]
 
-    # 1) Chaussée crown
+    # 1) Chaussée, falling ``fall`` away from the axis
     t_chau = ts.chaussee_width / 2
-    z_chau = z_axis - ts.crown_slope * t_chau
+    z_chau = z_axis - fall * t_chau
     pts.append((side * t_chau, z_chau, "bord chaussée"))
 
-    # 2) Accotement
+    # 2) Accotement, falling outward at least as steeply as the chaussée
     t_acco = t_chau + ts.accotement_width
-    z_acco = z_chau - ts.accotement_slope * ts.accotement_width
+    z_acco = z_chau - max(ts.accotement_slope, fall) * ts.accotement_width
     pts.append((side * t_acco, z_acco, "bord accotement"))
 
     # 3) Fossé (triangulaire) — the road shoulder drops to ditch bottom
@@ -88,11 +89,15 @@ def _build_projet_half(ts, z_axis: float, side: int):
     return pts
 
 
-def build_projet_polyline(ts, z_axis: float
+def build_projet_polyline(ts, z_axis: float, devers=None
                           ) -> List[Tuple[float, float, str]]:
-    """Full projet polyline (left → axis → right) with break-point labels."""
-    left = list(reversed(_build_projet_half(ts, z_axis, side=-1)))
-    right = _build_projet_half(ts, z_axis, side=+1)[1:]  # drop axis duplicate
+    """Full projet polyline (left → axis → right) with break-point labels.
+
+    ``devers`` is ``(d_left, d_right)`` (``devers_at_pk``); None keeps the crown.
+    """
+    d_left, d_right = devers if devers is not None else (ts.crown_slope,) * 2
+    left = list(reversed(_build_projet_half(ts, z_axis, side=-1, fall=d_left)))
+    right = _build_projet_half(ts, z_axis, side=+1, fall=d_right)[1:]  # drop axis duplicate
     return left + right
 
 
@@ -229,9 +234,9 @@ def section_at_pk(design: "RoadDesign", pk: float) -> CrossSectionResult:
     cfg = design.cfg
     ts = cfg.typical_section
 
-    # 1) Axis point and normal at PK
+    # 1) Axis point and normal at PK; t < 0 is left, against the left-hand normal
     x_ax, y_ax, dx, dy = _axis_point_and_tangent(design, pk)
-    nx, ny = compute_normal(dx, dy)
+    nx, ny = -compute_normal(dx, dy)
 
     # 2) TN samples
     # Resolve cross_section_extent: explicit value, or 1.5 × road_width per side
@@ -246,9 +251,9 @@ def section_at_pk(design: "RoadDesign", pk: float) -> CrossSectionResult:
         for t in t_vals
     ])
 
-    # 3) Projet section anchored at v_align.get_z(pk)
+    # 3) Projet section anchored at v_align.get_z(pk), rotated about the axis by its dévers
     z_axis = float(design.v_align.get_z(pk))
-    projet_pts = build_projet_polyline(ts, z_axis)
+    projet_pts = build_projet_polyline(ts, z_axis, devers_at_pk(design, pk))
 
     # 4) Close talus on each side against TN
     left_end = projet_pts[0]    # outermost left point (berge fossé gauche)
