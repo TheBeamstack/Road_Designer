@@ -1477,7 +1477,7 @@
     "title": "The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-037": {
    "approved": "",
