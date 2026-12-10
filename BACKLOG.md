@@ -42,6 +42,7 @@
 | T-036 | done | The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range | backend | box | normal | T-035 |
 | T-037 | done | The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml | frontend | box | normal | T-035 |
 | T-038 | done | A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures | backend | box | normal | — |
+| T-039 | ready | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -509,6 +510,17 @@
 - note: disc:7, hmdnah review of PR #54: a Line then a Spiral raises IndexError at road_designer/road_design.py:265; a Spiral first reads segs[-1] as its predecessor
 - milestone: M-roaddesigner-06
 - from: disc:7
+
+### T-039 — config.py carries the ICTAAL and ARP tables and their six presets beside REFT
+- outcome: get_preset returns each of the nine presets, the six new ones built from ICTAAL_TABLE and ARP_TABLE with the §20.1 values, every edition and source TO-CONFIRM
+- implements: docs/INVARIANTS.md §20.1, §17.1, §6
+- done-when: road_designer/config.py gains ICTAAL_EDITION, ARP_EDITION, ICTAAL_TABLE and ARP_TABLE in REFT_TABLE's shape, with the §20.1 table's values for ICTAAL_L1, ICTAAL_L2, ARP_R60, ARP_R80, ARP_T80 and ARP_T100, every edition and source TO-CONFIRM; REFT_TABLE is unchanged
+- done-when: get_preset accepts the nine names, standard_of and preset_label return the standard and the label of §20.1, and an unknown name raises ValueError listing the nine
+- done-when: a test pins every value of the §20.1 table, the REFT presets unchanged, and standard_of/preset_label for each of the nine
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-07
 
 ## Discovered
 

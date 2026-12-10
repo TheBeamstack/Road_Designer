@@ -511,7 +511,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 39,
+ "next_id": 40,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1531,6 +1531,30 @@
     "verify": "bash scripts/verify.sh"
    },
    "status": "done"
+  },
+  "T-039": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "done_when": [
+     "road_designer/config.py gains ICTAAL_EDITION, ARP_EDITION, ICTAAL_TABLE and ARP_TABLE in REFT_TABLE's shape, with the §20.1 table's values for ICTAAL_L1, ICTAAL_L2, ARP_R60, ARP_R80, ARP_T80 and ARP_T100, every edition and source TO-CONFIRM; REFT_TABLE is unchanged",
+     "get_preset accepts the nine names, standard_of and preset_label return the standard and the label of §20.1, and an unknown name raises ValueError listing the nine",
+     "a test pins every value of the §20.1 table, the REFT presets unchanged, and standard_of/preset_label for each of the nine",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §20.1, §17.1, §6",
+    "machine": "box",
+    "milestone": "M-roaddesigner-07",
+    "outcome": "get_preset returns each of the nine presets, the six new ones built from ICTAAL_TABLE and ARP_TABLE with the §20.1 values, every edition and source TO-CONFIRM",
+    "risk": "normal",
+    "title": "config.py carries the ICTAAL and ARP tables and their six presets beside REFT",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
   }
  },
  "schema": 1
