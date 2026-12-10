@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 37,
+ "next_id": 38,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1464,6 +1464,32 @@
     "outcome": "road_designer/visibility.py sight_distance_at_pk gives the profile sight distance each way, and each run of shortfalls joins design.tangent_warnings",
     "risk": "normal",
     "title": "The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-037": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-035",
+    "done_when": [
+     "backend/app/schemas.py DesignConfigIn carries the three fields with the engine defaults; a backend test pins that they reach the DesignConfig build_design receives",
+     "the SPA form shows the three fields with labels in src/i18n/en.ts and fr.ts, prefilled per category as r_plan_min is, and a vitest pins that they reach the request",
+     "the SPA axe file input accepts .xml beside .txt, pinned by a vitest",
+     "frontends/streamlit/ is unchanged",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §19.3 (backend and SPA bullet), §15, §16.1",
+    "machine": "box",
+    "milestone": "M-roaddesigner-06",
+    "outcome": "DesignConfigIn and the SPA form carry d_arret, h_oeil and h_obstacle prefilled per category, and the SPA axe upload accepts .xml beside .txt",
+    "risk": "normal",
+    "title": "The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

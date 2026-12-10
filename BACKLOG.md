@@ -40,6 +40,7 @@
 | T-034 | blocked | A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file | backend | box | normal | T-033 |
 | T-035 | ready | REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom | backend | box | normal | — |
 | T-036 | blocked | The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range | backend | box | normal | T-035 |
+| T-037 | blocked | The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml | frontend | box | normal | T-035 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -480,6 +481,18 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-035 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-06
+
+### T-037 — The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml
+- outcome: DesignConfigIn and the SPA form carry d_arret, h_oeil and h_obstacle prefilled per category, and the SPA axe upload accepts .xml beside .txt
+- implements: docs/INVARIANTS.md §19.3 (backend and SPA bullet), §15, §16.1
+- done-when: backend/app/schemas.py DesignConfigIn carries the three fields with the engine defaults; a backend test pins that they reach the DesignConfig build_design receives
+- done-when: the SPA form shows the three fields with labels in src/i18n/en.ts and fr.ts, prefilled per category as r_plan_min is, and a vitest pins that they reach the request
+- done-when: the SPA axe file input accepts .xml beside .txt, pinned by a vitest
+- done-when: frontends/streamlit/ is unchanged
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-035 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-06
 
 ## Discovered
