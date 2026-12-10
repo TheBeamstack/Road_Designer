@@ -44,6 +44,7 @@
 | T-038 | done | A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures | backend | box | normal | — |
 | T-039 | ready | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
 | T-040 | blocked | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
+| T-041 | blocked | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -533,6 +534,19 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-039 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-07
+
+### T-041 — The CLI, the backend and the SPA form accept the nine presets
+- outcome: main.py --category, DesignConfigIn.road_category and the SPA category select accept the nine presets, the SPA grouping them by standard and prefilling every figure from a preset table a test keeps equal to the engine's
+- implements: docs/INVARIANTS.md §20.3, §15, §16.1
+- done-when: main.py --category accepts the nine names
+- done-when: backend/app/schemas.py RoadCategory admits the nine; a backend test pins that ARP_R80 reaches the DesignConfig build_design receives with its preset figures
+- done-when: the SPA category select lists the nine grouped by standard, labels in src/i18n/en.ts and fr.ts, prefilling every figure from the chosen preset; a vitest pins one ICTAAL and one ARP prefill and that road_category reaches the request
+- done-when: a test compares the SPA preset table with the engine's get_preset values for all nine and fails on any difference
+- done-when: frontends/streamlit/ is unchanged
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-039 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-07
 
 ## Discovered

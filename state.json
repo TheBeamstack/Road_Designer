@@ -511,7 +511,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 41,
+ "next_id": 42,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1578,6 +1578,33 @@
     "outcome": "every category-naming warning, the custom-value warnings, the edition and Valeurs hors lines and the PDF cover's Catégorie row name the standard of cfg.road_category, the REFT presets reading as today",
     "risk": "normal",
     "title": "Warnings, custom values and edition labels name the preset's own standard",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-041": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-039",
+    "done_when": [
+     "main.py --category accepts the nine names",
+     "backend/app/schemas.py RoadCategory admits the nine; a backend test pins that ARP_R80 reaches the DesignConfig build_design receives with its preset figures",
+     "the SPA category select lists the nine grouped by standard, labels in src/i18n/en.ts and fr.ts, prefilling every figure from the chosen preset; a vitest pins one ICTAAL and one ARP prefill and that road_category reaches the request",
+     "a test compares the SPA preset table with the engine's get_preset values for all nine and fails on any difference",
+     "frontends/streamlit/ is unchanged",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §20.3, §15, §16.1",
+    "machine": "box",
+    "milestone": "M-roaddesigner-07",
+    "outcome": "main.py --category, DesignConfigIn.road_category and the SPA category select accept the nine presets, the SPA grouping them by standard and prefilling every figure from a preset table a test keeps equal to the engine's",
+    "risk": "normal",
+    "title": "The CLI, the backend and the SPA form accept the nine presets",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
