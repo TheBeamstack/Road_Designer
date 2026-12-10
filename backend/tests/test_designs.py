@@ -229,3 +229,51 @@ def test_posted_section_18_fields_reach_the_design_config():
     }).to_design_config()
     assert cfg.clothoid_mode == "compute"
     assert {name: getattr(cfg, name) for name in posted} == posted
+
+
+_SECTION_19_FIGURES = ("d_arret", "h_oeil", "h_obstacle")
+
+
+def _cfg_build_design_receives(client, monkeypatch, axe_path, terrain_path, config: dict):
+    """POSTs `config` and returns the DesignConfig the job hands to build_design."""
+    from backend.app import jobs
+
+    received = []
+
+    def fake_build_design(cfg, *args, **kwargs):
+        received.append(cfg)
+        raise RuntimeError("captured")
+
+    monkeypatch.setattr(jobs, "build_design", fake_build_design)
+    with open(axe_path, "rb") as af, open(terrain_path, "rb") as tf:
+        resp = client.post(
+            "/designs",
+            files={"axe": ("a.txt", af, "text/plain"), "terrain": ("t.csv", tf, "text/csv")},
+            data={"config": json.dumps({"cartouche": {"company_name": "X"}, **config})},
+        )
+    assert resp.status_code == 202, resp.text
+    final = _wait_until_finished(client, resp.json()["job_id"])
+    assert final["status"] == "error", final
+    assert len(received) == 1
+    return received[0]
+
+
+def test_posted_section_19_fields_reach_build_design(client, monkeypatch, axe_path, terrain_path):
+    posted = {"d_arret": 160.0, "h_oeil": 1.10, "h_obstacle": 0.35}
+    cfg = _cfg_build_design_receives(client, monkeypatch, axe_path, terrain_path,
+                                     {"road_category": "CAT_2", **posted})
+    assert {name: getattr(cfg, name) for name in posted} == posted
+
+
+@pytest.mark.parametrize("cat", ["CAT_1", "CAT_2", "CAT_3"])
+def test_omitted_section_19_fields_take_the_category_preset(
+        client, monkeypatch, axe_path, terrain_path, cat):
+    from backend.app.schemas import DesignConfigIn
+    from road_designer.config import REFT_TABLE
+
+    for name in _SECTION_19_FIGURES:
+        assert DesignConfigIn.model_fields[name].default is None
+    cfg = _cfg_build_design_receives(client, monkeypatch, axe_path, terrain_path,
+                                     {"road_category": cat})
+    for name in _SECTION_19_FIGURES:
+        assert getattr(cfg, name) == REFT_TABLE[cat][name]["value"], (cat, name)

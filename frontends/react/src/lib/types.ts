@@ -57,6 +57,9 @@ export interface DesignConfigIn {
   devers_max: number | null; // fraction, like the engine
   r_devers_min: number | null;
   r_non_deverse: number | null;
+  d_arret: number | null;
+  h_oeil: number | null;
+  h_obstacle: number | null;
   max_grade_change: number | null;
   vertical_band_ratio: number | null;
 
@@ -133,24 +136,30 @@ export const REFT_PRESETS: Record<RoadCategory, {
   devers_max: number;
   r_devers_min: number;
   r_non_deverse: number;
+  d_arret: number;
+  h_oeil: number;
+  h_obstacle: number;
 }> = {
   CAT_1: {
     label: "CAT 1 — 80-100 km/h",
     r_summit: 3000, r_sag: 1500, max_radius: 6000,
     max_pente: 6, min_tangent_length: 120, min_straight_tangent: 50, r_plan_min: 425,
     clothoid_l_min: 68, devers_max: 0.07, r_devers_min: 900, r_non_deverse: 1300,
+    d_arret: 130, h_oeil: 1.0, h_obstacle: 0.15,
   },
   CAT_2: {
     label: "CAT 2 — 60-80 km/h",
     r_summit: 1500, r_sag: 1000, max_radius: 6000,
     max_pente: 7, min_tangent_length: 100, min_straight_tangent: 50, r_plan_min: 240,
     clothoid_l_min: 54, devers_max: 0.07, r_devers_min: 650, r_non_deverse: 900,
+    d_arret: 85, h_oeil: 1.0, h_obstacle: 0.15,
   },
   CAT_3: {
     label: "CAT 3 — 40-60 km/h",
     r_summit: 750, r_sag: 500, max_radius: 6000,
     max_pente: 8, min_tangent_length: 80, min_straight_tangent: 30, r_plan_min: 120,
     clothoid_l_min: 41, devers_max: 0.07, r_devers_min: 450, r_non_deverse: 600,
+    d_arret: 50, h_oeil: 1.0, h_obstacle: 0.15,
   },
 };
 
@@ -172,6 +181,9 @@ export function defaultDesignConfig(): DesignConfigIn {
     devers_max: p.devers_max,
     r_devers_min: p.r_devers_min,
     r_non_deverse: p.r_non_deverse,
+    d_arret: p.d_arret,
+    h_oeil: p.h_oeil,
+    h_obstacle: p.h_obstacle,
     max_grade_change: 0.005,
     vertical_band_ratio: 0.13,
     h_scale: 1.0,

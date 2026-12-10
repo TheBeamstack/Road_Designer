@@ -225,3 +225,107 @@ describe("§18.4 the form exposes clothoid_mode and the four §18 figures", () =
     expect(sent.r_non_deverse).toBe(1100);
   });
 });
+
+describe("§19.3 the form exposes the three sight-distance figures and accepts a LandXML axe", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("mirrors config.py's §19 presets", () => {
+    const presets = [REFT_PRESETS.CAT_1, REFT_PRESETS.CAT_2, REFT_PRESETS.CAT_3];
+    expect(presets.map((p) => [p.d_arret, p.h_oeil, p.h_obstacle]))
+      .toEqual([[130, 1.0, 0.15], [85, 1.0, 0.15], [50, 1.0, 0.15]]);
+    const d = defaultDesignConfig();
+    expect([d.d_arret, d.h_oeil, d.h_obstacle]).toEqual([130, 1.0, 0.15]);
+  });
+
+  it.each(["en", "fr"] as const)("prefills them per category, takes an .xml axe and posts both (%s)", async (lang) => {
+    vi.stubGlobal("navigator", { ...navigator, language: lang === "fr" ? "fr-FR" : "en-US" });
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const onSubmit = vi.fn<(p: DesignFormSubmitPayload) => void>();
+    await act(async () => {
+      root.render(
+        <LangProvider>
+          <DesignForm onSubmit={onSubmit} submitting={false} />
+        </LangProvider>,
+      );
+    });
+    const goTo = async (n: number) => {
+      const btn = container.querySelectorAll("ol button")[n - 1] as HTMLButtonElement;
+      await act(async () => btn.click());
+    };
+    const byLabel = <T extends HTMLElement>(key: Parameters<typeof translate>[1]) => {
+      const text = translate(lang, key);
+      expect(text).not.toBe(key);
+      const label = [...container.querySelectorAll("label")].find((l) =>
+        l.textContent?.startsWith(text),
+      )!;
+      return document.getElementById(label.htmlFor) as T;
+    };
+    const setInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    const type = async (key: Parameters<typeof translate>[1], value: string) => {
+      const input = byLabel<HTMLInputElement>(key);
+      await act(async () => {
+        setInput.call(input, value);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    };
+    const shown = () => [
+      Number(byLabel<HTMLInputElement>("form.dArret.label").value),
+      Number(byLabel<HTMLInputElement>("form.hOeil.label").value),
+      Number(byLabel<HTMLInputElement>("form.hObstacle.label").value),
+    ];
+
+    // Step 1: upload an .xml axe through the file input.
+    const uploadRadio = [...container.querySelectorAll("label")]
+      .find((l) => l.textContent === translate(lang, "form.axe.upload"))!
+      .querySelector("input")!;
+    await act(async () => uploadRadio.click());
+    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    expect(fileInput.accept.split(",")).toEqual([".txt", ".xml"]);
+    const xml = new File(["<LandXML/>"], "trace.xml", { type: "application/xml" });
+    Object.defineProperty(fileInput, "files", { value: [xml] });
+    await act(async () => {
+      fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    // Step 2: the three figures follow the category preset, then are edited.
+    await goTo(2);
+    for (const cat of ["CAT_2", "CAT_3", "CAT_1"] as const) {
+      const select = byLabel<HTMLSelectElement>("form.category.label");
+      await act(async () => {
+        select.value = cat;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      const p = REFT_PRESETS[cat];
+      expect(shown()).toEqual([p.d_arret, p.h_oeil, p.h_obstacle]);
+    }
+    await type("form.dArret.label", "160");
+    await type("form.hOeil.label", "1.1");
+    await type("form.hObstacle.label", "0.35");
+
+    await goTo(4);
+    await type("form.company.label", "BET Test");
+    const generate = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    await act(async () => generate.click());
+    await act(async () => root.unmount());
+    container.remove();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const payload = onSubmit.mock.calls[0][0];
+    expect(payload.axeFile).toBe(xml);
+    expect([payload.config.d_arret, payload.config.h_oeil, payload.config.h_obstacle])
+      .toEqual([160, 1.1, 0.35]);
+
+    // The real createDesign carries the payload onto the POST /designs request.
+    const api = await vi.importActual<typeof import("../src/lib/api")>("../src/lib/api");
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      new Response(JSON.stringify({ job_id: "j", status: "queued" }), { status: 202 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await api.createDesign(payload);
+    const body = fetchMock.mock.calls[0][1].body as FormData;
+    expect((body.get("axe") as File).name).toBe("trace.xml");
+    const sent = JSON.parse(body.get("config") as string);
+    expect([sent.d_arret, sent.h_oeil, sent.h_obstacle]).toEqual([160, 1.1, 0.35]);
+  });
+});
