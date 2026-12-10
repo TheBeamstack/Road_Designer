@@ -1508,8 +1508,8 @@
   "T-038": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-038-a-landxml-spiral-first-last-or-next-to-a",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1530,7 +1530,7 @@
     "title": "A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   }
  },
  "schema": 1

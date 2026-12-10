@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-038
+next: nothing
 
 ## Claims
 
-none
+- T-038 zayd on task/T-038-a-landxml-spiral-first-last-or-next-to-a
 
 ## Review
 
