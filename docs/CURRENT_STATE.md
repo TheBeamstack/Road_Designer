@@ -28,4 +28,4 @@ Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1) and R-roadde
 
 ## What is next
 
-M-roaddesigner-07's rows against §20, once its spec PR merges: the ICTAAL and ARP tables, the labels that name the standard, then the CLI, backend and SPA.
+M-roaddesigner-07's rows T-039–T-041 against §20: the ICTAAL and ARP tables, the labels that name the standard, then the CLI, backend and SPA.
