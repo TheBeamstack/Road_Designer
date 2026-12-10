@@ -115,7 +115,9 @@ ci-dessus. `samples/sample_axe_clothoide.xml` est le tracé de `samples/sample_a
   d'une `<Spiral>` diffère de plus de 1 % de celle de l'élément voisin.
 - **Ignorés** : `<Profile>`, `<Surfaces>` et tout autre élément ; la ligne rouge reste optimisée et le terrain reste le CSV.
 - **Refusés** (erreur citant l'élément) : aucun `<Alignment>`, un `<CoordGeom>` vide, tout autre enfant de `<CoordGeom>`
-  (`<IrregularLine>`, `<Chain>`…), une `<Spiral>` d'un autre `spiType`.
+  (`<IrregularLine>`, `<Chain>`…), une `<Spiral>` d'un autre `spiType` ; un élément sans `<Start>` ou `<End>`, une
+  `<Curve>` sans `<Center>`, une `<Curve>` ou `<Spiral>` sans `length` ou sans `rot="ccw"`/`"cw"`, une première
+  `<Spiral>` sans `<PI>`.
 
 ```
 <Alignment name="Axe clothoide" staStart="0.000">
