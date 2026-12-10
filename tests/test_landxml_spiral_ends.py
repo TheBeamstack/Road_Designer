@@ -120,6 +120,15 @@ def test_two_adjacent_spirals_are_continuous_at_their_station(tmp_path):
     assert devers_at_pk(d, segs[i + 2].start_pk) == pytest.approx(arc_devers(-R, d.cfg))
 
 
+def test_two_adjacent_spirals_meet_on_their_common_nonzero_curvature(tmp_path):
+    # An egg: the Spirals share k = 1/R, so neither reads the other as a straight.
+    d = _design(tmp_path, [("L", 150.0), ("S", 0.0, 1 / R, LS), ("S", 1 / R, 1 / 300.0, LS),
+                           ("C", 300.0, 100.0), ("S", 1 / 300.0, 0.0, LS), ("L", 150.0)])
+    pk = d.segments[1].end_pk
+    assert devers_at_pk(d, pk - 1e-6) == pytest.approx(arc_devers(R, d.cfg), abs=1e-6)
+    assert devers_at_pk(d, pk + 1e-6) == pytest.approx(arc_devers(R, d.cfg), abs=1e-6)
+
+
 def test_file_mode_warning_reads_the_open_end_curvature(tmp_path):
     # A 90 m spiral last, ending at R = 1000: its L is max(68, 1000/9) = 111 m.
     d = _design(tmp_path, PAD + [("S", 0.0, 1 / 1000.0, 90.0)])
