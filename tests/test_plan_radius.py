@@ -91,8 +91,10 @@ def test_samples_add_exactly_their_plan_radius_warnings(design):
     assert len(junctions) == 2 * len(near)
     # § 18.3: the samples' short straights cannot fit every dévers change.
     devers = [w for w in design.tangent_warnings if w.startswith("Transition de dévers")]
+    # § 19.2: stopping-sight shortfalls of the samples' ligne rouge.
+    ssd = [w for w in design.tangent_warnings if w.startswith("Distance de visibilité")]
     assert len(design.tangent_warnings) == (WARNINGS_AT_BCCB669 + len(below) + len(junctions)
-                                            + len(devers))
+                                            + len(devers) + len(ssd))
 
 
 def test_plan_radius_warning_reaches_the_xlsx(axe_path, terrain_path, tmp_path):

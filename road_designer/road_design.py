@@ -28,6 +28,7 @@ from .config import REFT_TABLE, DesignConfig
 from .design_logic import VerticalAlignment
 from .geometry_engine import offset_points, rotate_points, rotate_vector
 from .mnt_engine import TerrainModel
+from .visibility import sight_distance_warnings
 
 
 def plan_radius_warnings(segments, cfg: DesignConfig) -> List[str]:
@@ -390,6 +391,7 @@ class RoadDesign:
         self.tangent_warnings += clothoid_warnings(self.segments, cfg)
         self.devers_ramps, devers_warns = devers_transitions(self.segments, cfg)
         self.tangent_warnings += devers_warns
+        self.tangent_warnings += sight_distance_warnings(self)
         custom = custom_value_warnings(cfg)
         self.custom_value_count = len(custom)
         self.tangent_warnings += custom
