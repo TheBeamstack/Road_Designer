@@ -1482,8 +1482,8 @@
   "T-037": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-037-the-backend-and-the-spa-form-expose-the",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -1503,7 +1503,7 @@
     "title": "The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-038": {
    "approved": "",
