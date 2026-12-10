@@ -1372,8 +1372,8 @@
   "T-033": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-033-alignmentparser-reads-a-landxml-1-2-alig",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1392,7 +1392,7 @@
     "title": "AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-034": {
    "approved": "",
