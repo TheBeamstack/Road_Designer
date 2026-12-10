@@ -37,6 +37,7 @@
 | T-031 | done | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
 | T-032 | done | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
 | T-033 | ready | AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar | backend | box | normal | — |
+| T-034 | blocked | A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file | backend | box | normal | T-033 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -444,6 +445,17 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-06
+
+### T-034 — A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file
+- outcome: samples/sample_axe_clothoide.xml is the tracé of sample_axe_clothoide.txt, docs/INPUT_FORMAT.md documents the accepted LandXML subset, and build_design runs on it
+- implements: docs/INVARIANTS.md §19.1 (docs/samples bullet)
+- done-when: samples/sample_axe_clothoide.xml exists and a test pins that its station_points equal those of samples/sample_axe_clothoide.txt within 1 mm
+- done-when: a test runs build_design on the XML sample with a synthetic terrain and gets the four files
+- done-when: docs/INPUT_FORMAT.md documents the accepted LandXML subset (elements read, northing easting order, what is ignored, what is refused) beside D, C and K
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-033 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-06
 
 ## Discovered

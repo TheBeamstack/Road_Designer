@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 34,
+ "next_id": 35,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1390,6 +1390,31 @@
     "outcome": "A file whose first non-blank character is < parses as LandXML: Line, Curve and clothoid Spiral become LineSegment, ArcSegment and ClothoidSegment, PKs chained from staStart, coordinates swapped from northing easting to (X, Y)",
     "risk": "normal",
     "title": "AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-034": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-033",
+    "done_when": [
+     "samples/sample_axe_clothoide.xml exists and a test pins that its station_points equal those of samples/sample_axe_clothoide.txt within 1 mm",
+     "a test runs build_design on the XML sample with a synthetic terrain and gets the four files",
+     "docs/INPUT_FORMAT.md documents the accepted LandXML subset (elements read, northing easting order, what is ignored, what is refused) beside D, C and K",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §19.1 (docs/samples bullet)",
+    "machine": "box",
+    "milestone": "M-roaddesigner-06",
+    "outcome": "samples/sample_axe_clothoide.xml is the tracé of sample_axe_clothoide.txt, docs/INPUT_FORMAT.md documents the accepted LandXML subset, and build_design runs on it",
+    "risk": "normal",
+    "title": "A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
