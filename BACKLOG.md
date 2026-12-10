@@ -503,6 +503,7 @@
 - 2026-11-29 disc:4 row T-018 frontends/react/index.html — index.html loads Google Fonts stylesheets, sending each visitor's IP to Google before any consent; §16.2 promises no third-party load (zayd, PR #30). (harm: legal, by brahim)
 - 2026-11-30 disc:5 parked docs/INVARIANTS.md:204 — docs/INVARIANTS.md and CLAUDE.md §3/§15 still name Cloudflare Pages as the SPA host and call wrangler.toml a Cloudflare Pages config, while wrangler.toml configures a Worker with [assets] and §16.5 (PR #34) now names the Worker's SPA fallback (harm: none, by hmdnah)
 - 2026-11-30 disc:6 parked THIRD-PARTY-NOTICES.md — frontends/react/package-lock.json carries caniuse-lite (CC-BY-4.0, dev-only via autoprefixer/browserslist), which THIRD-PARTY-NOTICES.md does not list, though CLAUDE.md §11 asks for an entry for each non-permissive dependency (harm: none, by hmdnah)
+- 2026-12-10 disc:7 open road_designer/road_design.py:265 — devers_at_pk assumes a ClothoidSegment has a neighbour on both sides (true for the axe grammar, §18.1), but a LandXML alignment (§19.1, PR #54) may end or start with a <Spiral>: one ending with a Spiral raises IndexError at segs[i + 1] (build_design crashes at the last station), one starting with a Spiral silently reads segs[-1], the last element, as its predecessor; reproduced by a reviewer probe (Line+Spiral INF->200 ccw, devers_at_pk at PK 130) on PR #54 head 2220577; §19.1 does not say whether such a Spiral is a parse error, as §18.1 makes a first/last/adjacent K (harm: user, by hmdnah)
 
 ## Parked
 

@@ -496,6 +496,16 @@
    "status": "parked",
    "text": "frontends/react/package-lock.json carries caniuse-lite (CC-BY-4.0, dev-only via autoprefixer/browserslist), which THIRD-PARTY-NOTICES.md does not list, though CLAUDE.md §11 asks for an entry for each non-permissive dependency",
    "where": "THIRD-PARTY-NOTICES.md"
+  },
+  {
+   "at": "2026-12-10T06:15Z",
+   "by": "hmdnah",
+   "harm": "user",
+   "id": "disc:7",
+   "main": "9b3f0257a92665da09460adf5566572db49186b4",
+   "status": "open",
+   "text": "devers_at_pk assumes a ClothoidSegment has a neighbour on both sides (true for the axe grammar, §18.1), but a LandXML alignment (§19.1, PR #54) may end or start with a <Spiral>: one ending with a Spiral raises IndexError at segs[i + 1] (build_design crashes at the last station), one starting with a Spiral silently reads segs[-1], the last element, as its predecessor; reproduced by a reviewer probe (Line+Spiral INF->200 ccw, devers_at_pk at PK 130) on PR #54 head 2220577; §19.1 does not say whether such a Spiral is a parse error, as §18.1 makes a first/last/adjacent K",
+   "where": "road_designer/road_design.py:265"
   }
  ],
  "lane": "Road_Designer",
