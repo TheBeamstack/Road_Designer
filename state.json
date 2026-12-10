@@ -1410,7 +1410,7 @@
    "blockers": [],
    "branch": "task/T-034-a-landxml-sample-of-the-clotho-de-trac-s",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 55,
    "spec": {
     "area": "backend",
     "depends_on": "T-033",
@@ -1428,7 +1428,7 @@
     "title": "A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-035": {
    "approved": "",

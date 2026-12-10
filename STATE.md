@@ -4,11 +4,11 @@ next: builder (box) — T-035
 
 ## Claims
 
-- T-034 zayd on task/T-034-a-landxml-sample-of-the-clotho-de-trac-s
+none
 
 ## Review
 
-none
+- T-034 PR #55 by zayd — reviewer (box): PR #55
 
 ## Awaiting approval (R93)
 
