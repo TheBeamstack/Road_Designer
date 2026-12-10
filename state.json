@@ -1451,7 +1451,7 @@
     "title": "REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-036": {
    "approved": "",
