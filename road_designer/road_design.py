@@ -51,6 +51,25 @@ def _m(x: float) -> str:
     return f"{round(x, 1):g}"
 
 
+def _clothoid_neighbour(segments, i: int, at_end: bool):
+    """The element beyond clothoïde ``i``'s start or end, or None when there is
+    none or it is another clothoïde: that end then stands on its own curvature
+    (INVARIANTS § 18.3)."""
+    j = i + 1 if at_end else i - 1
+    nb = segments[j] if 0 <= j < len(segments) else None
+    return None if isinstance(nb, ClothoidSegment) else nb
+
+
+def _clothoid_end_radius(segments, i: int, at_end: bool) -> float:
+    """Signed radius at clothoïde ``i``'s end or start (0 for a straight or none):
+    its neighbour arc's, else its own end curvature's."""
+    nb = _clothoid_neighbour(segments, i, at_end)
+    if nb is not None:
+        return nb.radius if isinstance(nb, ArcSegment) else 0.0
+    k = segments[i].k_end if at_end else segments[i].k_start
+    return 1.0 / k if k else 0.0
+
+
 def clothoid_warnings(segments, cfg: DesignConfig) -> List[str]:
     """File-mode clothoïde checks (INVARIANTS § 18.2), in PK order.
 
@@ -62,12 +81,12 @@ def clothoid_warnings(segments, cfg: DesignConfig) -> List[str]:
     for i, seg in enumerate(segments):
         prev = segments[i - 1] if i > 0 else None
         if isinstance(seg, ClothoidSegment):
-            arcs = [s for s in (prev, segments[i + 1] if i + 1 < len(segments) else None)
-                    if isinstance(s, ArcSegment)]
-            l_req = max([clothoid_l_required(a.radius, cfg) for a in arcs],
+            radii = [r for r in (_clothoid_end_radius(segments, i, False),
+                                 _clothoid_end_radius(segments, i, True)) if r]
+            l_req = max([clothoid_l_required(r, cfg) for r in radii],
                         default=cfg.clothoid_l_min)
             if seg.length < l_req:
-                r_txt = "".join(f", R={abs(a.radius):g} m" for a in arcs)
+                r_txt = "".join(f", R={abs(r):g} m" for r in radii)
                 out.append(f"Clothoïde trop courte : PK {format_pk(seg.start_pk)}, "
                            f"L={_m(seg.length)} m{r_txt} (Lmin {_m(l_req)} m)")
             continue
@@ -198,6 +217,12 @@ def arc_devers(radius: float, cfg: DesignConfig) -> Tuple[float, float]:
     return (d, -d) if radius > 0 else (-d, d)
 
 
+def _radius_devers(radius: float, cfg: DesignConfig) -> Tuple[float, float]:
+    """Dévers state of a signed radius, 0 standing for a straight (the crown)."""
+    c = cfg.typical_section.crown_slope
+    return arc_devers(radius, cfg) if radius else (c, c)
+
+
 def _element_devers(seg, cfg: DesignConfig) -> Tuple[float, float]:
     if isinstance(seg, ArcSegment):
         return arc_devers(seg.radius, cfg)
@@ -263,7 +288,8 @@ def devers_at_pk(design: "RoadDesign", pk: float) -> Tuple[float, float]:
     seg = segs[i]
     if isinstance(seg, ClothoidSegment):
         f = min(1.0, max(0.0, (pk - seg.start_pk) / seg.length))
-        return _lerp(_element_devers(segs[i - 1], cfg), _element_devers(segs[i + 1], cfg), f)
+        return _lerp(_radius_devers(_clothoid_end_radius(segs, i, False), cfg),
+                     _radius_devers(_clothoid_end_radius(segs, i, True), cfg), f)
     return _element_devers(seg, cfg)
 
 
