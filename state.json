@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 33,
+ "next_id": 34,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1368,6 +1368,31 @@
     "verify": "bash scripts/verify.sh"
    },
    "status": "done"
+  },
+  "T-033": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "done_when": [
+     "road_designer/axe_parser.py: AlignmentParser.parse() dispatches on the first non-blank character, < to a LandXML reader, anything else to the axe grammar unchanged",
+     "tests pin a Line, a ccw and a cw Curve, and a Spiral (INF to R and R to INF, spiType clothoid or absent) against their LineSegment, ArcSegment and ClothoidSegment, with the northing easting swap, staStart as PK0 (0 when absent) and a Line with no length chained by its start-end distance",
+     "tests pin a warning naming the PK for a Start > 0.1 m from the previous End and for a Spiral end curvature > 1 % off its neighbour, and a warning naming the count and the one read when there is more than one Alignment",
+     "tests pin a ValueError naming the element for no Alignment, an empty CoordGeom, an IrregularLine or Chain child, and another spiType; Profile and Surfaces are ignored",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §19.1 (every bullet but the docs/samples one)",
+    "machine": "box",
+    "milestone": "M-roaddesigner-06",
+    "outcome": "A file whose first non-blank character is < parses as LandXML: Line, Curve and clothoid Spiral become LineSegment, ArcSegment and ClothoidSegment, PKs chained from staStart, coordinates swapped from northing easting to (X, Y)",
+    "risk": "normal",
+    "title": "AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
   }
  },
  "schema": 1

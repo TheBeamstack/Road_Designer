@@ -36,6 +36,7 @@
 | T-030 | done | A dévers diagram runs under the profile in the plan PDF and the DXF | backend | box | normal | T-028 |
 | T-031 | done | The plan (PDF and DXF) annotates each clothoïde A=… L=… with ticks at both ends | backend | box | normal | T-025 |
 | T-032 | done | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
+| T-033 | ready | AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -432,6 +433,18 @@
 - verify: bash scripts/verify.sh
 - depends-on: T-027 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-05
+
+### T-033 — AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar
+- outcome: A file whose first non-blank character is < parses as LandXML: Line, Curve and clothoid Spiral become LineSegment, ArcSegment and ClothoidSegment, PKs chained from staStart, coordinates swapped from northing easting to (X, Y)
+- implements: docs/INVARIANTS.md §19.1 (every bullet but the docs/samples one)
+- done-when: road_designer/axe_parser.py: AlignmentParser.parse() dispatches on the first non-blank character, < to a LandXML reader, anything else to the axe grammar unchanged
+- done-when: tests pin a Line, a ccw and a cw Curve, and a Spiral (INF to R and R to INF, spiType clothoid or absent) against their LineSegment, ArcSegment and ClothoidSegment, with the northing easting swap, staStart as PK0 (0 when absent) and a Line with no length chained by its start-end distance
+- done-when: tests pin a warning naming the PK for a Start > 0.1 m from the previous End and for a Spiral end curvature > 1 % off its neighbour, and a warning naming the count and the one read when there is more than one Alignment
+- done-when: tests pin a ValueError naming the element for no Alignment, an empty CoordGeom, an IrregularLine or Chain child, and another spiType; Profile and Surfaces are ignored
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-06
 
 ## Discovered
 
