@@ -43,6 +43,7 @@
 | T-037 | done | The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml | frontend | box | normal | T-035 |
 | T-038 | done | A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures | backend | box | normal | — |
 | T-039 | ready | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
+| T-040 | blocked | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -520,6 +521,18 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-07
+
+### T-040 — Warnings, custom values and edition labels name the preset's own standard
+- outcome: every category-naming warning, the custom-value warnings, the edition and Valeurs hors lines and the PDF cover's Catégorie row name the standard of cfg.road_category, the REFT presets reading as today
+- implements: docs/INVARIANTS.md §20.2, §17.3, §17.4
+- done-when: the plan-radius, clothoïde, dévers and sight-distance warnings name preset_label(cfg.road_category), e.g. (ICTAAL L2); with a REFT preset each reads as before
+- done-when: custom_value_warnings compares against the preset of cfg.road_category and names it, e.g. Valeur personnalisée : r_summit = 2500 (ARP R80 : 3000)
+- done-when: the XLSX, both PDF covers and the DXF cartouche print the edition of the preset's standard (ARP — édition non confirmée while TO-CONFIRM) and Valeurs hors <standard> : n; the PDF cover row reads Catégorie with preset_label and the speed
+- done-when: tests pin each of these for one ICTAAL and one ARP preset, and the REFT strings unchanged
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-039 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-07
 
 ## Discovered

@@ -511,7 +511,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 40,
+ "next_id": 41,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1552,6 +1552,32 @@
     "outcome": "get_preset returns each of the nine presets, the six new ones built from ICTAAL_TABLE and ARP_TABLE with the §20.1 values, every edition and source TO-CONFIRM",
     "risk": "normal",
     "title": "config.py carries the ICTAAL and ARP tables and their six presets beside REFT",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-040": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-039",
+    "done_when": [
+     "the plan-radius, clothoïde, dévers and sight-distance warnings name preset_label(cfg.road_category), e.g. (ICTAAL L2); with a REFT preset each reads as before",
+     "custom_value_warnings compares against the preset of cfg.road_category and names it, e.g. Valeur personnalisée : r_summit = 2500 (ARP R80 : 3000)",
+     "the XLSX, both PDF covers and the DXF cartouche print the edition of the preset's standard (ARP — édition non confirmée while TO-CONFIRM) and Valeurs hors <standard> : n; the PDF cover row reads Catégorie with preset_label and the speed",
+     "tests pin each of these for one ICTAAL and one ARP preset, and the REFT strings unchanged",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §20.2, §17.3, §17.4",
+    "machine": "box",
+    "milestone": "M-roaddesigner-07",
+    "outcome": "every category-naming warning, the custom-value warnings, the edition and Valeurs hors lines and the PDF cover's Catégorie row name the standard of cfg.road_category, the REFT presets reading as today",
+    "risk": "normal",
+    "title": "Warnings, custom values and edition labels name the preset's own standard",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
