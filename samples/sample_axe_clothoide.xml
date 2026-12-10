@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The trace of samples/sample_axe_clothoide.txt as a LandXML 1.2 alignment (INVARIANTS 19.1). -->
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2" date="2026-12-10" time="00:00:00">
+  <Units>
+    <Metric linearUnit="meter" areaUnit="squareMeter" volumeUnit="cubicMeter" angularUnit="grads" directionUnit="grads"/>
+  </Units>
+  <Project name="Road-Designer sample"/>
+  <Alignments>
+    <Alignment name="Axe clothoide" length="950.000" staStart="0.000">
+      <CoordGeom>
+        <Line length="150.000">
+          <Start>255000.000 448000.000</Start>
+          <End>255051.303 448140.954</End>
+        </Line>
+        <Spiral rot="ccw" length="80.000" radiusStart="INF" radiusEnd="500.000" constant="200.000" spiType="clothoid">
+          <Start>255051.303 448140.954</Start>
+          <PI>255069.549652 448191.086325</PI>
+          <End>255080.651 448215.352</End>
+        </Spiral>
+        <Curve rot="ccw" length="150.000" radius="500.000">
+          <Start>255080.651 448215.352</Start>
+          <Center>255535.328 448007.341</Center>
+          <End>255162.430 448340.428</End>
+        </Curve>
+        <Spiral rot="ccw" length="80.000" radiusStart="500.000" radiusEnd="INF" constant="200.000" spiType="clothoid">
+          <Start>255162.430 448340.428</Start>
+          <PI>255180.207487 448360.330276</PI>
+          <End>255218.812 448397.149</End>
+        </Spiral>
+        <Line length="120.000">
+          <Start>255218.812 448397.149</Start>
+          <End>255305.650 448479.970</End>
+        </Line>
+        <Spiral rot="cw" length="60.000" radiusStart="INF" radiusEnd="400.000" constant="154.919" spiType="clothoid">
+          <Start>255305.650 448479.970</Start>
+          <PI>255334.595619 448507.576637</PI>
+          <End>255348.009 448522.443</End>
+        </Spiral>
+        <Curve rot="cw" length="100.000" radius="400.000">
+          <Start>255348.009 448522.443</Start>
+          <Center>255051.026 448790.400</Center>
+          <End>255405.070 448604.248</End>
+        </Curve>
+        <Spiral rot="cw" length="60.000" radiusStart="400.000" radiusEnd="INF" constant="154.919" spiType="clothoid">
+          <Start>255405.070 448604.248</Start>
+          <PI>255414.388051 448621.970077</PI>
+          <End>255430.298 448658.670</End>
+        </Spiral>
+        <Line length="150.000">
+          <Start>255430.298 448658.670</Start>
+          <End>255489.960 448796.294</End>
+        </Line>
+      </CoordGeom>
+    </Alignment>
+  </Alignments>
+</LandXML>

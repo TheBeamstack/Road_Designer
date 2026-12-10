@@ -4,7 +4,7 @@ Ce document décrit les **deux fichiers d'entrée** attendus par l'application :
 
 | Fichier | Description | Exemple bundle |
 |---|---|---|
-| `axe.txt`     | Tracé en plan (segments droits, courbes circulaires, clothoïdes) | `samples/sample_axe.txt`, `samples/sample_axe_clothoide.txt` |
+| `axe.txt` ou `.xml` | Tracé en plan (segments droits, courbes circulaires, clothoïdes), grammaire axe ou LandXML 1.2 (§ 1.6) | `samples/sample_axe.txt`, `samples/sample_axe_clothoide.txt`, `samples/sample_axe_clothoide.xml` |
 | `terrain.csv` | Modèle Numérique de Terrain (semis de points X, Y, Z) | `samples/sample_terrain.csv` |
 
 ---
@@ -96,6 +96,39 @@ Clothoïde:
 2. La **longueur** donnée sur la ligne `D` ou `R = … L` doit être **cohérente** avec la distance euclidienne entre stations (un avertissement est affiché sinon).
 3. Le PK doit être **strictement croissant**.
 4. Les chiffres décimaux utilisent le **point** comme séparateur (`25.000`, jamais `25,000`).
+
+### 1.6 Tracé LandXML 1.2
+
+Un fichier dont le premier caractère non blanc est `<` est lu comme LandXML 1.2 ; tout autre suit la grammaire
+ci-dessus. `samples/sample_axe_clothoide.xml` est le tracé de `samples/sample_axe_clothoide.txt`.
+
+| Élément | Lecture |
+|---|---|
+| `<Alignment>` | le premier sous `<Alignments>` ; s'il y en a plusieurs, un avertissement cite leur nombre et celui lu |
+| `staStart` | PK de départ (0 s'il est absent) ; les PK s'enchaînent par le `length` de chaque élément |
+| `<Line>` | segment droit `D` ; sans `length`, la distance `<Start>`–`<End>` |
+| `<Curve>` | courbe `C` : `<Center>`, `radius` (à défaut `<Start>`–`<Center>`), `length` ; `rot="ccw"` donne R positif, `rot="cw"` R négatif |
+| `<Spiral>` | clothoïde `K` (`spiType="clothoid"` ou absent) : courbure de `1/radiusStart` à `1/radiusEnd` (`INF` = 0), signée par `rot`, sur `length` ; cap de départ vers `<PI>`, à défaut la tangente de l'élément précédent |
+
+- Un point s'écrit **`nord est`** (`northing easting`) ; il est permuté en `(X, Y)` et ses coordonnées gardées telles quelles.
+- Un avertissement cite son PK quand un `<Start>` est à plus de 0,1 m du `<End>` précédent, ou quand la courbure d'extrémité
+  d'une `<Spiral>` diffère de plus de 1 % de celle de l'élément voisin.
+- **Ignorés** : `<Profile>`, `<Surfaces>` et tout autre élément ; la ligne rouge reste optimisée et le terrain reste le CSV.
+- **Refusés** (erreur citant l'élément) : aucun `<Alignment>`, un `<CoordGeom>` vide, tout autre enfant de `<CoordGeom>`
+  (`<IrregularLine>`, `<Chain>`…), une `<Spiral>` d'un autre `spiType` ; un élément sans `<Start>` ou `<End>`, une
+  `<Curve>` sans `<Center>`, une `<Curve>` ou `<Spiral>` sans `length` ou sans `rot="ccw"`/`"cw"`, une première
+  `<Spiral>` sans `<PI>`.
+
+```
+<Alignment name="Axe clothoide" staStart="0.000">
+  <CoordGeom>
+    <Line length="150.000">
+      <Start>255000.000 448000.000</Start>          ← nord est : Y = 255 000, X = 448 000
+      <End>255051.303 448140.954</End>
+    </Line>
+    <Spiral rot="ccw" length="80.000" radiusStart="INF" radiusEnd="500.000" spiType="clothoid">
+      …
+```
 
 ---
 
