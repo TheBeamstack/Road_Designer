@@ -1428,7 +1428,7 @@
     "title": "A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-035": {
    "approved": "",
