@@ -4,7 +4,7 @@ Claims and `## BLOCKED` are the STATE.md view on this lane's `diwan-state` branc
 
 ## Phase
 
-Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), M-roaddesigner-04 and M-roaddesigner-05 (V1.1.0 parts 1–2) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-06 (V1.1.0 part 3) is specified in docs/INVARIANTS.md §19 and decomposed.
+Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1) and R-roaddesigner-03 (V1.1.0) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1`/`v1.1.0` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-07 (V1.2.0 part 1) is specified in docs/INVARIANTS.md §20.
 
 ## What works
 
@@ -20,11 +20,12 @@ Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), M-roaddesig
 - The SPA speaks English or French, asks consent before storing anything, counts runs in the browser, asks repeat users about the newsletter, serves `/privacy`, and self-hosts its fonts (§16, T-009–T-018).
 - REFT figures cite their edition (`TO-CONFIRM` until the owner confirms), plan radii are checked, and custom values are flagged on every output (§17).
 - The tracé carries clothoïdes, read from the axe file or computed, and every section its dévers, with a diagram (§18).
+- The tracé can be read from LandXML, and the ligne rouge is checked for stopping sight distance (§19).
 
 ## What is broken or absent
 
-- The tracé is read only from the axe grammar, and the ligne rouge is not checked for stopping sight distance (§19).
+- Only the three REFT categories exist as presets; ICTAAL and ARP are absent (§20).
 
 ## What is next
 
-M-roaddesigner-06's rows T-033–T-037 against §19: LandXML parser and sample, the sight-distance figures, check and form fields.
+M-roaddesigner-07's rows against §20, once its spec PR merges: the ICTAAL and ARP tables, the labels that name the standard, then the CLI, backend and SPA.
