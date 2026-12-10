@@ -1535,8 +1535,8 @@
   "T-039": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-039-config-py-carries-the-ictaal-and-arp-tab",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1554,7 +1554,7 @@
     "title": "config.py carries the ICTAAL and ARP tables and their six presets beside REFT",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-040": {
    "approved": "",
