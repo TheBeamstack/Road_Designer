@@ -1530,7 +1530,7 @@
     "title": "A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   }
  },
  "schema": 1

@@ -1,6 +1,6 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: reviewer (box): PR #59 — T-038
+next: nothing
 
 ## Claims
 
@@ -8,7 +8,7 @@ none
 
 ## Review
 
-- T-038 PR #59 by zayd — reviewer (box): PR #59
+none
 
 ## Awaiting approval (R93)
 
