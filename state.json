@@ -1402,7 +1402,7 @@
     "title": "AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-034": {
    "approved": "",
