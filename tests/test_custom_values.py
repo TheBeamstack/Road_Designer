@@ -28,8 +28,9 @@ def test_changed_r_summit_on_cat_1_adds_exactly_one_warning(value):
 @pytest.mark.parametrize("name, value, ref", [
     ("clothoid_l_min", 80.0, "68"), ("devers_max", 0.05, "0.07"),
     ("r_devers_min", 700.0, "900"), ("r_non_deverse", 1500.0, "1300"),
+    ("d_arret", 110.0, "130"), ("h_oeil", 1.10, "1"), ("h_obstacle", 0.20, "0.15"),
 ])
-def test_changed_clothoid_or_devers_figure_warns(name, value, ref):
+def test_changed_clothoid_devers_or_sight_figure_warns(name, value, ref):
     cfg = get_preset("CAT_1")
     setattr(cfg, name, value)
     assert custom_value_warnings(cfg) == [
