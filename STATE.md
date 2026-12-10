@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-036
+next: builder (box) — T-037
 
 ## Claims
 
-none
+- T-036 zayd on task/T-036-the-ligne-rouge-is-checked-for-stopping
 
 ## Review
 
