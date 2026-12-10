@@ -4,11 +4,11 @@ next: builder (box) — T-035
 
 ## Claims
 
-- T-033 zayd on task/T-033-alignmentparser-reads-a-landxml-1-2-alig
+none
 
 ## Review
 
-none
+- T-033 PR #54 by zayd — reviewer (box): PR #54
 
 ## Awaiting approval (R93)
 
@@ -16,7 +16,7 @@ none
 
 ## BLOCKED
 
-- T-034 — depends on T-033 (claimed)
+- T-034 — depends on T-033 (review)
 - T-036 — depends on T-035 (ready)
 - T-037 — depends on T-035 (ready)
 
