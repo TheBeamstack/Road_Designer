@@ -38,6 +38,7 @@
 | T-032 | done | The backend and the SPA form expose clothoid_mode and the four clothoïde and dévers figures | frontend | box | normal | T-027 |
 | T-033 | ready | AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar | backend | box | normal | — |
 | T-034 | blocked | A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file | backend | box | normal | T-033 |
+| T-035 | ready | REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -456,6 +457,16 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-033 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-06
+
+### T-035 — REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom
+- outcome: DesignConfig and every preset carry the three stopping-sight-distance figures, each source TO-CONFIRM, and a changed one is a Valeur personnalisée warning
+- implements: docs/INVARIANTS.md §19.2 (REFT_TABLE bullet), §19.3 (custom-value bullet), §17.1, §6
+- done-when: road_designer/config.py: DesignConfig gains d_arret, h_oeil, h_obstacle; REFT_FIGURES and REFT_TABLE gain d_arret 130/85/50 and h_oeil 1.00, h_obstacle 0.15 for every category, each source TO-CONFIRM
+- done-when: a test pins that each preset carries those values and that a changed one yields a Valeur personnalisée warning
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-06
 
 ## Discovered

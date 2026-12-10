@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 35,
+ "next_id": 36,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1415,6 +1415,29 @@
     "outcome": "samples/sample_axe_clothoide.xml is the tracé of sample_axe_clothoide.txt, docs/INPUT_FORMAT.md documents the accepted LandXML subset, and build_design runs on it",
     "risk": "normal",
     "title": "A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-035": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "done_when": [
+     "road_designer/config.py: DesignConfig gains d_arret, h_oeil, h_obstacle; REFT_FIGURES and REFT_TABLE gain d_arret 130/85/50 and h_oeil 1.00, h_obstacle 0.15 for every category, each source TO-CONFIRM",
+     "a test pins that each preset carries those values and that a changed one yields a Valeur personnalisée warning",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §19.2 (REFT_TABLE bullet), §19.3 (custom-value bullet), §17.1, §6",
+    "machine": "box",
+    "milestone": "M-roaddesigner-06",
+    "outcome": "DesignConfig and every preset carry the three stopping-sight-distance figures, each source TO-CONFIRM, and a changed one is a Valeur personnalisée warning",
+    "risk": "normal",
+    "title": "REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
