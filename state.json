@@ -1433,8 +1433,8 @@
   "T-035": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-035-reft-table-carries-d-arret-h-oeil-and-h",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1451,7 +1451,7 @@
     "title": "REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-036": {
    "approved": "",
