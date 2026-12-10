@@ -500,7 +500,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 36,
+ "next_id": 37,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1438,6 +1438,32 @@
     "outcome": "DesignConfig and every preset carry the three stopping-sight-distance figures, each source TO-CONFIRM, and a changed one is a Valeur personnalisée warning",
     "risk": "normal",
     "title": "REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-036": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-035",
+    "done_when": [
+     "road_designer/visibility.py: sight_distance_at_pk(design, pk, direction) returns the largest s <= d_arret on the profile_sampling grid whose eye-to-obstacle line (h_oeil, h_obstacle above the projet) stays above the projet at every grid PK between",
+     "tests pin d_arret on a straight grade, a shorter distance on a sharp summit curve matching the parabola within one grid step, and that direction -1 looks down-PK",
+     "a test pins one warning per run of consecutive shortfalls per direction, in the form Distance de visibilité insuffisante : PK k+mmm à k+mmm, sens croissant|décroissant, n m < d_arret m (REFT CAT_n), and none for a grid PK whose pk + direction·d_arret leaves the alignment",
+     "the warnings join design.tangent_warnings, so the XLSX Avertissements REFT sheet lists them",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §19.2 (sight_distance_at_pk, shortfall and profile-only bullets), §19.3 (warnings bullet)",
+    "machine": "box",
+    "milestone": "M-roaddesigner-06",
+    "outcome": "road_designer/visibility.py sight_distance_at_pk gives the profile sight distance each way, and each run of shortfalls joins design.tangent_warnings",
+    "risk": "normal",
+    "title": "The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

@@ -39,6 +39,7 @@
 | T-033 | ready | AlignmentParser reads a LandXML 1.2 alignment into the same segments as the axe grammar | backend | box | normal | — |
 | T-034 | blocked | A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file | backend | box | normal | T-033 |
 | T-035 | ready | REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom | backend | box | normal | — |
+| T-036 | blocked | The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range | backend | box | normal | T-035 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -467,6 +468,18 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-06
+
+### T-036 — The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range
+- outcome: road_designer/visibility.py sight_distance_at_pk gives the profile sight distance each way, and each run of shortfalls joins design.tangent_warnings
+- implements: docs/INVARIANTS.md §19.2 (sight_distance_at_pk, shortfall and profile-only bullets), §19.3 (warnings bullet)
+- done-when: road_designer/visibility.py: sight_distance_at_pk(design, pk, direction) returns the largest s <= d_arret on the profile_sampling grid whose eye-to-obstacle line (h_oeil, h_obstacle above the projet) stays above the projet at every grid PK between
+- done-when: tests pin d_arret on a straight grade, a shorter distance on a sharp summit curve matching the parabola within one grid step, and that direction -1 looks down-PK
+- done-when: a test pins one warning per run of consecutive shortfalls per direction, in the form Distance de visibilité insuffisante : PK k+mmm à k+mmm, sens croissant|décroissant, n m < d_arret m (REFT CAT_n), and none for a grid PK whose pk + direction·d_arret leaves the alignment
+- done-when: the warnings join design.tangent_warnings, so the XLSX Avertissements REFT sheet lists them
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-035 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-06
 
 ## Discovered
