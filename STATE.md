@@ -4,11 +4,11 @@ next: builder (box) — T-038
 
 ## Claims
 
-- T-035 zayd on task/T-035-reft-table-carries-d-arret-h-oeil-and-h
+none
 
 ## Review
 
-none
+- T-035 PR #56 by zayd — reviewer (box): PR #56
 
 ## Awaiting approval (R93)
 
@@ -16,8 +16,8 @@ none
 
 ## BLOCKED
 
-- T-036 — depends on T-035 (claimed)
-- T-037 — depends on T-035 (claimed)
+- T-036 — depends on T-035 (review)
+- T-037 — depends on T-035 (review)
 
 ## Open blockers
 
