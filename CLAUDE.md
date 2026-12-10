@@ -1073,7 +1073,8 @@ go in `REFT_TABLE` (§ 17.1), and a placeholder is `TO-CONFIRM` and ships marked
   every category, and CAT_1 `900` / `1300`, CAT_2 `650` / `900`, CAT_3 `450` / `600` m (the ARP `R_dm` and `R_nd` at
   each band's top speed, not a REFT citation).
 - Each side's fall varies linearly in PK along a clothoïde, from the state of the element before to that of the
-  element after. At a junction with no clothoïde the change runs over the length `L` of § 18.2 on the straight,
+  element after; an end with no element beyond it, or another clothoïde (a LandXML `<Spiral>`, § 19.1), takes the
+  state of its own end curvature (the crown at 0), which also sets its § 18.2 `L`. At a junction with no clothoïde the change runs over the length `L` of § 18.2 on the straight,
   ending at the arc, shortened to half the straight when its other end also has one; a change that cannot fit
   (an arc–arc junction has no straight) adds a warning, e.g.
   `Transition de dévers trop courte : PK 1+450, R=600 m, L=50 m (Lmin 68 m)`.
