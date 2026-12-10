@@ -82,6 +82,9 @@ export function DesignForm({
       devers_max: preset.devers_max,
       r_devers_min: preset.r_devers_min,
       r_non_deverse: preset.r_non_deverse,
+      d_arret: preset.d_arret,
+      h_oeil: preset.h_oeil,
+      h_obstacle: preset.h_obstacle,
     });
   }
 
@@ -172,7 +175,7 @@ export function DesignForm({
               {axeMode === "upload" ? (
                 <input
                   type="file"
-                  accept=".txt"
+                  accept=".txt,.xml"
                   onChange={(e) => setAxeFile(e.target.files?.[0] ?? null)}
                   className="text-sm"
                 />
@@ -386,6 +389,28 @@ export function DesignForm({
               value={cfg.vertical_band_ratio ?? ""}
               onChange={(e) => patch({ vertical_band_ratio: Number(e.target.value) })}
               hint={t("form.band.hint")}
+            />
+            <Field
+              label={t("form.dArret.label")}
+              type="number"
+              step={5}
+              value={cfg.d_arret ?? ""}
+              onChange={(e) => patch({ d_arret: Number(e.target.value) })}
+              hint={t("form.dArret.hint")}
+            />
+            <Field
+              label={t("form.hOeil.label")}
+              type="number"
+              step={0.05}
+              value={cfg.h_oeil ?? ""}
+              onChange={(e) => patch({ h_oeil: Number(e.target.value) })}
+            />
+            <Field
+              label={t("form.hObstacle.label")}
+              type="number"
+              step={0.05}
+              value={cfg.h_obstacle ?? ""}
+              onChange={(e) => patch({ h_obstacle: Number(e.target.value) })}
             />
           </Section>
         </div>

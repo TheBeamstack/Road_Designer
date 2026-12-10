@@ -89,6 +89,9 @@ class DesignConfigIn(BaseModel):
     devers_max: Optional[float] = None  # fraction, § 18.3
     r_devers_min: Optional[float] = None  # m, § 18.3
     r_non_deverse: Optional[float] = None  # m, § 18.3
+    d_arret: Optional[float] = None  # m, stopping sight distance, § 19.2
+    h_oeil: Optional[float] = None  # m, § 19.2
+    h_obstacle: Optional[float] = None  # m, § 19.2
     max_grade_change: Optional[float] = None
     vertical_band_ratio: Optional[float] = None
 
@@ -163,6 +166,7 @@ class DesignConfigIn(BaseModel):
             "r_summit", "r_sag", "max_radius", "max_pente",
             "min_tangent_length", "min_straight_tangent", "r_plan_min",
             "clothoid_l_min", "devers_max", "r_devers_min", "r_non_deverse",
+            "d_arret", "h_oeil", "h_obstacle",
             "max_grade_change", "vertical_band_ratio",
         ):
             value = getattr(self, field_name)
