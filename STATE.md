@@ -1,14 +1,14 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: nothing
+next: reviewer (box): PR #59 — T-038
 
 ## Claims
 
-- T-038 zayd on task/T-038-a-landxml-spiral-first-last-or-next-to-a
+none
 
 ## Review
 
-none
+- T-038 PR #59 by zayd — reviewer (box): PR #59
 
 ## Awaiting approval (R93)
 
