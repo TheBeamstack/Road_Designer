@@ -1,14 +1,14 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: blocked: depends on T-039 (claimed) — T-040
+next: reviewer (box): PR #61 — T-039
 
 ## Claims
 
-- T-039 zayd on task/T-039-config-py-carries-the-ictaal-and-arp-tab
+none
 
 ## Review
 
-none
+- T-039 PR #61 by zayd — reviewer (box): PR #61
 
 ## Awaiting approval (R93)
 
@@ -16,8 +16,8 @@ none
 
 ## BLOCKED
 
-- T-040 — depends on T-039 (claimed)
-- T-041 — depends on T-039 (claimed)
+- T-040 — depends on T-039 (review)
+- T-041 — depends on T-039 (review)
 
 ## Open blockers
 

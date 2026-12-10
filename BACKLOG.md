@@ -42,7 +42,7 @@
 | T-036 | done | The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range | backend | box | normal | T-035 |
 | T-037 | done | The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml | frontend | box | normal | T-035 |
 | T-038 | done | A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures | backend | box | normal | — |
-| T-039 | claimed | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
+| T-039 | review | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
 | T-040 | blocked | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
 | T-041 | blocked | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
 
