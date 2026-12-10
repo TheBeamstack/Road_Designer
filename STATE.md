@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-034
+next: builder (box) — T-035
 
 ## Claims
 
-none
+- T-034 zayd on task/T-034-a-landxml-sample-of-the-clotho-de-trac-s
 
 ## Review
 
