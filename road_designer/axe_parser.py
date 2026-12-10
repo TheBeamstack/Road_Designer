@@ -19,10 +19,14 @@ Then repeating blocks:
         PK   X   Y                          ← end-of-clothoïde station
 
 Radii are signed in the input: positive = curve turning left, negative = right.
+
+A file whose first non-blank character is ``<`` is read as a LandXML 1.2
+alignment instead (INVARIANTS § 19.1).
 """
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from math import atan2, cos, pi, sin, sqrt
 from pathlib import Path
 from typing import List, Optional, Tuple, Union
@@ -159,6 +163,49 @@ class ClothoidSegment:
         return np.array([-dir_vec[1], dir_vec[0]])
 
 
+def _local(tag: str) -> str:
+    """Tag without its XML namespace."""
+    return tag.rsplit("}", 1)[-1]
+
+
+def _point(el, child: str) -> np.ndarray:
+    """``(X, Y)`` of a LandXML ``northing easting`` child point (§ 19.1)."""
+    node = next((c for c in el if _local(c.tag) == child), None)
+    parts = (node.text or "").split() if node is not None else []
+    if len(parts) < 2:
+        raise ValueError(f"LandXML: <{_local(el.tag)}> has no <{child}> "
+                         f"'northing easting'")
+    return np.array([float(parts[1]), float(parts[0])])
+
+
+def _inv_radius(value: Optional[str]) -> float:
+    if value is None or value.strip().upper() == "INF":
+        return 0.0
+    return 1.0 / float(value)
+
+
+def _rot_sign(el, tag: str, pk: float) -> float:
+    rot = el.get("rot")
+    if rot not in ("ccw", "cw"):
+        raise ValueError(f"LandXML: <{tag}> at PK {format_pk(pk)} needs "
+                         f"rot=\"ccw\" or \"cw\"")
+    return 1.0 if rot == "ccw" else -1.0
+
+
+def _spiral_a(el, length: float, k0: float, k1: float) -> float:
+    if el.get("constant"):
+        return float(el.get("constant"))
+    dk = abs(k1 - k0)
+    return sqrt(length / dk) if dk > 0 else float("inf")
+
+
+def _curvature_at(seg, end: bool) -> float:
+    """Signed curvature of a segment at its end (``end``) or start."""
+    if isinstance(seg, ClothoidSegment):
+        return seg.k_end if end else seg.k_start
+    return _end_curvature(seg)
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 
 class AlignmentParser:
@@ -176,8 +223,12 @@ class AlignmentParser:
 
     def parse(self):
         with open(self.filename, "r", encoding="utf-8-sig") as f:
-            numbered = [(n, ln.rstrip("\n"))
-                        for n, ln in enumerate(f, start=1) if ln.strip() != ""]
+            text = f.read()
+        if text.lstrip().startswith("<"):
+            self._parse_landxml(text)
+            return self.segments
+        numbered = [(n, ln) for n, ln in enumerate(text.splitlines(), start=1)
+                    if ln.strip() != ""]
         linenos = [n for n, _ in numbered]
         lines = [ln for _, ln in numbered]
 
@@ -337,6 +388,101 @@ class AlignmentParser:
                 self.warnings.append(
                     f"{label} : A={seg.A:g} m diffère de plus de 1 % de "
                     f"√(L/|Δκ|)={a_expected:.3f} m")
+
+    def _parse_landxml(self, text: str):
+        """Read the first LandXML 1.2 ``<Alignment>`` (INVARIANTS § 19.1)."""
+        root = ET.fromstring(text.lstrip())
+        alignments = [el for group in root.iter()
+                      if _local(group.tag) == "Alignments"
+                      for el in group if _local(el.tag) == "Alignment"]
+        if not alignments:
+            raise ValueError("LandXML: no <Alignment> under <Alignments>")
+        align = alignments[0]
+        name = align.get("name", "")
+        if len(alignments) > 1:
+            self.warnings.append(
+                f"LandXML : {len(alignments)} alignements <Alignment>, seul le "
+                f"premier ({name or 'sans nom'}) est lu")
+        geom = next((c for c in align if _local(c.tag) == "CoordGeom"), None)
+        elements = list(geom) if geom is not None else []
+        if not elements:
+            raise ValueError(f"LandXML: empty <CoordGeom> in <Alignment> {name!r}")
+
+        pk = float(align.get("staStart", 0.0))
+        prev_end = None
+        for el in elements:
+            tag = _local(el.tag)
+            if tag not in ("Line", "Curve", "Spiral"):
+                raise ValueError(f"LandXML: unsupported <{tag}> in <CoordGeom>")
+            if tag == "Spiral" and el.get("spiType", "clothoid") != "clothoid":
+                raise ValueError(f"LandXML: unsupported <Spiral spiType="
+                                 f"\"{el.get('spiType')}\"> at PK {format_pk(pk)}")
+            start, end = _point(el, "Start"), _point(el, "End")
+            if prev_end is None:
+                self.station_points.append((pk, start[0], start[1]))
+            elif np.hypot(*(start - prev_end)) > 0.1:
+                self.warnings.append(
+                    f"LandXML <{tag}> PK {format_pk(pk)} : début à "
+                    f"{np.hypot(*(start - prev_end)):.3f} m de la fin de "
+                    f"l'élément précédent")
+
+            if tag == "Line":
+                length = (float(el.get("length")) if el.get("length")
+                          else float(np.hypot(*(end - start))))
+                seg = LineSegment(start, end, pk, pk + length)
+            else:
+                if not el.get("length"):
+                    raise ValueError(f"LandXML: <{tag}> without length at PK "
+                                     f"{format_pk(pk)}")
+                length = float(el.get("length"))
+                sign = _rot_sign(el, tag, pk)
+                if tag == "Curve":
+                    center = _point(el, "Center")
+                    radius = (float(el.get("radius")) if el.get("radius")
+                              else float(np.hypot(*(start - center))))
+                    seg = ArcSegment(start, end, center, sign * abs(radius),
+                                     pk, pk + length, length)
+                else:
+                    k0 = sign * _inv_radius(el.get("radiusStart"))
+                    k1 = sign * _inv_radius(el.get("radiusEnd"))
+                    seg = ClothoidSegment(
+                        start, end, self._spiral_heading(el, start),
+                        k0, k1, _spiral_a(el, length, k0, k1), pk, pk + length)
+                    gap = float(np.hypot(*(seg.computed_end - seg.end)))
+                    if gap > 0.1:
+                        self.warnings.append(
+                            f"LandXML <Spiral> PK {format_pk(pk)} : point final "
+                            f"calculé à {gap:.3f} m de <End>")
+            self.segments.append(seg)
+            self.station_points.append((seg.end_pk, end[0], end[1]))
+            pk, prev_end = seg.end_pk, end
+
+        segs = self.segments
+        for i, seg in enumerate(segs):
+            if not isinstance(seg, ClothoidSegment):
+                continue
+            pairs = []
+            if i > 0:
+                pairs.append((seg.k_start, _curvature_at(segs[i - 1], end=True)))
+            if i + 1 < len(segs):
+                pairs.append((seg.k_end, _curvature_at(segs[i + 1], end=False)))
+            for k_own, k in pairs:
+                if abs(k_own - k) > 0.01 * abs(k):
+                    self.warnings.append(
+                        f"LandXML <Spiral> PK {format_pk(seg.start_pk)} : "
+                        f"courbure {k_own:.6f} diffère de plus de 1 % de celle "
+                        f"de l'élément voisin ({k:.6f})")
+
+    def _spiral_heading(self, el, start):
+        """Start heading of a Spiral: towards its ``<PI>``, else the previous tangent."""
+        if any(_local(c.tag) == "PI" for c in el):
+            v = _point(el, "PI") - start
+            return atan2(v[1], v[0])
+        if not self.segments:
+            raise ValueError("LandXML: first <Spiral> without <PI>")
+        prev = self.segments[-1]
+        t = prev.direction_at_distance(prev.length)
+        return atan2(t[1], t[0])
 
     def sample_points(self, step: float) -> List[Tuple[float, float, float]]:
         """Return list of (PK, X, Y) sampled along all segments at ``step`` m.
