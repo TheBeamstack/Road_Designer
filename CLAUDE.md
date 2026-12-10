@@ -32,6 +32,7 @@ FastAPI service on Hugging Face Spaces (`backend/`), and the local CLI (`python 
 17. [V 1.1.0 (part 1) — cited REFT figures, plan radii, custom values](#17-v-110-part-1--cited-reft-figures-plan-radii-custom-values)
 18. [V 1.1.0 (part 2) — clothoïdes and dévers](#18-v-110-part-2--clothoïdes-and-dévers)
 19. [V 1.1.0 (part 3) — LandXML import and stopping sight distance](#19-v-110-part-3--landxml-import-and-stopping-sight-distance)
+20. [V 1.2.0 (part 1) — ICTAAL and ARP presets](#20-v-120-part-1--ictaal-and-arp-presets)
 
 ---
 
@@ -433,7 +434,7 @@ class CartoucheInfo:
 class DesignConfig:
     # REFT category & speed
     design_speed:           float = 90.0
-    road_category:          str   = "CAT_1"
+    road_category:          str   = "CAT_1"  # any of the nine presets, § 20.1
 
     # Horizontal
     road_width:             float = 7.0
@@ -1149,3 +1150,59 @@ placeholder is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
   (§ 17.3).
 - The backend's `DesignConfigIn` and the SPA's form expose the three figures, prefilled per category, and the SPA's
   axe upload accepts `.xml` beside `.txt`; the frozen Streamlit app takes the presets (§ 15).
+
+---
+
+## 20. V 1.2.0 (part 1) — ICTAAL and ARP presets
+
+Scope: M-roaddesigner-07. Beside the three REFT categories, the engine offers ICTAAL and ARP presets, each figure
+citing its edition the way § 17 does for REFT. Labels stay French (§ 11); figures go in `config.py` (§ 6), and a
+placeholder is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
+
+### 20.1 The cited tables
+
+- `config.py` gains `ICTAAL_EDITION`, `ARP_EDITION`, `ICTAAL_TABLE` and `ARP_TABLE`, each table the shape of
+  `REFT_TABLE` (§ 17.1): per preset, the fourteen figures with a value and a `source`. `REFT_TABLE` keeps its three
+  categories and its values unchanged.
+- The preset names are `ICTAAL_L1`, `ICTAAL_L2`, `ARP_R60`, `ARP_R80`, `ARP_T80` and `ARP_T100`; `CAT_1`, `CAT_2` and
+  `CAT_3` stay the REFT ones. `DesignConfig.road_category` holds any of the nine, and `get_preset()` returns each.
+- `standard_of(category)` returns `REFT`, `ICTAAL` or `ARP`; `preset_label(category)` returns `REFT CAT_1`, `ICTAAL L1`,
+  `ARP R80`, …. An unknown name raises `ValueError` listing the nine.
+- Every edition and source is `TO-CONFIRM`; the editions to confirm are the ICTAAL (Cerema, 2015) and the ARP (SETRA,
+  1994). Every value below is a `TO-CONFIRM` placeholder recalled from those documents, not a checked citation;
+  `clothoid_l_min` is `6 · r_plan_min^0.4` rounded (§ 18.2), and `min_tangent_length` and `min_straight_tangent`, which
+  neither document sets, are the REFT category's of the nearest `design_speed`.
+
+| Figure | `ICTAAL_L1` | `ICTAAL_L2` | `ARP_R60` | `ARP_R80` | `ARP_T80` | `ARP_T100` |
+|---|---|---|---|---|---|---|
+| `design_speed` (km/h) | 130 | 110 | 60 | 80 | 80 | 100 |
+| `r_summit` (m) | 12500 | 6000 | 1500 | 3000 | 4500 | 10000 |
+| `r_sag` (m) | 4200 | 3000 | 1500 | 2200 | 2200 | 3000 |
+| `max_pente` (%) | 5 | 6 | 7 | 6 | 6 | 5 |
+| `min_tangent_length` (m) | 120 | 120 | 80 | 100 | 100 | 120 |
+| `min_straight_tangent` (m) | 50 | 50 | 30 | 50 | 50 | 50 |
+| `r_plan_min` (m) | 600 | 400 | 120 | 240 | 240 | 425 |
+| `clothoid_l_min` (m) | 78 | 66 | 41 | 54 | 54 | 68 |
+| `devers_max` | 0.07 | 0.07 | 0.07 | 0.07 | 0.07 | 0.07 |
+| `r_devers_min` (m) | 1000 | 650 | 450 | 650 | 650 | 900 |
+| `r_non_deverse` (m) | 1500 | 1000 | 600 | 900 | 900 | 1300 |
+| `d_arret` (m) | 260 | 190 | 70 | 105 | 105 | 160 |
+| `h_oeil` (m) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| `h_obstacle` (m) | 0.15 | 0.15 | 0.15 | 0.15 | 0.15 | 0.15 |
+
+### 20.2 What names the standard
+
+- Every warning that names its category (§ 17.2, § 18, § 19.2) names `preset_label(cfg.road_category)` instead, e.g.
+  `Rayon en plan R=300 m < Rmin 400 m (ICTAAL L2), PK 1+200 à 1+350`; the REFT presets read as today.
+- § 17.3 compares each figure with the preset of `cfg.road_category`, whatever its standard, and its warning names
+  that preset: `Valeur personnalisée : r_summit = 2500 (ARP R80 : 3000)`.
+- The outputs of § 17.4 name the edition of the preset's own standard, and `Valeurs hors <standard> : n`; an
+  unconfirmed one prints `<standard> — édition non confirmée` (e.g. `ARP — édition non confirmée`), never the marker.
+- The PDF cover's category row reads `Catégorie` with `preset_label` and the speed, e.g. `ICTAAL L1  (130 km/h)`.
+
+### 20.3 Where they show
+
+- The CLI's `--category`, the backend's `DesignConfigIn.road_category` and the SPA's category select accept the nine
+  presets; the SPA groups them by standard and prefills every figure from the chosen preset, its preset table
+  mirroring the engine's with a test that they agree.
+- The frozen Streamlit app keeps the three REFT categories (§ 15).
