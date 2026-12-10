@@ -503,14 +503,15 @@
    "harm": "user",
    "id": "disc:7",
    "main": "9b3f0257a92665da09460adf5566572db49186b4",
-   "status": "open",
+   "row": "T-038",
+   "status": "row",
    "text": "devers_at_pk assumes a ClothoidSegment has a neighbour on both sides (true for the axe grammar, §18.1), but a LandXML alignment (§19.1, PR #54) may end or start with a <Spiral>: one ending with a Spiral raises IndexError at segs[i + 1] (build_design crashes at the last station), one starting with a Spiral silently reads segs[-1], the last element, as its predecessor; reproduced by a reviewer probe (Line+Spiral INF->200 ccw, devers_at_pk at PK 130) on PR #54 head 2220577; §19.1 does not say whether such a Spiral is a parse error, as §18.1 makes a first/last/adjacent K",
    "where": "road_designer/road_design.py:265"
   }
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 38,
+ "next_id": 39,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1500,6 +1501,33 @@
     "outcome": "DesignConfigIn and the SPA form carry d_arret, h_oeil and h_obstacle prefilled per category, and the SPA axe upload accepts .xml beside .txt",
     "risk": "normal",
     "title": "The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-038": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "done_when": [
+     "tests on LandXML alignments pin that build_design runs with a Spiral last, a Spiral first, and two adjacent Spirals (a reverse S), with no exception",
+     "a test pins that on a Spiral first or last the dévers at its open end is the state of its own end curvature (crown at curvature 0), and that across two adjacent Spirals the dévers is continuous at their common station",
+     "the §18.2 file-mode clothoïde warnings and compute mode neither crash nor misread a neighbour on those alignments, pinned by a test",
+     "§18.3 or §19.1 of CLAUDE.md and docs/INVARIANTS.md states the open-end and spiral-neighbour rule in one sentence",
+     "bash scripts/verify.sh passes"
+    ],
+    "from": "disc:7",
+    "implements": "docs/INVARIANTS.md §19.1 (segments follow §17 and §18 bullet), §18.3 (dévers along a clothoïde)",
+    "machine": "box",
+    "milestone": "M-roaddesigner-06",
+    "note": "disc:7, hmdnah review of PR #54: a Line then a Spiral raises IndexError at road_designer/road_design.py:265; a Spiral first reads segs[-1] as its predecessor",
+    "outcome": "devers_at_pk and the §18 clothoïde checks no longer read a missing or spiral neighbour: a ClothoidSegment end with no element beyond it, or a spiral beyond it, takes the dévers state of its own end curvature, so build_design neither crashes nor returns a wrong dévers",
+    "risk": "normal",
+    "title": "A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

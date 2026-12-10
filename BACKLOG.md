@@ -41,6 +41,7 @@
 | T-035 | ready | REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom | backend | box | normal | — |
 | T-036 | blocked | The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range | backend | box | normal | T-035 |
 | T-037 | blocked | The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml | frontend | box | normal | T-035 |
+| T-038 | ready | A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -495,6 +496,20 @@
 - depends-on: T-035 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-06
 
+### T-038 — A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures
+- outcome: devers_at_pk and the §18 clothoïde checks no longer read a missing or spiral neighbour: a ClothoidSegment end with no element beyond it, or a spiral beyond it, takes the dévers state of its own end curvature, so build_design neither crashes nor returns a wrong dévers
+- implements: docs/INVARIANTS.md §19.1 (segments follow §17 and §18 bullet), §18.3 (dévers along a clothoïde)
+- done-when: tests on LandXML alignments pin that build_design runs with a Spiral last, a Spiral first, and two adjacent Spirals (a reverse S), with no exception
+- done-when: a test pins that on a Spiral first or last the dévers at its open end is the state of its own end curvature (crown at curvature 0), and that across two adjacent Spirals the dévers is continuous at their common station
+- done-when: the §18.2 file-mode clothoïde warnings and compute mode neither crash nor misread a neighbour on those alignments, pinned by a test
+- done-when: §18.3 or §19.1 of CLAUDE.md and docs/INVARIANTS.md states the open-end and spiral-neighbour rule in one sentence
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- note: disc:7, hmdnah review of PR #54: a Line then a Spiral raises IndexError at road_designer/road_design.py:265; a Spiral first reads segs[-1] as its predecessor
+- milestone: M-roaddesigner-06
+- from: disc:7
+
 ## Discovered
 
 - 2026-11-27 disc:1 parked backend/app/routers/preview.py:9 — preview.py docstring still calls return_design the one additive engine hook; T-004 added progress as a second (harm: none, by hmdnah)
@@ -503,7 +518,7 @@
 - 2026-11-29 disc:4 row T-018 frontends/react/index.html — index.html loads Google Fonts stylesheets, sending each visitor's IP to Google before any consent; §16.2 promises no third-party load (zayd, PR #30). (harm: legal, by brahim)
 - 2026-11-30 disc:5 parked docs/INVARIANTS.md:204 — docs/INVARIANTS.md and CLAUDE.md §3/§15 still name Cloudflare Pages as the SPA host and call wrangler.toml a Cloudflare Pages config, while wrangler.toml configures a Worker with [assets] and §16.5 (PR #34) now names the Worker's SPA fallback (harm: none, by hmdnah)
 - 2026-11-30 disc:6 parked THIRD-PARTY-NOTICES.md — frontends/react/package-lock.json carries caniuse-lite (CC-BY-4.0, dev-only via autoprefixer/browserslist), which THIRD-PARTY-NOTICES.md does not list, though CLAUDE.md §11 asks for an entry for each non-permissive dependency (harm: none, by hmdnah)
-- 2026-12-10 disc:7 open road_designer/road_design.py:265 — devers_at_pk assumes a ClothoidSegment has a neighbour on both sides (true for the axe grammar, §18.1), but a LandXML alignment (§19.1, PR #54) may end or start with a <Spiral>: one ending with a Spiral raises IndexError at segs[i + 1] (build_design crashes at the last station), one starting with a Spiral silently reads segs[-1], the last element, as its predecessor; reproduced by a reviewer probe (Line+Spiral INF->200 ccw, devers_at_pk at PK 130) on PR #54 head 2220577; §19.1 does not say whether such a Spiral is a parse error, as §18.1 makes a first/last/adjacent K (harm: user, by hmdnah)
+- 2026-12-10 disc:7 row T-038 road_designer/road_design.py:265 — devers_at_pk assumes a ClothoidSegment has a neighbour on both sides (true for the axe grammar, §18.1), but a LandXML alignment (§19.1, PR #54) may end or start with a <Spiral>: one ending with a Spiral raises IndexError at segs[i + 1] (build_design crashes at the last station), one starting with a Spiral silently reads segs[-1], the last element, as its predecessor; reproduced by a reviewer probe (Line+Spiral INF->200 ccw, devers_at_pk at PK 130) on PR #54 head 2220577; §19.1 does not say whether such a Spiral is a parse error, as §18.1 makes a first/last/adjacent K (harm: user, by hmdnah)
 
 ## Parked
 
