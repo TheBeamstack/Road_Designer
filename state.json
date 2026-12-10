@@ -1458,7 +1458,7 @@
    "blockers": [],
    "branch": "task/T-036-the-ligne-rouge-is-checked-for-stopping",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 57,
    "spec": {
     "area": "backend",
     "depends_on": "T-035",
@@ -1477,7 +1477,7 @@
     "title": "The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-037": {
    "approved": "",

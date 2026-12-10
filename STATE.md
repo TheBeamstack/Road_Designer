@@ -4,11 +4,11 @@ next: builder (box) — T-037
 
 ## Claims
 
-- T-036 zayd on task/T-036-the-ligne-rouge-is-checked-for-stopping
+none
 
 ## Review
 
-none
+- T-036 PR #57 by zayd — reviewer (box): PR #57
 
 ## Awaiting approval (R93)
 
