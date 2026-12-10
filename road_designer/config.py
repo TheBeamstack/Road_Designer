@@ -98,6 +98,10 @@ class DesignConfig:
     r_devers_min: float = 900.0          # m — below it the outside rises
     r_non_deverse: float = 1300.0        # m — at or above it the crown stays
                                          # (the four: TO-CONFIRM, see REFT_TABLE)
+    d_arret: float = 130.0               # m — stopping sight distance (§ 19.2)
+    h_oeil: float = 1.00                 # m — eye height above the projet
+    h_obstacle: float = 0.15             # m — obstacle height above the projet
+                                         # (the three: TO-CONFIRM, see REFT_TABLE)
     min_tangent_length: float = 120.0    # m — min distance between two PVIs
     min_straight_tangent: float = 50.0   # m — min STRAIGHT length between
                                          #     two adjacent vertical curve
@@ -192,7 +196,9 @@ class DesignConfig:
 # r_plan_min is the ARP minimum absolu at each band's top speed, a placeholder,
 # not a REFT citation (§ 17.2). clothoid_l_min is 6 · r_plan_min^0.4 (ICTAAL);
 # devers_max, r_devers_min and r_non_deverse are the ARP R_dm and R_nd at each
-# band's top speed — placeholders too (§ 18.2, § 18.3).
+# band's top speed — placeholders too (§ 18.2, § 18.3). d_arret is the ARP distance
+# d'arrêt en alignement droit at each preset's design_speed, h_oeil and h_obstacle
+# the ARP eye and obstacle heights — placeholders too (§ 19.2).
 # ─────────────────────────────────────────────────────────────────────────────
 
 TO_CONFIRM = "TO-CONFIRM"
@@ -211,6 +217,9 @@ REFT_FIGURES: Tuple[str, ...] = (
     "devers_max",
     "r_devers_min",
     "r_non_deverse",
+    "d_arret",
+    "h_oeil",
+    "h_obstacle",
 )
 
 
@@ -222,15 +231,15 @@ REFT_TABLE: Dict[str, Dict[str, Dict[str, Any]]] = {
     "CAT_1": _figures(design_speed=90.0, r_summit=3000.0, r_sag=1500.0, max_pente=6.0,
                       min_tangent_length=120.0, min_straight_tangent=50.0, r_plan_min=425.0,
                       clothoid_l_min=68.0, devers_max=0.07, r_devers_min=900.0,
-                      r_non_deverse=1300.0),
+                      r_non_deverse=1300.0, d_arret=130.0, h_oeil=1.00, h_obstacle=0.15),
     "CAT_2": _figures(design_speed=70.0, r_summit=1500.0, r_sag=1000.0, max_pente=7.0,
                       min_tangent_length=100.0, min_straight_tangent=50.0, r_plan_min=240.0,
                       clothoid_l_min=54.0, devers_max=0.07, r_devers_min=650.0,
-                      r_non_deverse=900.0),
+                      r_non_deverse=900.0, d_arret=85.0, h_oeil=1.00, h_obstacle=0.15),
     "CAT_3": _figures(design_speed=50.0, r_summit=750.0, r_sag=500.0, max_pente=8.0,
                       min_tangent_length=80.0, min_straight_tangent=30.0, r_plan_min=120.0,
                       clothoid_l_min=41.0, devers_max=0.07, r_devers_min=450.0,
-                      r_non_deverse=600.0),
+                      r_non_deverse=600.0, d_arret=50.0, h_oeil=1.00, h_obstacle=0.15),
 }
 
 

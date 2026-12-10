@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-BCL-1.1
 # SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-"""The cited REFT table (INVARIANTS § 17.1, § 17.2, § 18.2, § 18.3)."""
+"""The cited REFT table (INVARIANTS § 17.1, § 17.2, § 18.2, § 18.3, § 19.2)."""
 import pytest
 
 import road_designer.config as config
@@ -16,10 +16,11 @@ from road_designer.config import (
 
 FIGURES = {"design_speed", "r_summit", "r_sag", "max_pente",
            "min_tangent_length", "min_straight_tangent", "r_plan_min",
-           "clothoid_l_min", "devers_max", "r_devers_min", "r_non_deverse"}
-# Fields added to DesignConfig after bccb669 (§ 17.2, § 18.2, § 18.3, § 18.4).
+           "clothoid_l_min", "devers_max", "r_devers_min", "r_non_deverse",
+           "d_arret", "h_oeil", "h_obstacle"}
+# Fields added to DesignConfig after bccb669 (§ 17.2, § 18.2, § 18.3, § 18.4, § 19.2).
 _ADDED = ("r_plan_min", "clothoid_mode", "clothoid_l_min", "devers_max", "r_devers_min",
-          "r_non_deverse", "devers_row_height")
+          "r_non_deverse", "devers_row_height", "d_arret", "h_oeil", "h_obstacle")
 
 # Every DesignConfig field of the presets at main bccb669, before REFT_TABLE existed.
 _BASE = dict(
@@ -53,7 +54,7 @@ AT_BCCB669 = {
 }
 
 
-def test_table_has_three_categories_with_eleven_cited_figures():
+def test_table_has_three_categories_with_fourteen_cited_figures():
     assert set(REFT_TABLE) == {"CAT_1", "CAT_2", "CAT_3"}
     for figures in REFT_TABLE.values():
         assert set(figures) == FIGURES
@@ -99,6 +100,17 @@ def test_clothoid_and_devers_placeholders():
             assert REFT_TABLE[cat][name]["source"] == "TO-CONFIRM"
     assert DesignConfig().clothoid_mode == "file"
     assert all(get_preset(c).clothoid_mode == "file" for c in cats)
+
+
+def test_stopping_sight_distance_placeholders():
+    want = {"d_arret": [130, 85, 50], "h_oeil": [1.00, 1.00, 1.00],
+            "h_obstacle": [0.15, 0.15, 0.15]}
+    cats = ("CAT_1", "CAT_2", "CAT_3")
+    for name, values in want.items():
+        assert getattr(DesignConfig(), name) == values[0]
+        assert [getattr(get_preset(c), name) for c in cats] == values
+        for cat in cats:
+            assert REFT_TABLE[cat][name]["source"] == "TO-CONFIRM"
 
 
 @pytest.mark.parametrize("edition", ["TO-CONFIRM", " TO-CONFIRM ", "", "REFT TO-CONFIRM"])
