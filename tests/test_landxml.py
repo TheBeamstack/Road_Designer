@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import math
+from copy import deepcopy
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -11,6 +13,9 @@ from scipy.special import fresnel
 
 from road_designer.axe_parser import (AlignmentParser, ArcSegment,
                                       ClothoidSegment, LineSegment)
+from road_designer.config import REFT_CAT_1
+from road_designer.road_design import build_design
+from road_designer.samples_api import generate_synthetic_terrain
 
 NS = "http://www.landxml.org/schema/LandXML-1.2"
 R1, LS, LC1, LL, R2, LC2 = 200.0, 60.0, 50.0, 50.0, 150.0, 40.0
@@ -151,3 +156,28 @@ def test_landxml_several_alignments_warns(tmp_path):
 def test_landxml_unsupported_is_a_parse_error(tmp_path, text, element):
     with pytest.raises(ValueError, match=element):
         _parse(tmp_path, text)
+
+
+SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+SAMPLE_TXT = SAMPLES / "sample_axe_clothoide.txt"
+SAMPLE_XML = SAMPLES / "sample_axe_clothoide.xml"
+
+
+def test_landxml_sample_is_the_clothoid_axe_file():
+    txt, xml = AlignmentParser(SAMPLE_TXT), AlignmentParser(SAMPLE_XML)
+    txt.parse()
+    xml.parse()
+    assert xml.warnings == []
+    assert [type(s) for s in xml.segments] == [type(s) for s in txt.segments]
+    assert np.allclose(xml.station_points, txt.station_points, rtol=0, atol=1e-3)
+    assert np.allclose(xml.sample_points(5.0), txt.sample_points(5.0), rtol=0, atol=1e-3)
+
+
+def test_build_design_runs_on_the_landxml_sample(tmp_path):
+    terrain = generate_synthetic_terrain(SAMPLE_XML, tmp_path / "terrain.csv")
+    cfg = deepcopy(REFT_CAT_1)
+    cfg.cartouche.company_name = "LandXML"
+    out = build_design(cfg, SAMPLE_XML, terrain, tmp_path / "out")
+    for kind in ("dxf", "xlsx", "pdf_plan", "pdf_pt"):
+        assert Path(out[kind]).stat().st_size > 0
+    assert not any(w.startswith("LandXML") for w in out["warnings"])
