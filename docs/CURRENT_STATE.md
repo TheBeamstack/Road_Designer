@@ -4,7 +4,7 @@ Claims and `## BLOCKED` are the STATE.md view on this lane's `diwan-state` branc
 
 ## Phase
 
-Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), M-roaddesigner-04 and M-roaddesigner-05 (V1.1.0 parts 1–2) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-06 (V1.1.0 part 3) is specified in docs/INVARIANTS.md §19.
+Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), M-roaddesigner-04 and M-roaddesigner-05 (V1.1.0 parts 1–2) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-06 (V1.1.0 part 3) is specified in docs/INVARIANTS.md §19 and decomposed.
 
 ## What works
 
@@ -27,4 +27,4 @@ Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), M-roaddesig
 
 ## What is next
 
-M-roaddesigner-06's rows against §19, cut once the §19 spec PR merges.
+M-roaddesigner-06's rows T-033–T-037 against §19: LandXML parser and sample, the sight-distance figures, check and form fields.
