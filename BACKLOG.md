@@ -40,7 +40,7 @@
 | T-034 | done | A LandXML sample of the clothoïde tracé ships, documented, and gives the same stations as its axe file | backend | box | normal | T-033 |
 | T-035 | done | REFT_TABLE carries d_arret, h_oeil and h_obstacle, flagged when custom | backend | box | normal | — |
 | T-036 | done | The ligne rouge is checked for stopping sight distance, each shortfall run warned with its PK range | backend | box | normal | T-035 |
-| T-037 | claimed | The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml | frontend | box | normal | T-035 |
+| T-037 | review | The backend and the SPA form expose the three sight-distance figures, and the axe upload accepts .xml | frontend | box | normal | T-035 |
 | T-038 | ready | A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
