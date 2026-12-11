@@ -1583,7 +1583,7 @@
     "B-20261211-02"
    ],
    "branch": "task/T-040-warnings-custom-values-and-edition-label",
-   "holder": "",
+   "holder": "zayd",
    "pr": 62,
    "released": [
     {
@@ -1611,7 +1611,7 @@
     "title": "Warnings, custom values and edition labels name the preset's own standard",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-041": {
    "approved": "",
