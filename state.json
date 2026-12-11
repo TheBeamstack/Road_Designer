@@ -162,7 +162,7 @@
   },
   "B-20261211-03": {
    "by": "hmdnah",
-   "cleared": "-",
+   "cleared": "2026-12-11T09:32Z",
    "item": "PR#69",
    "key": "m09-vertical-overlap",
    "need": "steward: brahim to make §22.2 cut overlapping vertical curves the way VerticalAlignment.get_z resolves them (earlier curve holds to its end) and pin IFC heights between segment starts in §22.3, in both CLAUDE.md and docs/INVARIANTS.md, on PR #69",
