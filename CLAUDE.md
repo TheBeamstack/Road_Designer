@@ -472,13 +472,6 @@ class DesignConfig:
     safety_factor:          float = 0.95
 
     # Chaussée (§ 21.2)
-    pl_jour:                Optional[float] = None
-    taux_croissance:        float = 0.04     # TO-CONFIRM
-    duree_vie:              int   = 20       # TO-CONFIRM
-    classe_trafic:          Optional[str] = None   # TC1 … TC6
-    classe_plateforme:      Optional[str] = None   # P1 … P4
-
-    # Chaussée (§ 21.2)
     pl_jour:                Optional[float] = None  # PL/j, loaded direction, § 21.2
     taux_croissance:        float = 0.04     # § 21.2 (TO-CONFIRM)
     duree_vie:              int   = 20       # years, § 21.2 (TO-CONFIRM)

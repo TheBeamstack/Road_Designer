@@ -117,7 +117,7 @@ class DesignConfig:
     # ── Chaussée structure (§ 21.2) — designed only when pl_jour or classe_trafic is set
     pl_jour: Optional[float] = None      # PL/j, loaded direction, opening year
     taux_croissance: float = 0.04        # traffic growth, fraction (TO-CONFIRM)
-    duree_vie: int = 20             # service life, years (TO-CONFIRM)
+    duree_vie: int = 20                  # service life, years (TO-CONFIRM)
     classe_trafic: Optional[str] = None  # TC1 … TC6; overrides the computed class
     classe_plateforme: Optional[str] = None  # P1 … P4
 
