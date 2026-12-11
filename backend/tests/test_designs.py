@@ -277,3 +277,23 @@ def test_omitted_section_19_fields_take_the_category_preset(
                                      {"road_category": cat})
     for name in _SECTION_19_FIGURES:
         assert getattr(cfg, name) == REFT_TABLE[cat][name]["value"], (cat, name)
+
+
+def test_road_category_admits_the_nine_presets():
+    from typing import get_args
+
+    from backend.app.schemas import RoadCategory
+    from road_designer.config import PRESET_NAMES
+
+    assert get_args(RoadCategory) == PRESET_NAMES
+
+
+def test_arp_r80_reaches_build_design_with_its_preset_figures(
+        client, monkeypatch, axe_path, terrain_path):
+    from road_designer.config import ARP_TABLE, REFT_FIGURES
+
+    cfg = _cfg_build_design_receives(client, monkeypatch, axe_path, terrain_path,
+                                     {"road_category": "ARP_R80"})
+    assert cfg.road_category == "ARP_R80"
+    for name in REFT_FIGURES:
+        assert getattr(cfg, name) == ARP_TABLE["ARP_R80"][name]["value"], name

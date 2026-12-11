@@ -7,7 +7,9 @@ import { Stepper, type StepDef } from "@/components/ui/Stepper";
 import { useT, type MessageKey } from "@/i18n";
 import { fetchSampleFile, sampleFileUrl, ApiError } from "@/lib/api";
 import {
-  REFT_PRESETS,
+  PRESETS,
+  PRESET_GROUPS,
+  STANDARDS,
   defaultDesignConfig,
   type ClothoidMode,
   type DesignConfigIn,
@@ -68,7 +70,7 @@ export function DesignForm({
   }
 
   function handleCategoryChange(category: RoadCategory) {
-    const preset = REFT_PRESETS[category];
+    const preset = PRESETS[category];
     patch({
       road_category: category,
       r_summit: preset.r_summit,
@@ -261,10 +263,14 @@ export function DesignForm({
               value={cfg.road_category}
               onChange={(e) => handleCategoryChange(e.target.value as RoadCategory)}
             >
-              {(Object.keys(REFT_PRESETS) as RoadCategory[]).map((cat) => (
-                <option key={cat} value={cat}>
-                  {t(`form.category.${cat}` as const)}
-                </option>
+              {STANDARDS.map((standard) => (
+                <optgroup key={standard} label={t(`form.category.group.${standard}` as const)}>
+                  {PRESET_GROUPS[standard].map((cat) => (
+                    <option key={cat} value={cat}>
+                      {t(`form.category.${cat}` as const)}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </Select>
             <Field
