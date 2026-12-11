@@ -4,11 +4,11 @@ next: builder (box) — T-041
 
 ## Claims
 
-none
+- T-040 zayd on task/T-040-warnings-custom-values-and-edition-label
 
 ## Review
 
-- T-040 PR #62 by zayd — reviewer (box): PR #62
+none
 
 ## Awaiting approval (R93)
 
