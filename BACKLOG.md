@@ -45,7 +45,7 @@
 | T-039 | done | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
 | T-040 | done | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
 | T-041 | done | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
-| T-042 | ready | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
+| T-042 | claimed | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
 | T-043 | blocked | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
 | T-044 | blocked | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
 

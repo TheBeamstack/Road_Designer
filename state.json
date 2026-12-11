@@ -1643,8 +1643,8 @@
   "T-042": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-042-config-py-carries-the-chauss-e-catalogue",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1665,7 +1665,7 @@
     "title": "config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-043": {
    "approved": "",
