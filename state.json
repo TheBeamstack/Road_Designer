@@ -1586,7 +1586,7 @@
     "area": "backend",
     "depends_on": "T-039",
     "done_when": [
-     "the plan-radius, clothoïde, dévers and sight-distance warnings name preset_label(cfg.road_category), e.g. (ICTAAL L2); with a REFT preset each reads as before",
+     "the plan-radius and sight-distance warnings name preset_label(cfg.road_category), e.g. (ICTAAL L2); with a REFT preset each reads as before; the § 18 clothoïde and dévers warnings, which name no category, are unchanged and §20.2 says so",
      "custom_value_warnings compares against the preset of cfg.road_category and names it, e.g. Valeur personnalisée : r_summit = 2500 (ARP R80 : 3000)",
      "the XLSX, both PDF covers and the DXF cartouche print the edition of the preset's standard (ARP — édition non confirmée while TO-CONFIRM) and Valeurs hors <standard> : n; the PDF cover row reads Catégorie with preset_label and the speed",
      "tests pin each of these for one ICTAAL and one ARP preset, and the REFT strings unchanged",

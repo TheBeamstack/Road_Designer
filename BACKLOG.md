@@ -527,7 +527,7 @@
 ### T-040 — Warnings, custom values and edition labels name the preset's own standard
 - outcome: every category-naming warning, the custom-value warnings, the edition and Valeurs hors lines and the PDF cover's Catégorie row name the standard of cfg.road_category, the REFT presets reading as today
 - implements: docs/INVARIANTS.md §20.2, §17.3, §17.4
-- done-when: the plan-radius, clothoïde, dévers and sight-distance warnings name preset_label(cfg.road_category), e.g. (ICTAAL L2); with a REFT preset each reads as before
+- done-when: the plan-radius and sight-distance warnings name preset_label(cfg.road_category), e.g. (ICTAAL L2); with a REFT preset each reads as before; the § 18 clothoïde and dévers warnings, which name no category, are unchanged and §20.2 says so
 - done-when: custom_value_warnings compares against the preset of cfg.road_category and names it, e.g. Valeur personnalisée : r_summit = 2500 (ARP R80 : 3000)
 - done-when: the XLSX, both PDF covers and the DXF cartouche print the edition of the preset's standard (ARP — édition non confirmée while TO-CONFIRM) and Valeurs hors <standard> : n; the PDF cover row reads Catégorie with preset_label and the speed
 - done-when: tests pin each of these for one ICTAAL and one ARP preset, and the REFT strings unchanged
