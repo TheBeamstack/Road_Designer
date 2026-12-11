@@ -52,6 +52,7 @@
 | T-046 | ready | ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment | backend | box | normal | — |
 | T-047 | blocked | The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve | backend | box | normal | T-046 |
 | T-048 | blocked | The IFC file carries the chaussée as an IfcCourse with a triangulated face set | backend | box | normal | T-046 |
+| T-049 | blocked | build_design, the CLI, the backend and the SPA deliver the IFC file | frontend | box | normal | T-046 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -642,6 +643,19 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-046 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-09
+
+### T-049 — build_design, the CLI, the backend and the SPA deliver the IFC file
+- outcome: build_design writes the IFC after the XLSX under the stage IFC and returns ifc, the CLI prints its path, the backend serves GET /designs/{id}/files/ifc and the SPA offers its download with the stage mapped
+- implements: docs/INVARIANTS.md §22.3, §15, §16.1
+- done-when: build_design calls progress(IFC) and writes cfg.ifc_filename after the XLSX, returning its path under ifc; a test pins the key, the file and the stage order
+- done-when: main.py prints the IFC path beside the other outputs
+- done-when: backend GET /designs/{id}/files/ifc streams it as application/x-step; a backend test pins the status, media type and the ISO-10303-21 header
+- done-when: the SPA adds an IFC download and maps the stage IFC in both i18n tables; a vitest pins the download link and the stage label
+- done-when: frontends/streamlit/ is unchanged
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-046 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-09
 
 ## Discovered

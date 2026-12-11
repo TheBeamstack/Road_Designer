@@ -552,7 +552,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 49,
+ "next_id": 50,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1840,6 +1840,33 @@
     "outcome": "IfcCourse Chaussée (PAVEMENT) is contained in the road, its Body one open IfcTriangulatedFaceSet through bord gauche, axe and bord droit of the projet at every dense PK",
     "risk": "normal",
     "title": "The IFC file carries the chaussée as an IfcCourse with a triangulated face set",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-049": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-046",
+    "done_when": [
+     "build_design calls progress(IFC) and writes cfg.ifc_filename after the XLSX, returning its path under ifc; a test pins the key, the file and the stage order",
+     "main.py prints the IFC path beside the other outputs",
+     "backend GET /designs/{id}/files/ifc streams it as application/x-step; a backend test pins the status, media type and the ISO-10303-21 header",
+     "the SPA adds an IFC download and maps the stage IFC in both i18n tables; a vitest pins the download link and the stage label",
+     "frontends/streamlit/ is unchanged",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §22.3, §15, §16.1",
+    "machine": "box",
+    "milestone": "M-roaddesigner-09",
+    "outcome": "build_design writes the IFC after the XLSX under the stage IFC and returns ifc, the CLI prints its path, the backend serves GET /designs/{id}/files/ifc and the SPA offers its download with the stage mapped",
+    "risk": "normal",
+    "title": "build_design, the CLI, the backend and the SPA deliver the IFC file",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
