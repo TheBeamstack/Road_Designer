@@ -1616,8 +1616,8 @@
   "T-041": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-041-the-cli-the-backend-and-the-spa-form-acc",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -1638,7 +1638,7 @@
     "title": "The CLI, the backend and the SPA form accept the nine presets",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   }
  },
  "schema": 1
