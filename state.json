@@ -1718,7 +1718,7 @@
     "title": "The CLI, the backend and the SPA form take the chaussée fields",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   }
  },
  "schema": 1
