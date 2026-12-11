@@ -43,6 +43,7 @@ FastAPI service on Hugging Face Spaces (`backend/`), and the local CLI (`python 
 18. [V 1.1.0 (part 2) — clothoïdes and dévers](#18-v-110-part-2--clothoïdes-and-dévers)
 19. [V 1.1.0 (part 3) — LandXML import and stopping sight distance](#19-v-110-part-3--landxml-import-and-stopping-sight-distance)
 20. [V 1.2.0 (part 1) — ICTAAL and ARP presets](#20-v-120-part-1--ictaal-and-arp-presets)
+21. [V 1.2.0 (part 2) — dimensionnement de chaussée](#21-v-120-part-2--dimensionnement-de-chaussée)
 
 ---
 
@@ -464,6 +465,11 @@ class DesignConfig:
     d_arret:                float = 130.0    # stopping sight distance, § 19.2 (TO-CONFIRM)
     h_oeil:                 float = 1.00     # § 19.2 (TO-CONFIRM)
     h_obstacle:             float = 0.15     # § 19.2 (TO-CONFIRM)
+    pl_jour:                Optional[float] = None  # PL/j, loaded direction, § 21.2
+    taux_croissance:        float = 0.04     # § 21.2 (TO-CONFIRM)
+    duree_vie:              int   = 20       # years, § 21.2 (TO-CONFIRM)
+    classe_trafic:          Optional[str] = None  # TC1..TC6, overrides pl_jour, § 21.2
+    classe_plateforme:      Optional[str] = None  # P1..P4, § 21.2
     min_tangent_length:     float = 120.0    # min distance between PVIs
     min_straight_tangent:   float = 50.0     # min STRAIGHT between curve ends (C6)
     max_grade_change:       float = 0.005
@@ -1216,3 +1222,65 @@ placeholder is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
   presets; the SPA groups them by standard and prefills every figure from the chosen preset, its preset table
   mirroring the engine's with a test that they agree.
 - The frozen Streamlit app keeps the three REFT categories (§ 15).
+
+---
+
+## 21. V 1.2.0 (part 2) — dimensionnement de chaussée
+
+Scope: M-roaddesigner-08. From the project's heavy traffic and its plateforme class, the engine picks the structure
+of the cited catalogue and names its layers on the outputs. Labels stay French (§ 11); figures go in `config.py`
+(§ 6), and a placeholder is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
+
+### 21.1 The cited catalogue
+
+- `config.py` gains `CHAUSSEE_EDITION`, the edition of the Moroccan *Catalogue des structures types de chaussées
+  neuves* (DRCR, 1995), and `TRAFFIC_CLASSES` and `CHAUSSEE_TABLE`, each entry a value and a `source` (the
+  catalogue's table or fiche), the shape of `REFT_TABLE` (§ 17.1).
+- `TRAFFIC_CLASSES` gives each class `TC1` … `TC6` its lower bound in cumulated PL: `0`, `0.3`, `1`, `3`, `6` and `12`
+  million.
+- `CHAUSSEE_TABLE[classe_trafic][classe_plateforme]` is a structure, its layers top-down as `(matériau, épaisseur
+  en cm)`, for the plateforme classes `P1` (the weakest) to `P4`. The materials are `EB` (enrobé bitumineux), `GBB`
+  (grave bitume), `GNA` (grave non traitée de base) and `GNB` (grave non traitée de fondation).
+- The edition, every source and every value are `TO-CONFIRM` placeholders recalled from that catalogue, not checked
+  citations; outputs print `Catalogue chaussées — édition non confirmée`, never the marker.
+
+| Classe | `P1` | `P2` | `P3` | `P4` |
+|---|---|---|---|---|
+| `TC1` | 4 EB + 15 GNA + 30 GNB | 4 EB + 15 GNA + 20 GNB | 4 EB + 15 GNA + 15 GNB | 4 EB + 15 GNA |
+| `TC2` | 5 EB + 20 GNA + 30 GNB | 5 EB + 20 GNA + 20 GNB | 5 EB + 20 GNA + 15 GNB | 5 EB + 20 GNA |
+| `TC3` | 6 EB + 20 GNA + 35 GNB | 6 EB + 20 GNA + 25 GNB | 6 EB + 20 GNA + 20 GNB | 6 EB + 25 GNA |
+| `TC4` | 6 EB + 12 GBB + 30 GNB | 6 EB + 12 GBB + 25 GNB | 6 EB + 12 GBB + 20 GNB | 6 EB + 12 GBB + 15 GNB |
+| `TC5` | 6 EB + 16 GBB + 30 GNB | 6 EB + 14 GBB + 25 GNB | 6 EB + 14 GBB + 20 GNB | 6 EB + 14 GBB + 15 GNB |
+| `TC6` | 8 EB + 18 GBB + 30 GNB | 8 EB + 16 GBB + 25 GNB | 8 EB + 16 GBB + 20 GNB | 8 EB + 16 GBB + 15 GNB |
+
+### 21.2 Traffic and plateforme
+
+- `DesignConfig` gains the project's data: `pl_jour` (PL/j of the loaded direction at the opening year),
+  `taux_croissance` (fraction, `0.04`), `duree_vie` (years, `20`), `classe_trafic` and `classe_plateforme`; `pl_jour`
+  and both classes default to `None`, and `0.04` and `20` are `TO-CONFIRM` placeholders (the catalogue's reference
+  growth and service life).
+- The cumulated traffic is `N = 365 · pl_jour · ((1 + τ)^n − 1) / τ` (`365 · pl_jour · n` at `τ = 0`); the computed
+  class is the highest whose lower bound `N` reaches.
+- A given `classe_trafic` is used as is; with `pl_jour` also given and a different computed class it adds one
+  warning, e.g. `Classe de trafic imposée TC3, calculée TC4 (300 PL/j, 4 %, 20 ans)`.
+- The structure is designed only when `pl_jour` or `classe_trafic` is set, and then a missing or unknown
+  `classe_plateforme`, or an unknown `classe_trafic`, is a `ValueError` from `build_design` naming the field and
+  its accepted values. With neither set, no output changes.
+- `pavement_structure(cfg)` (`road_designer/chaussee.py`) returns `None` or a `PavementStructure`: `classe_trafic`,
+  `classe_plateforme`, `trafic_cumule` (`None` without `pl_jour`), `layers` and `total_cm`; `build_design` sets it
+  as `design.chaussee`.
+- The plateforme class is given: the couche de forme that makes it from the soil is not designed. The projet line
+  stays the chaussée's surface, so sections, cut/fill areas and cubatures (§ 7.3, § 7.4) are unchanged.
+
+### 21.3 Where it shows
+
+- The label is `Chaussée TC4 / P2 : 6 EB + 12 GBB + 25 GNB (43 cm)`.
+- The XLSX gains a sheet `Structure de chaussée`: one row per layer (`Couche`, `Matériau`, `Épaisseur (cm)`), the
+  total, both classes, `pl_jour`, `taux_croissance`, `duree_vie`, `N` and the edition (§ 21.1).
+- Both PDF covers' INFORMATIONS PROJET box gains a `Chaussée` row with the label and the edition; each profil en
+  travers (PDF page and DXF `PT_xx` layout, `PT_TEXT`) shows the label.
+- § 21.2's warning joins `design.tangent_warnings` (§ 17.4).
+- The CLI gains `--pl-jour`, `--classe-trafic` and `--classe-plateforme`; the backend's `DesignConfigIn` and the SPA's
+  form expose the five fields, the classes as selects with an empty choice; the frozen Streamlit app designs no
+  chaussée (§ 15).
+- A test pins `pl_jour = 300`, `P2` with the defaults to `TC4` and `6 EB + 12 GBB + 25 GNB`.

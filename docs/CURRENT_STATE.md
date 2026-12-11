@@ -4,7 +4,7 @@ Claims and `## BLOCKED` are the STATE.md view on this lane's `diwan-state` branc
 
 ## Phase
 
-Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1) and R-roaddesigner-03 (V1.1.0) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1`/`v1.1.0` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-07 (V1.2.0 part 1) is specified in docs/INVARIANTS.md §20.
+Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), R-roaddesigner-03 (V1.1.0) and M-roaddesigner-07 (V1.2.0 part 1) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1`/`v1.1.0` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-08 (V1.2.0 part 2) is specified in docs/INVARIANTS.md §21.
 
 ## What works
 
@@ -21,11 +21,12 @@ Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1) and R-roadde
 - REFT figures cite their edition (`TO-CONFIRM` until the owner confirms), plan radii are checked, and custom values are flagged on every output (§17).
 - The tracé carries clothoïdes, read from the axe file or computed, and every section its dévers, with a diagram (§18).
 - The tracé can be read from LandXML, and the ligne rouge is checked for stopping sight distance (§19).
+- ICTAAL and ARP presets sit beside the REFT ones, and every label names the preset's own standard (§20).
 
 ## What is broken or absent
 
-- Only the three REFT categories exist as presets; ICTAAL and ARP are absent (§20).
+- No chaussée structure is designed from traffic and plateforme class (§21).
 
 ## What is next
 
-M-roaddesigner-07's rows T-039–T-041 against §20: the ICTAAL and ARP tables, the labels that name the standard, then the CLI, backend and SPA.
+M-roaddesigner-08's rows against §21, once its spec PR merges: the catalogue tables and `chaussee.py`, the outputs, then the CLI, backend and SPA.
