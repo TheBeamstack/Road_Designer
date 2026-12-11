@@ -1744,8 +1744,8 @@
   "T-045": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-045-build-design-rejects-an-out-of-range-pl",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1764,7 +1764,7 @@
     "title": "build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-046": {
    "approved": "",

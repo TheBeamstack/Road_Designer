@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-045
+next: builder (box) — T-046
 
 ## Claims
 
-none
+- T-045 zayd on task/T-045-build-design-rejects-an-out-of-range-pl
 
 ## Review
 
