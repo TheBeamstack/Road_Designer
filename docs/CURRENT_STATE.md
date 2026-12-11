@@ -29,4 +29,4 @@ Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), R-roaddesig
 
 ## What is next
 
-M-roaddesigner-08's rows against §21, once its spec PR merges: the catalogue tables and `chaussee.py`, the outputs, then the CLI, backend and SPA.
+M-roaddesigner-08's rows T-042–T-044 against §21: the catalogue tables and `chaussee.py`, the outputs, then the CLI, backend and SPA.
