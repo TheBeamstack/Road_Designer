@@ -152,6 +152,7 @@ Road_designe/
 │   ├── pdf_export.py              ← legacy ezdxf-based PDF (kept for backward compat)
 │   ├── excel_export.py            ← XLSX/CSV writers
 │   ├── visibility.py              ← stopping sight distance on the ligne rouge (§ 19.2)
+│   ├── chaussee.py                ← chaussée structure from traffic and plateforme (§ 21.2)
 │   └── samples_api.py             ← sample-file paths + synthetic-terrain wrapper
 │
 ├── samples/                       ← shipped sample data (gitignored exceptions)
@@ -395,6 +396,10 @@ Auto-cap (in `_render_pt_page`): if the user-forced scales produce a drawing big
 
 - `sight_distance_at_pk(design, pk, direction)` and `sight_distance_warnings(design)` — § 19.2.
 
+### `road_designer/chaussee.py` (≈ 80 lines)
+
+- `pavement_structure(cfg)` → `PavementStructure` or `None`, and `chaussee_warnings(cfg)` — § 21.2.
+
 ### `road_designer/samples_api.py` (≈ 80 lines)
 
 - `sample_axe_path()` / `sample_terrain_path()` — `Path` objects to the bundled samples.
@@ -465,6 +470,13 @@ class DesignConfig:
     max_grade_change:       float = 0.005
     vertical_band_ratio:    float = 0.13     # (was the typo'd smothing_factor)
     safety_factor:          float = 0.95
+
+    # Chaussée (§ 21.2)
+    pl_jour:                Optional[float] = None
+    taux_croissance:        float = 0.04     # TO-CONFIRM
+    duree_vie:              int   = 20       # TO-CONFIRM
+    classe_trafic:          Optional[str] = None   # TC1 … TC6
+    classe_plateforme:      Optional[str] = None   # P1 … P4
 
     # Chaussée (§ 21.2)
     pl_jour:                Optional[float] = None  # PL/j, loaded direction, § 21.2

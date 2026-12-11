@@ -114,6 +114,13 @@ class DesignConfig:
     safety_factor: float = 0.95          # fraction of available tangent
                                          # usable by a vertical curve
 
+    # ── Chaussée structure (§ 21.2) — designed only when pl_jour or classe_trafic is set
+    pl_jour: Optional[float] = None      # PL/j, loaded direction, opening year
+    taux_croissance: float = 0.04        # traffic growth, fraction (TO-CONFIRM)
+    duree_vie: int = 20             # service life, years (TO-CONFIRM)
+    classe_trafic: Optional[str] = None  # TC1 … TC6; overrides the computed class
+    classe_plateforme: Optional[str] = None  # P1 … P4
+
     # ── Drawing scales ───────────────────────────────────────────────────
     h_scale: float = 1.0                 # 1:1000 plan/profile horizontal
     v_scale: float = 10.0                # 1:100 profile vertical (×10 exag.)
@@ -327,6 +334,46 @@ def _preset_from_table(category: str) -> DesignConfig:
     table = _STANDARD_TABLES[standard_of(category)]
     figures = {name: fig["value"] for name, fig in table[category].items()}
     return DesignConfig(road_category=category, **figures)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Chaussée catalogue (INVARIANTS § 21.1), in REFT_TABLE's shape. The edition, every
+# source and every value is a TO-CONFIRM placeholder recalled from the Moroccan
+# Catalogue des structures types de chaussées neuves (DRCR, 1995), not a checked
+# citation. Layers are top-down (matériau, épaisseur en cm).
+# ─────────────────────────────────────────────────────────────────────────────
+
+CHAUSSEE_EDITION: str = TO_CONFIRM
+
+# Lower bound of each class in cumulated PL.
+TRAFFIC_CLASSES: Dict[str, Dict[str, Any]] = {
+    name: {"value": bound, "source": TO_CONFIRM}
+    for name, bound in (("TC1", 0.0), ("TC2", 0.3e6), ("TC3", 1e6),
+                        ("TC4", 3e6), ("TC5", 6e6), ("TC6", 12e6))
+}
+
+PLATEFORME_CLASSES: Tuple[str, ...] = ("P1", "P2", "P3", "P4")
+
+
+def _structures(*rows: Tuple[Tuple[str, int], ...]) -> Dict[str, Dict[str, Any]]:
+    return {pf: {"value": layers, "source": TO_CONFIRM}
+            for pf, layers in zip(PLATEFORME_CLASSES, rows)}
+
+
+CHAUSSEE_TABLE: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "TC1": _structures((("EB", 4), ("GNA", 15), ("GNB", 30)), (("EB", 4), ("GNA", 15), ("GNB", 20)),
+                       (("EB", 4), ("GNA", 15), ("GNB", 15)), (("EB", 4), ("GNA", 15))),
+    "TC2": _structures((("EB", 5), ("GNA", 20), ("GNB", 30)), (("EB", 5), ("GNA", 20), ("GNB", 20)),
+                       (("EB", 5), ("GNA", 20), ("GNB", 15)), (("EB", 5), ("GNA", 20))),
+    "TC3": _structures((("EB", 6), ("GNA", 20), ("GNB", 35)), (("EB", 6), ("GNA", 20), ("GNB", 25)),
+                       (("EB", 6), ("GNA", 20), ("GNB", 20)), (("EB", 6), ("GNA", 25))),
+    "TC4": _structures((("EB", 6), ("GBB", 12), ("GNB", 30)), (("EB", 6), ("GBB", 12), ("GNB", 25)),
+                       (("EB", 6), ("GBB", 12), ("GNB", 20)), (("EB", 6), ("GBB", 12), ("GNB", 15))),
+    "TC5": _structures((("EB", 6), ("GBB", 16), ("GNB", 30)), (("EB", 6), ("GBB", 14), ("GNB", 25)),
+                       (("EB", 6), ("GBB", 14), ("GNB", 20)), (("EB", 6), ("GBB", 14), ("GNB", 15))),
+    "TC6": _structures((("EB", 8), ("GBB", 18), ("GNB", 30)), (("EB", 8), ("GBB", 16), ("GNB", 25)),
+                       (("EB", 8), ("GBB", 16), ("GNB", 20)), (("EB", 8), ("GBB", 16), ("GNB", 15))),
+}
 
 
 REFT_CAT_1: DesignConfig = _preset_from_table("CAT_1")

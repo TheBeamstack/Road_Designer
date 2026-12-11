@@ -421,6 +421,7 @@ class RoadDesign:
         custom = custom_value_warnings(cfg)
         self.custom_value_count = len(custom)
         self.tangent_warnings += custom
+        self.chaussee = None  # set by build_design (§ 21.2)
         for w in self.tangent_warnings:
             print(f"REFT warning: {w}")
 
@@ -787,6 +788,7 @@ def build_design(
             "on the CLI."
         )
 
+    from .chaussee import chaussee_warnings, pavement_structure
     from .cross_section import all_sections
     from .cubature import compute_cubatures
     from .dxf_export import write_dxf
@@ -798,8 +800,12 @@ def build_design(
 
     report = progress or (lambda *args: None)
 
+    chaussee = pavement_structure(cfg)  # § 21.2 — a bad class fails before the long build
+
     report("tracé et ligne rouge")
     design = RoadDesign(terrain_path, axe_path, cfg)
+    design.chaussee = chaussee
+    design.tangent_warnings += chaussee_warnings(cfg)
 
     # Step 7 — precompute cross-sections so Step 7b can plug their
     # polygon areas into the cubatures.
