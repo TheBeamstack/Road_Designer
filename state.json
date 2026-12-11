@@ -1645,7 +1645,7 @@
    "blockers": [],
    "branch": "task/T-042-config-py-carries-the-chauss-e-catalogue",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 66,
    "spec": {
     "area": "backend",
     "done_when": [
@@ -1665,7 +1665,7 @@
     "title": "config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-043": {
    "approved": "",

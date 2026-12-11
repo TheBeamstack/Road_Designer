@@ -1,14 +1,14 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: blocked: depends on T-042 (claimed) — T-043
+next: reviewer (box): PR #66 — T-042
 
 ## Claims
 
-- T-042 zayd on task/T-042-config-py-carries-the-chauss-e-catalogue
+none
 
 ## Review
 
-none
+- T-042 PR #66 by zayd — reviewer (box): PR #66
 
 ## Awaiting approval (R93)
 
@@ -16,8 +16,8 @@ none
 
 ## BLOCKED
 
-- T-043 — depends on T-042 (claimed)
-- T-044 — depends on T-042 (claimed)
+- T-043 — depends on T-042 (review)
+- T-044 — depends on T-042 (review)
 
 ## Open blockers
 
