@@ -243,19 +243,6 @@ REFT_TABLE: Dict[str, Dict[str, Dict[str, Any]]] = {
 }
 
 
-def reft_edition_label() -> str:
-    """The edition label printed on outputs; never the bare TO_CONFIRM marker."""
-    edition = REFT_EDITION.strip()
-    if not edition or TO_CONFIRM in edition:
-        return "REFT — édition non confirmée"
-    return edition
-
-
-def reft_custom_label(count: int) -> str:
-    """The custom-value line printed on outputs (§ 17.4); empty when no value is custom."""
-    return f"Valeurs hors REFT : {count}" if count > 0 else ""
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # ICTAAL and ARP presets (INVARIANTS § 20.1), in REFT_TABLE's shape. Every edition,
 # source and value is a TO-CONFIRM placeholder recalled from the ICTAAL (Cerema, 2015)
@@ -320,6 +307,20 @@ def preset_label(category: str) -> str:
     if standard == "REFT":
         return f"REFT {category}"
     return f"{standard} {category[len(standard) + 1:]}"
+
+
+def edition_label(category: str) -> str:
+    """The edition of the preset's standard printed on outputs; never the bare TO_CONFIRM marker (§ 20.2)."""
+    standard = standard_of(category)
+    edition = {"REFT": REFT_EDITION, "ICTAAL": ICTAAL_EDITION, "ARP": ARP_EDITION}[standard].strip()
+    if not edition or TO_CONFIRM in edition:
+        return f"{standard} — édition non confirmée"
+    return edition
+
+
+def custom_label(category: str, count: int) -> str:
+    """The custom-value line printed on outputs (§ 17.4, § 20.2); empty when no value is custom."""
+    return f"Valeurs hors {standard_of(category)} : {count}" if count > 0 else ""
 
 
 def _preset_from_table(category: str) -> DesignConfig:

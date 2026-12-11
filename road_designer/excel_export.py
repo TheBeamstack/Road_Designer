@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Union
 import io
 import pandas as pd
 
-from .config import reft_custom_label, reft_edition_label
+from .config import custom_label, edition_label
 from .road_design import devers_at_pk
 
 if TYPE_CHECKING:
@@ -127,8 +127,8 @@ def _write_book(design: "RoadDesign", target: Union[Path, io.BytesIO]) -> None:
                 value=f"Mode : plateforme W = {design.cfg.road_width:.2f} m, "
                 f"talus déb={design.cfg.typical_section.talus_deblai_h_v:.3f}, "
                 f"rem={design.cfg.typical_section.talus_remblai_h_v:.3f}")
-        ws.cell(row=total_row + 3, column=1, value=reft_edition_label())
-        custom = reft_custom_label(design.custom_value_count)
+        ws.cell(row=total_row + 3, column=1, value=edition_label(design.cfg.road_category))
+        custom = custom_label(design.cfg.road_category, design.custom_value_count)
         if custom:
             ws.cell(row=total_row + 4, column=1, value=custom)
 

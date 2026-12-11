@@ -31,6 +31,8 @@ from ezdxf.addons.drawing import Frontend, RenderContext
 from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
 from ezdxf.addons.drawing.config import Configuration
 
+from .config import preset_label
+
 if TYPE_CHECKING:
     from .road_design import RoadDesign
 
@@ -108,7 +110,7 @@ def _cover_page(pdf: PdfPages, design: "RoadDesign", title: str,
         (f"Concepteur        : {c.designer or '—'}",                12, "regular"),
         (f"Indice            : {c.indice}     Date : {c.date or '—'}", 12, "regular"),
         ("",                      8, "regular"),
-        (f"Catégorie REFT    : {cfg.road_category}  ({cfg.design_speed:.0f} km/h)",
+        (f"Catégorie         : {preset_label(cfg.road_category)}  ({cfg.design_speed:.0f} km/h)",
                                                                     12, "regular"),
         (f"Longueur du tracé : {L:.1f} m   "
          f"(PK {pk_min:.1f} → {pk_max:.1f})",                       12, "regular"),

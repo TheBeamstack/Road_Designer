@@ -1202,7 +1202,7 @@ placeholder is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
 
 ### 20.2 What names the standard
 
-- Every warning that names its category (§ 17.2, § 18, § 19.2) names `preset_label(cfg.road_category)` instead, e.g.
+- Every warning that names its category (§ 17.2, § 19.2; the § 18 ones name none) names `preset_label(cfg.road_category)` instead, e.g.
   `Rayon en plan R=300 m < Rmin 400 m (ICTAAL L2), PK 1+200 à 1+350`; the REFT presets read as today.
 - § 17.3 compares each figure with the preset of `cfg.road_category`, whatever its standard, and its warning names
   that preset: `Valeur personnalisée : r_summit = 2500 (ARP R80 : 3000)`.
