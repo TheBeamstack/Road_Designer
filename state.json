@@ -1561,7 +1561,7 @@
    "blockers": [],
    "branch": "task/T-040-warnings-custom-values-and-edition-label",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 62,
    "spec": {
     "area": "backend",
     "depends_on": "T-039",
@@ -1580,7 +1580,7 @@
     "title": "Warnings, custom values and edition labels name the preset's own standard",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-041": {
    "approved": "",
