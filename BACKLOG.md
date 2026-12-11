@@ -49,6 +49,7 @@
 | T-043 | done | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
 | T-044 | done | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
 | T-045 | ready | build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset | backend | box | normal | — |
+| T-046 | ready | ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -603,6 +604,20 @@
 - depends-on: — · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-08
 - from: disc:8
+
+### T-046 — ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment
+- outcome: write_ifc(design, path) and to_ifc_bytes(design) write an ISO 10303-21 IFC4X3_ADD2 file with IfcProject, IfcSite, IfcRoad and IfcAlignment Axe, whose IfcAlignmentHorizontal and FootPrint follow every segment, coordinates relative to (E0, N0)
+- implements: docs/INVARIANTS.md §22.1, §22.2, §6, §3, §5, §11
+- done-when: road_designer/ifc_export.py has write_ifc(design, path) and to_ifc_bytes(design), writing ISO 10303-21 text with FILE_SCHEMA((IFC4X3_ADD2)) and non-ASCII text encoded \X2\…\X0\, with no new dependency
+- done-when: IfcProject (Name cartouche.projet, metre and radian units) aggregates IfcSite Site, which aggregates IfcRoad Route; IfcAlignment Axe is aggregated to the project and referenced in the road; an IfcMapConversion to IfcProjectedCRS carries E0 and N0 (PK0 rounded down to ifc_origin_round), no rotation, scale 1
+- done-when: DesignConfig gains ifc_filename (road_design.ifc), ifc_origin_round (1000.0) and ifc_crs (None, the CRS name then Système de coordonnées du projet)
+- done-when: IfcAlignmentHorizontal nests one IfcAlignmentSegment per segment then one of length 0 (LINE, CIRCULARARC, CLOTHOID with the §22.2 radii), an IfcReferent PK0 carries the start station, and the IfcCompositeCurve of IfcCurveSegment (IfcLine, IfcCircle, IfcClothoid) is the FootPrint representation
+- done-when: a test reads the file back with a regular-expression STEP reader and pins, on samples/ and on sample_axe_clothoide.txt: every #n reference resolves, every written X and Y is below 10^4 in absolute value, and the horizontal SegmentLengths sum to end_pk − pk0 within 1 mm
+- done-when: §3 and §5 of CLAUDE.md and docs/INVARIANTS.md list road_designer/ifc_export.py and §6 lists the three fields
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-09
 
 ## Discovered
 
