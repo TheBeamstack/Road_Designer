@@ -12,7 +12,7 @@ import numpy as np
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.math import Vec2
 
-from .config import reft_custom_label, reft_edition_label
+from .config import custom_label, edition_label
 from .cross_section import devers_diagram, devers_label, devers_pct
 from .geometry_engine import compute_normal, cutting_line_points
 
@@ -1142,8 +1142,8 @@ def _draw_plan_layouts(doc, design: "RoadDesign"):
             "DATE_TXT":      cfg.cartouche.date or "—",
             "ECH_H":         cfg.cartouche.echelle_h,
             "ECH_V":         cfg.cartouche.echelle_v,
-            "REFT_EDITION":  reft_edition_label(),
-            "HORS_REFT":     reft_custom_label(design.custom_value_count),
+            "REFT_EDITION":  edition_label(cfg.road_category),
+            "HORS_REFT":     custom_label(cfg.road_category, design.custom_value_count),
         })
 
 

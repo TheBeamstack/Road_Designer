@@ -44,7 +44,7 @@ import matplotlib.patheffects as pe
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch, Polygon as MplPolygon, Rectangle
 
-from .config import reft_custom_label, reft_edition_label
+from .config import custom_label, edition_label, preset_label
 from .cross_section import devers_diagram, devers_label, devers_pct
 
 if TYPE_CHECKING:
@@ -273,8 +273,8 @@ def _cover_page(pdf: PdfPages, design: "RoadDesign", title: str,
         ("Maître d'ouvrage",   c.maitre_ouvrage or "—"),
         ("Bureau d'études",    c.bet or "—"),
         ("Concepteur",         c.designer or "—"),
-        ("Catégorie REFT",     f"{cfg.road_category}  ({cfg.design_speed:.0f} km/h)"),
-        ("Référentiel",        reft_edition_label()),
+        ("Catégorie",          f"{preset_label(cfg.road_category)}  ({cfg.design_speed:.0f} km/h)"),
+        ("Référentiel",        edition_label(cfg.road_category)),
         ("Longueur du tracé",  f"{L:.1f} m   (PK {pk_min:.1f} → {pk_max:.1f})"),
         ("Échelle plan PDF",   _scale_label(cfg.pdf_plan_h_scale,
                                             cfg.pdf_plan_v_scale,
@@ -378,7 +378,7 @@ def _cover_page(pdf: PdfPages, design: "RoadDesign", title: str,
                 "voir l'onglet 2 du fichier Excel.",
                 fontsize=FS_ROW - 1, color="#D97706",
                 family="sans-serif", ha="left", va="center")
-    custom = reft_custom_label(design.custom_value_count)
+    custom = custom_label(cfg.road_category, design.custom_value_count)
     if custom:
         ax.text(BOX_RIGHT, 0.075, custom,
                 fontsize=FS_ROW - 1, color="#D97706",

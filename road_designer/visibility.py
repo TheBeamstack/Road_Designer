@@ -12,6 +12,7 @@ from typing import List
 import numpy as np
 
 from .axe_parser import format_pk
+from .config import preset_label
 
 
 def _sight_distances(design, pks, direction: int) -> np.ndarray:
@@ -73,6 +74,6 @@ def sight_distance_warnings(design) -> List[str]:
                 j += 1
             out.append(f"Distance de visibilité insuffisante : PK {format_pk(pks[i])} à "
                        f"{format_pk(pks[j])}, sens {sens}, {round(dist[i:j + 1].min(), 1):g} m "
-                       f"< {cfg.d_arret:g} m (REFT {cfg.road_category})")
+                       f"< {cfg.d_arret:g} m ({preset_label(cfg.road_category)})")
             i = j + 1
     return out

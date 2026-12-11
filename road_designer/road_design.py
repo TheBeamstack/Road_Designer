@@ -24,7 +24,7 @@ from scipy.optimize import Bounds, minimize
 
 from .axe_parser import (AlignmentParser, ArcSegment, ClothoidSegment, LineSegment,
                          format_pk)
-from .config import REFT_TABLE, DesignConfig
+from .config import REFT_FIGURES, DesignConfig, get_preset, preset_label
 from .design_logic import VerticalAlignment
 from .geometry_engine import offset_points, rotate_points, rotate_vector
 from .mnt_engine import TerrainModel
@@ -35,7 +35,7 @@ def plan_radius_warnings(segments, cfg: DesignConfig) -> List[str]:
     """One warning per arc with |R| < cfg.r_plan_min (INVARIANTS § 17.2)."""
     return [
         f"Rayon en plan R={abs(seg.radius):g} m < Rmin {cfg.r_plan_min:g} m "
-        f"(REFT {cfg.road_category}), PK {format_pk(seg.start_pk)} à "
+        f"({preset_label(cfg.road_category)}), PK {format_pk(seg.start_pk)} à "
         f"{format_pk(seg.end_pk)}"
         for seg in segments
         if isinstance(seg, ArcSegment) and abs(seg.radius) < cfg.r_plan_min
@@ -294,13 +294,13 @@ def devers_at_pk(design: "RoadDesign", pk: float) -> Tuple[float, float]:
 
 
 def custom_value_warnings(cfg: DesignConfig) -> List[str]:
-    """One warning per REFT_TABLE figure differing from cfg's category preset (INVARIANTS § 17.3)."""
-    figures = REFT_TABLE.get(cfg.road_category, {})
+    """One warning per preset figure differing from cfg's road_category preset (INVARIANTS § 17.3, § 20.2)."""
+    preset, label = get_preset(cfg.road_category), preset_label(cfg.road_category)
     return [
         f"Valeur personnalisée : {name} = {getattr(cfg, name):g} "
-        f"(REFT {cfg.road_category} : {fig['value']:g})"
-        for name, fig in figures.items()
-        if getattr(cfg, name) != fig["value"]
+        f"({label} : {getattr(preset, name):g})"
+        for name in REFT_FIGURES
+        if getattr(cfg, name) != getattr(preset, name)
     ]
 
 

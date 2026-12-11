@@ -11,7 +11,7 @@ from road_designer.config import (
     REFT_TABLE,
     DesignConfig,
     get_preset,
-    reft_edition_label,
+    edition_label,
 )
 
 FIGURES = {"design_speed", "r_summit", "r_sag", "max_pente",
@@ -116,11 +116,11 @@ def test_stopping_sight_distance_placeholders():
 @pytest.mark.parametrize("edition", ["TO-CONFIRM", " TO-CONFIRM ", "", "REFT TO-CONFIRM"])
 def test_unconfirmed_edition_never_prints_the_marker(monkeypatch, edition):
     monkeypatch.setattr(config, "REFT_EDITION", edition)
-    label = reft_edition_label()
+    label = edition_label("CAT_1")
     assert label == "REFT — édition non confirmée"
     assert "TO-CONFIRM" not in label
 
 
 def test_confirmed_edition_is_printed(monkeypatch):
     monkeypatch.setattr(config, "REFT_EDITION", "REFT 2020, édition 3")
-    assert reft_edition_label() == "REFT 2020, édition 3"
+    assert edition_label("CAT_1") == "REFT 2020, édition 3"
