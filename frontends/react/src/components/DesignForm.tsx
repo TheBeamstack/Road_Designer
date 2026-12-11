@@ -7,10 +7,14 @@ import { Stepper, type StepDef } from "@/components/ui/Stepper";
 import { useT, type MessageKey } from "@/i18n";
 import { fetchSampleFile, sampleFileUrl, ApiError } from "@/lib/api";
 import {
+  CLASSES_PLATEFORME,
+  CLASSES_TRAFIC,
   PRESETS,
   PRESET_GROUPS,
   STANDARDS,
   defaultDesignConfig,
+  type ClassePlateforme,
+  type ClasseTrafic,
   type ClothoidMode,
   type DesignConfigIn,
   type RoadCategory,
@@ -495,6 +499,61 @@ export function DesignForm({
               }}
               hint={t("form.ptExtent.hint")}
             />
+          </Section>
+
+          <Section title={t("form.chaussee.title")}>
+            <Field
+              label={t("form.plJour.label")}
+              type="number"
+              step={10}
+              min={0}
+              value={cfg.pl_jour ?? ""}
+              onChange={(e) =>
+                patch({ pl_jour: e.target.value === "" ? null : Number(e.target.value) })
+              }
+              hint={t("form.plJour.hint")}
+            />
+            <Field
+              label={t("form.tauxCroissance.label")}
+              type="number"
+              step={0.5}
+              value={+(cfg.taux_croissance * 100).toFixed(4)}
+              onChange={(e) => patch({ taux_croissance: Number(e.target.value) / 100 })}
+            />
+            <Field
+              label={t("form.dureeVie.label")}
+              type="number"
+              step={1}
+              min={1}
+              value={cfg.duree_vie}
+              onChange={(e) => patch({ duree_vie: Number(e.target.value) })}
+            />
+            <Select
+              label={t("form.classeTrafic.label")}
+              value={cfg.classe_trafic ?? ""}
+              onChange={(e) =>
+                patch({ classe_trafic: (e.target.value || null) as ClasseTrafic | null })
+              }
+              hint={t("form.classeTrafic.hint")}
+            >
+              <option value="">{t("form.classe.none")}</option>
+              {CLASSES_TRAFIC.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </Select>
+            <Select
+              label={t("form.classePlateforme.label")}
+              value={cfg.classe_plateforme ?? ""}
+              onChange={(e) =>
+                patch({ classe_plateforme: (e.target.value || null) as ClassePlateforme | null })
+              }
+              hint={t("form.classePlateforme.hint")}
+            >
+              <option value="">{t("form.classe.none")}</option>
+              {CLASSES_PLATEFORME.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </Select>
           </Section>
 
           <Section title={t("form.layout.title")}>

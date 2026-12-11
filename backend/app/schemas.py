@@ -24,6 +24,9 @@ RoadCategory = Literal[
     "ICTAAL_L1", "ICTAAL_L2",
     "ARP_R60", "ARP_R80", "ARP_T80", "ARP_T100",
 ]
+# config.TRAFFIC_CLASSES and config.PLATEFORME_CLASSES (INVARIANTS § 21.1); a test keeps them equal.
+ClasseTrafic = Literal["TC1", "TC2", "TC3", "TC4", "TC5", "TC6"]
+ClassePlateforme = Literal["P1", "P2", "P3", "P4"]
 
 
 class TypicalSectionIn(BaseModel):
@@ -100,6 +103,13 @@ class DesignConfigIn(BaseModel):
     max_grade_change: Optional[float] = None
     vertical_band_ratio: Optional[float] = None
 
+    # Chaussée (INVARIANTS § 21.2) — designed only when pl_jour or classe_trafic is set
+    pl_jour: Optional[float] = None  # PL/j, loaded direction, opening year
+    taux_croissance: Optional[float] = None  # fraction; None keeps the engine default
+    duree_vie: Optional[int] = None  # years; None keeps the engine default
+    classe_trafic: Optional[ClasseTrafic] = None
+    classe_plateforme: Optional[ClassePlateforme] = None
+
     # Drawing scales
     h_scale: float = 1.0
     v_scale: float = 10.0
@@ -162,6 +172,9 @@ class DesignConfigIn(BaseModel):
             pdf_pt_h_scale=self.pdf_pt_h_scale,
             pdf_pt_v_scale=self.pdf_pt_v_scale,
             clothoid_mode=self.clothoid_mode,
+            pl_jour=self.pl_jour,
+            classe_trafic=self.classe_trafic,
+            classe_plateforme=self.classe_plateforme,
             typical_section=ts,
             cartouche=cart,
         )
@@ -173,6 +186,7 @@ class DesignConfigIn(BaseModel):
             "clothoid_l_min", "devers_max", "r_devers_min", "r_non_deverse",
             "d_arret", "h_oeil", "h_obstacle",
             "max_grade_change", "vertical_band_ratio",
+            "taux_croissance", "duree_vie",
         ):
             value = getattr(self, field_name)
             if value is not None:

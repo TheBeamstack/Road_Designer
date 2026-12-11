@@ -94,6 +94,17 @@ export const en = {
   "form.ptExtent.label": "Cross-section extent ± [m] (0 = auto)",
   "form.ptExtent.hint": "Default = 1.5 × carriageway width per side.",
 
+  "form.chaussee.title": "Pavement structure (chaussée)",
+  "form.plJour.label": "Heavy vehicles per day, loaded direction (PL/j)",
+  "form.plJour.hint": "Opening year. Leave empty, with no traffic class, to design no pavement.",
+  "form.tauxCroissance.label": "Traffic growth rate [%/year]",
+  "form.dureeVie.label": "Design life [years]",
+  "form.classeTrafic.label": "Imposed traffic class",
+  "form.classeTrafic.hint": "Overrides the class computed from PL/j.",
+  "form.classePlateforme.label": "Subgrade class (plateforme)",
+  "form.classePlateforme.hint": "Required when PL/j or a traffic class is set.",
+  "form.classe.none": "—",
+
   "form.layout.title": "Layout / PDF",
   "form.sheetLength.label": "Length per A1 sheet [m]",
   "form.hScale.label": "DXF H scale",
