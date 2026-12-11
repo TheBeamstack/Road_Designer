@@ -162,6 +162,7 @@ Road_designe/
 │   ├── pdf_export.py              ← legacy ezdxf-based PDF (kept for backward compat)
 │   ├── excel_export.py            ← XLSX/CSV writers
 │   ├── visibility.py              ← stopping sight distance on the ligne rouge (§ 19.2)
+│   ├── chaussee.py                ← chaussée structure from traffic and plateforme (§ 21.2)
 │   └── samples_api.py             ← sample-file paths + synthetic-terrain wrapper
 │
 ├── samples/                       ← shipped sample data (gitignored exceptions)
@@ -404,6 +405,10 @@ Auto-cap (in `_render_pt_page`): if the user-forced scales produce a drawing big
 ### `road_designer/visibility.py` (≈ 80 lines)
 
 - `sight_distance_at_pk(design, pk, direction)` and `sight_distance_warnings(design)` — § 19.2.
+
+### `road_designer/chaussee.py` (≈ 80 lines)
+
+- `pavement_structure(cfg)` → `PavementStructure` or `None`, and `chaussee_warnings(cfg)` — § 21.2.
 
 ### `road_designer/samples_api.py` (≈ 80 lines)
 
