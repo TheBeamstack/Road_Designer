@@ -151,6 +151,7 @@ Road_designe/
 │   ├── pdf_direct.py              ← direct-matplotlib PDF (replaces pdf_export.py)
 │   ├── pdf_export.py              ← legacy ezdxf-based PDF (kept for backward compat)
 │   ├── excel_export.py            ← XLSX/CSV writers
+│   ├── visibility.py              ← stopping sight distance on the ligne rouge (§ 19.2)
 │   └── samples_api.py             ← sample-file paths + synthetic-terrain wrapper
 │
 ├── samples/                       ← shipped sample data (gitignored exceptions)
@@ -390,6 +391,10 @@ Auto-cap (in `_render_pt_page`): if the user-forced scales produce a drawing big
 - `write_csv(design, path)` — UTF-8-BOM, semicolon-separated, Excel-FR-friendly.
 - `to_xlsx_bytes(design)` — in-memory variant for the Streamlit downloader.
 
+### `road_designer/visibility.py` (≈ 80 lines)
+
+- `sight_distance_at_pk(design, pk, direction)` and `sight_distance_warnings(design)` — § 19.2.
+
 ### `road_designer/samples_api.py` (≈ 80 lines)
 
 - `sample_axe_path()` / `sample_terrain_path()` — `Path` objects to the bundled samples.
@@ -455,16 +460,18 @@ class DesignConfig:
     d_arret:                float = 130.0    # stopping sight distance, § 19.2 (TO-CONFIRM)
     h_oeil:                 float = 1.00     # § 19.2 (TO-CONFIRM)
     h_obstacle:             float = 0.15     # § 19.2 (TO-CONFIRM)
-    pl_jour:                Optional[float] = None  # PL/j, loaded direction, § 21.2
-    taux_croissance:        float = 0.04     # § 21.2 (TO-CONFIRM)
-    duree_vie:              int   = 20       # years, § 21.2 (TO-CONFIRM)
-    classe_trafic:          Optional[str] = None  # TC1..TC6, overrides pl_jour, § 21.2
-    classe_plateforme:      Optional[str] = None  # P1..P4, § 21.2
     min_tangent_length:     float = 120.0    # min distance between PVIs
     min_straight_tangent:   float = 50.0     # min STRAIGHT between curve ends (C6)
     max_grade_change:       float = 0.005
     vertical_band_ratio:    float = 0.13     # (was the typo'd smothing_factor)
     safety_factor:          float = 0.95
+
+    # Chaussée (§ 21.2)
+    pl_jour:                Optional[float] = None  # PL/j, loaded direction, § 21.2
+    taux_croissance:        float = 0.04     # § 21.2 (TO-CONFIRM)
+    duree_vie:              int   = 20       # years, § 21.2 (TO-CONFIRM)
+    classe_trafic:          Optional[str] = None  # TC1..TC6, overrides pl_jour, § 21.2
+    classe_plateforme:      Optional[str] = None  # P1..P4, § 21.2
 
     # Drawing scales (DXF modelspace)
     h_scale:                float = 1.0
@@ -1249,8 +1256,8 @@ of the cited catalogue and names its layers on the outputs. Labels stay French (
   `taux_croissance` (fraction, `0.04`), `duree_vie` (years, `20`), `classe_trafic` and `classe_plateforme`; `pl_jour`
   and both classes default to `None`, and `0.04` and `20` are `TO-CONFIRM` placeholders (the catalogue's reference
   growth and service life).
-- The cumulated traffic is `N = 365 · pl_jour · ((1 + τ)^n − 1) / τ` (`365 · pl_jour · n` at `τ = 0`); the computed
-  class is the highest whose lower bound `N` reaches.
+- The cumulated traffic is `N = 365 · pl_jour · ((1 + τ)^n − 1) / τ` with `τ = taux_croissance` and `n = duree_vie`
+  (`365 · pl_jour · n` at `τ = 0`); the computed class is the highest whose lower bound `N` reaches.
 - A given `classe_trafic` is used as is; with `pl_jour` also given and a different computed class it adds one
   warning, e.g. `Classe de trafic imposée TC3, calculée TC4 (300 PL/j, 4 %, 20 ans)`.
 - The structure is designed only when `pl_jour` or `classe_trafic` is set, and then a missing or unknown
