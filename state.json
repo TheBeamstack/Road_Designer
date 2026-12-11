@@ -142,7 +142,7 @@
   },
   "B-20261211-01": {
    "by": "hmdnah",
-   "cleared": "-",
+   "cleared": "2026-12-11T01:51Z",
    "item": "T-040",
    "key": "t040-doneWhen1-s18",
    "need": "builder: zayd, on T-040 (PR #62), make the § 18 clothoïde and dévers warnings name preset_label(cfg.road_category) as done-when 1 states, REFT presets reading as before, and restore §20.2 in docs/INVARIANTS.md and CLAUDE.md",
