@@ -45,9 +45,9 @@
 | T-039 | done | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
 | T-040 | done | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
 | T-041 | done | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
-| T-042 | review | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
-| T-043 | blocked | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
-| T-044 | blocked | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
+| T-042 | done | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
+| T-043 | ready | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
+| T-044 | ready | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
