@@ -1559,8 +1559,8 @@
   "T-040": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-040-warnings-custom-values-and-edition-label",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1580,7 +1580,7 @@
     "title": "Warnings, custom values and edition labels name the preset's own standard",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-041": {
    "approved": "",
