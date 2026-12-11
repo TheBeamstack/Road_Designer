@@ -4,7 +4,7 @@ Claims and `## BLOCKED` are the STATE.md view on this lane's `diwan-state` branc
 
 ## Phase
 
-Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), R-roaddesigner-03 (V1.1.0) and M-roaddesigner-07 (V1.2.0 part 1) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1`/`v1.1.0` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-08 (V1.2.0 part 2) is specified in docs/INVARIANTS.md §21.
+Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), R-roaddesigner-03 (V1.1.0), M-roaddesigner-07 and M-roaddesigner-08 (V1.2.0 parts 1 and 2) is done; their `owner:` checks and the `v1.0.0`/`v1.0.1`/`v1.1.0` tags remain (`docs/MILESTONES.toml`). M-roaddesigner-09 (V1.2.0 part 3) is specified in docs/INVARIANTS.md §22.
 
 ## What works
 
@@ -22,11 +22,13 @@ Every row of R-roaddesigner-01 (V1.0.0), R-roaddesigner-02 (V1.0.1), R-roaddesig
 - The tracé carries clothoïdes, read from the axe file or computed, and every section its dévers, with a diagram (§18).
 - The tracé can be read from LandXML, and the ligne rouge is checked for stopping sight distance (§19).
 - ICTAAL and ARP presets sit beside the REFT ones, and every label names the preset's own standard (§20).
+- A chaussée structure is picked from traffic and plateforme class and named on every output (§21).
 
 ## What is broken or absent
 
-- No chaussée structure is designed from traffic and plateforme class (§21).
+- No IFC file is written (§22).
+- Non-positive chaussée inputs are not rejected: a `duree_vie` of 0 silently gives TC1 (§21.2, disc:8).
 
 ## What is next
 
-M-roaddesigner-08's rows T-042–T-044 against §21: the catalogue tables and `chaussee.py`, the outputs, then the CLI, backend and SPA.
+M-roaddesigner-09's rows against §22, once its spec PR merges: the STEP writer and chaussée surface, the alignment, then the wiring; and disc:8's repair against §21.2.

@@ -44,6 +44,7 @@ FastAPI service on Hugging Face Spaces (`backend/`), and the local CLI (`python 
 19. [V 1.1.0 (part 3) — LandXML import and stopping sight distance](#19-v-110-part-3--landxml-import-and-stopping-sight-distance)
 20. [V 1.2.0 (part 1) — ICTAAL and ARP presets](#20-v-120-part-1--ictaal-and-arp-presets)
 21. [V 1.2.0 (part 2) — dimensionnement de chaussée](#21-v-120-part-2--dimensionnement-de-chaussée)
+22. [V 1.2.0 (part 3) — export IFC 4.3](#22-v-120-part-3--export-ifc-43)
 
 ---
 
@@ -531,6 +532,11 @@ class DesignConfig:
     pdf_plan_filename:      str = "plan_par_sections.pdf"
     pdf_pt_filename:        str = "profils_en_travers.pdf"
     pdf_dpi:                int = 200
+
+    # IFC (§ 22.1)
+    ifc_filename:           str = "road_design.ifc"
+    ifc_origin_round:       float = 1000.0   # local origin = PK0 rounded down, m
+    ifc_crs:                Optional[str] = None  # IfcProjectedCRS name
 ```
 
 **Rule for future edits:** any new design constant goes here. **Never** introduce module-level constants in business modules; accept a `DesignConfig` instance instead. Subdictionaries that need different defaults per REFT category go in the category-specific preset.
@@ -1278,6 +1284,9 @@ of the cited catalogue and names its layers on the outputs. Labels stay French (
 - The structure is designed only when `pl_jour` or `classe_trafic` is set, and then a missing or unknown
   `classe_plateforme`, or an unknown `classe_trafic`, is a `ValueError` from `build_design` naming the field and
   its accepted values. With neither set, no output changes.
+- When the structure is designed, a `pl_jour` below 0, a `duree_vie` not an integer ≥ 1 or a `taux_croissance`
+  ≤ −1 is a `ValueError` from `build_design` naming the field and its accepted range, a 422 from the backend; the
+  SPA sends a cleared number field as unset, never `0`.
 - `pavement_structure(cfg)` (`road_designer/chaussee.py`) returns `None` or a `PavementStructure`: `classe_trafic`,
   `classe_plateforme`, `trafic_cumule` (`None` without `pl_jour`), `layers` and `total_cm`; `build_design` sets it
   as `design.chaussee`.
@@ -1296,3 +1305,57 @@ of the cited catalogue and names its layers on the outputs. Labels stay French (
   form expose the five fields, the classes as selects with an empty choice; the frozen Streamlit app designs no
   chaussée (§ 15).
 - A test pins `pl_jour = 300`, `P2` with the defaults to `TC4` and `6 EB + 12 GBB + 25 GNB`.
+
+---
+
+## 22. V 1.2.0 (part 3) — export IFC 4.3
+
+Scope: M-roaddesigner-09. The engine writes the tracé, the ligne rouge and the chaussée as an IFC 4.3 file that a
+free viewer opens. Labels stay French (§ 11); settings go in `config.py` (§ 6).
+
+### 22.1 The file
+
+- `road_designer/ifc_export.py` has `write_ifc(design, path)` and `to_ifc_bytes(design)`: ISO 10303-21 text with
+  `FILE_SCHEMA(('IFC4X3_ADD2'))` and non-ASCII text encoded `\X2\…\X0\`, written from Python with no new
+  dependency (`ifcopenshell` is LGPL, and `THIRD-PARTY-NOTICES.md` records no copyleft dependency in any surface,
+  § 11).
+- `IfcProject` (Name `cartouche.projet`, metre and radian units) aggregates `IfcSite` `Site`, which aggregates
+  `IfcRoad` `Route`; `IfcAlignment` `Axe` is aggregated to the project and referenced in the road.
+- Coordinates are written relative to `(E0, N0)`, the PK0 station rounded down to `ifc_origin_round` m, so a
+  viewer's single-precision geometry keeps about a millimetre; an `IfcMapConversion` to `IfcProjectedCRS` carries
+  `E0` and `N0`, no rotation and scale 1, and nothing is reprojected (§ 11).
+- `DesignConfig` gains `ifc_filename` (`road_design.ifc`), `ifc_origin_round` (`1000.0`) and `ifc_crs` (`None`: the
+  CRS name is then `Système de coordonnées du projet`).
+
+### 22.2 Alignment and chaussée
+
+- `IfcAlignmentHorizontal` nests one `IfcAlignmentSegment` per segment (§ 5, § 18.1, § 19.1), then one of length 0:
+  `LINE` with both radii 0, `CIRCULARARC` with both radii `|R|` signed by the sweep, `CLOTHOID` with `1/κ` at each
+  end (0 where `κ = 0`); a radius is positive to the left and 0 is infinite. `StartPoint`, `StartDirection` (rad)
+  and `SegmentLength` come from the segment, and an `IfcReferent` `PK0` carries the start station.
+- `IfcAlignmentVertical` nests the ligne rouge (§ 7.2), then a segment of length 0: `CONSTANTGRADIENT` between
+  curves and `PARABOLICARC` over each, with `RadiusOfCurvature = L / (g2 − g1)`; `StartDistAlong` is `pk − pk0` and
+  `StartHeight` is `v_align.get_z`. Where two curves overlap (C6), the earlier runs to its end and the later starts
+  there, as `get_z` evaluates them, its `StartHeight` and `StartGradient` taken from its own parabola at that PK; each
+  overlap adds a warning, e.g. `Ligne rouge IFC : raccordements chevauchants, PK 0+420`.
+- The alignment's `Axis` representation is an `IfcGradientCurve` on an `IfcCompositeCurve` of `IfcCurveSegment`
+  (`IfcLine`, `IfcCircle`, `IfcClothoid`), its vertical segments `IfcCurveSegment` on `IfcLine` and
+  `IfcPolynomialCurve`, and its `FootPrint` the composite curve.
+- `IfcCourse` `Chaussée` (`PAVEMENT`; Description the § 21.3 label when `design.chaussee` is set) is contained in the
+  road; its `Body` is one open `IfcTriangulatedFaceSet` through bord chaussée gauche, axe and bord chaussée droit of
+  the projet (§ 18.3 dévers) at every dense PK: 3 points per PK, 4 triangles between two PKs.
+
+### 22.3 Where it shows
+
+- `build_design` writes it after the XLSX under the stage `IFC` and returns `ifc`; the CLI prints its path; the
+  backend serves `GET /designs/{id}/files/ifc` (`application/x-step`); the SPA adds a download and maps the stage.
+  The frozen Streamlit app is unchanged (§ 15).
+- § 22.2's warning joins `design.tangent_warnings` (§ 17.4).
+- A test reads the file back with a regular-expression STEP reader and pins, on `samples/` and on
+  `sample_axe_clothoide.txt`: every `#n` reference resolves; every written X and Y is below `10⁴` in absolute value;
+  the horizontal `SegmentLength`s sum to `end_pk − pk0` within 1 mm; each vertical `StartHeight` is
+  `v_align.get_z(pk0 + StartDistAlong)` within 1 mm, except at an overlap's cut, where `get_z` gives the earlier
+  curve and `StartHeight` the later parabola (§ 22.2), and so is the height each vertical segment gives at its
+  midpoint, on a fixture whose REFT floor makes two curves overlap.
+- Which free viewers draw an `IfcAlignment` is the owner's check (`docs/MILESTONES.toml`): the chaussée's face set
+  shows in any viewer that reads IFC 4.3.
