@@ -47,6 +47,7 @@
 | T-041 | done | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
 | T-042 | ready | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
 | T-043 | blocked | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
+| T-044 | blocked | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -576,6 +577,18 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-042 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-08
+
+### T-044 — The CLI, the backend and the SPA form take the chaussée fields
+- outcome: main.py's three chaussée flags, DesignConfigIn's five fields and the SPA form's five inputs reach the DesignConfig build_design receives; the Streamlit app designs no chaussée
+- implements: docs/INVARIANTS.md §21.3, §15, §16.1
+- done-when: main.py gains --pl-jour, --classe-trafic and --classe-plateforme; a test pins that they reach the DesignConfig
+- done-when: backend/app/schemas.py DesignConfigIn exposes pl_jour, taux_croissance, duree_vie, classe_trafic and classe_plateforme, the classes admitting TC1–TC6 and P1–P4 or none; a backend test pins that pl_jour = 300 and P2 reach the DesignConfig build_design receives
+- done-when: the SPA form exposes the five fields, the two classes as selects with an empty choice, labels in src/i18n/en.ts and fr.ts; a vitest pins that the five reach the request and that the empty choice leaves its class unset
+- done-when: frontends/streamlit/ is unchanged
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-042 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-08
 
 ## Discovered

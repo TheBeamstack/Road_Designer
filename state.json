@@ -531,7 +531,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 44,
+ "next_id": 45,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1690,6 +1690,32 @@
     "outcome": "with a structure designed, the XLSX carries a Structure de chaussée sheet, both PDF covers a Chaussée row, and every profil en travers in PDF and DXF the §21.3 label; with none designed no output changes",
     "risk": "normal",
     "title": "The XLSX, both PDF covers and every profil en travers name the chaussée structure",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-044": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "frontend",
+    "depends_on": "T-042",
+    "done_when": [
+     "main.py gains --pl-jour, --classe-trafic and --classe-plateforme; a test pins that they reach the DesignConfig",
+     "backend/app/schemas.py DesignConfigIn exposes pl_jour, taux_croissance, duree_vie, classe_trafic and classe_plateforme, the classes admitting TC1–TC6 and P1–P4 or none; a backend test pins that pl_jour = 300 and P2 reach the DesignConfig build_design receives",
+     "the SPA form exposes the five fields, the two classes as selects with an empty choice, labels in src/i18n/en.ts and fr.ts; a vitest pins that the five reach the request and that the empty choice leaves its class unset",
+     "frontends/streamlit/ is unchanged",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §21.3, §15, §16.1",
+    "machine": "box",
+    "milestone": "M-roaddesigner-08",
+    "outcome": "main.py's three chaussée flags, DesignConfigIn's five fields and the SPA form's five inputs reach the DesignConfig build_design receives; the Streamlit app designs no chaussée",
+    "risk": "normal",
+    "title": "The CLI, the backend and the SPA form take the chaussée fields",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
