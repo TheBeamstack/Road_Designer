@@ -48,6 +48,7 @@
 | T-042 | done | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
 | T-043 | done | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
 | T-044 | done | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
+| T-045 | ready | build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -591,6 +592,18 @@
 - depends-on: T-042 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-08
 
+### T-045 — build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset
+- outcome: with a structure designed, pl_jour < 0, duree_vie not an integer ≥ 1 or taux_croissance ≤ −1 is a ValueError from build_design and a 422 from the backend, each naming the field and its range, and the SPA never posts 0 for a cleared field
+- implements: docs/INVARIANTS.md §21.2, §15, §16.1
+- done-when: road_designer/chaussee.py raises, through build_design, a ValueError naming the field and its accepted range for pl_jour < 0, duree_vie not an integer ≥ 1 and taux_croissance ≤ −1, only when the structure is designed (pl_jour or classe_trafic set); tests pin each case and that with neither set the same values raise nothing
+- done-when: backend/app/schemas.py rejects the same values with a 422 when pl_jour or classe_trafic is set, its detail plain data (type/loc/msg, § 15); a backend test pins duree_vie = 0 with pl_jour = 300
+- done-when: the SPA form sends a cleared pl_jour, taux_croissance or duree_vie field as unset, never 0; a vitest pins it
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-08
+- from: disc:8
+
 ## Discovered
 
 - 2026-11-27 disc:1 parked backend/app/routers/preview.py:9 — preview.py docstring still calls return_design the one additive engine hook; T-004 added progress as a second (harm: none, by hmdnah)
@@ -600,7 +613,7 @@
 - 2026-11-30 disc:5 parked docs/INVARIANTS.md:204 — docs/INVARIANTS.md and CLAUDE.md §3/§15 still name Cloudflare Pages as the SPA host and call wrangler.toml a Cloudflare Pages config, while wrangler.toml configures a Worker with [assets] and §16.5 (PR #34) now names the Worker's SPA fallback (harm: none, by hmdnah)
 - 2026-11-30 disc:6 parked THIRD-PARTY-NOTICES.md — frontends/react/package-lock.json carries caniuse-lite (CC-BY-4.0, dev-only via autoprefixer/browserslist), which THIRD-PARTY-NOTICES.md does not list, though CLAUDE.md §11 asks for an entry for each non-permissive dependency (harm: none, by hmdnah)
 - 2026-12-10 disc:7 row T-038 road_designer/road_design.py:265 — devers_at_pk assumes a ClothoidSegment has a neighbour on both sides (true for the axe grammar, §18.1), but a LandXML alignment (§19.1, PR #54) may end or start with a <Spiral>: one ending with a Spiral raises IndexError at segs[i + 1] (build_design crashes at the last station), one starting with a Spiral silently reads segs[-1], the last element, as its predecessor; reproduced by a reviewer probe (Line+Spiral INF->200 ccw, devers_at_pk at PK 130) on PR #54 head 2220577; §19.1 does not say whether such a Spiral is a parse error, as §18.1 makes a first/last/adjacent K (harm: user, by hmdnah)
-- 2026-12-11 disc:8 open road_designer/chaussee.py:50 — A non-positive duree_vie (the SPA posts 0 when the field is cleared) or pl_jour is not rejected: N = 0 picks TC1, the weakest structure, silently; §21.2 should make it a ValueError naming the field (found by hmdnah reading PR #68) (harm: user, by brahim)
+- 2026-12-11 disc:8 row T-045 road_designer/chaussee.py:50 — A non-positive duree_vie (the SPA posts 0 when the field is cleared) or pl_jour is not rejected: N = 0 picks TC1, the weakest structure, silently; §21.2 should make it a ValueError naming the field (found by hmdnah reading PR #68) (harm: user, by brahim)
 
 ## Parked
 

@@ -544,14 +544,15 @@
    "harm": "user",
    "id": "disc:8",
    "main": "c21223abfea08f3e5cef1193d78bd004972c3f6f",
-   "status": "open",
+   "row": "T-045",
+   "status": "row",
    "text": "A non-positive duree_vie (the SPA posts 0 when the field is cleared) or pl_jour is not rejected: N = 0 picks TC1, the weakest structure, silently; §21.2 should make it a ValueError naming the field (found by hmdnah reading PR #68)",
    "where": "road_designer/chaussee.py:50"
   }
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 45,
+ "next_id": 46,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1739,6 +1740,31 @@
     "verify": "bash scripts/verify.sh"
    },
    "status": "done"
+  },
+  "T-045": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "done_when": [
+     "road_designer/chaussee.py raises, through build_design, a ValueError naming the field and its accepted range for pl_jour < 0, duree_vie not an integer ≥ 1 and taux_croissance ≤ −1, only when the structure is designed (pl_jour or classe_trafic set); tests pin each case and that with neither set the same values raise nothing",
+     "backend/app/schemas.py rejects the same values with a 422 when pl_jour or classe_trafic is set, its detail plain data (type/loc/msg, § 15); a backend test pins duree_vie = 0 with pl_jour = 300",
+     "the SPA form sends a cleared pl_jour, taux_croissance or duree_vie field as unset, never 0; a vitest pins it",
+     "bash scripts/verify.sh passes"
+    ],
+    "from": "disc:8",
+    "implements": "docs/INVARIANTS.md §21.2, §15, §16.1",
+    "machine": "box",
+    "milestone": "M-roaddesigner-08",
+    "outcome": "with a structure designed, pl_jour < 0, duree_vie not an integer ≥ 1 or taux_croissance ≤ −1 is a ValueError from build_design and a 422 from the backend, each naming the field and its range, and the SPA never posts 0 for a cleared field",
+    "risk": "normal",
+    "title": "build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
   }
  },
  "schema": 1
