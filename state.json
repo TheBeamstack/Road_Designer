@@ -1618,7 +1618,7 @@
    "blockers": [],
    "branch": "task/T-041-the-cli-the-backend-and-the-spa-form-acc",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 63,
    "spec": {
     "area": "frontend",
     "depends_on": "T-039",
@@ -1638,7 +1638,7 @@
     "title": "The CLI, the backend and the SPA form accept the nine presets",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   }
  },
  "schema": 1
