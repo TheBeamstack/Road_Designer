@@ -159,6 +159,16 @@
    "opened": "2026-12-11T01:36Z",
    "scope": "item",
    "title": "T-040 done-when 1 corrected by the steward: the § 18 warnings name no category and stay unchanged, so PR #62's diff meets it as it stands"
+  },
+  "B-20261211-03": {
+   "by": "hmdnah",
+   "cleared": "-",
+   "item": "PR#69",
+   "key": "m09-vertical-overlap",
+   "need": "steward: brahim to make §22.2 cut overlapping vertical curves the way VerticalAlignment.get_z resolves them (earlier curve holds to its end) and pin IFC heights between segment starts in §22.3, in both CLAUDE.md and docs/INVARIANTS.md, on PR #69",
+   "opened": "2026-12-11T09:20Z",
+   "scope": "item",
+   "title": "PR #69 §22.2 cuts overlapping vertical curves against get_z precedence"
   }
  },
  "decisions": {
