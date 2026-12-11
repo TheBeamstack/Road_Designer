@@ -12,6 +12,7 @@ import numpy as np
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.math import Vec2
 
+from .chaussee import chaussee_label
 from .config import custom_label, edition_label
 from .cross_section import devers_diagram, devers_label, devers_pct
 from .geometry_engine import compute_normal, cutting_line_points
@@ -998,6 +999,15 @@ def _draw_one_pt(lay, design: "RoadDesign", sec, page_index: int, n_total: int):
             label, height=1.6, dxfattribs={"layer": "PT_TEXT"},
         ).set_placement(Vec2(bx, by - 2.0),
                         align=TextEntityAlignment.MIDDLE_CENTER)
+
+    # ── Chaussée structure (§ 21.3), mirroring the scale legend on the left
+    if design.chaussee is not None:
+        lay.add_text(
+            chaussee_label(design.chaussee), height=2.0, dxfattribs={"layer": "PT_TEXT"},
+        ).set_placement(
+            Vec2(margin + 2, margin + footer_h + 2),
+            align=TextEntityAlignment.LEFT,
+        )
 
     # ── Scale legend
     lay.add_text(

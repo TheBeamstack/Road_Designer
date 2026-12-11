@@ -6,7 +6,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
-from .config import CHAUSSEE_TABLE, PLATEFORME_CLASSES, TRAFFIC_CLASSES, DesignConfig
+from .config import (
+    CHAUSSEE_EDITION, CHAUSSEE_TABLE, PLATEFORME_CLASSES, TO_CONFIRM, TRAFFIC_CLASSES, DesignConfig,
+)
 
 
 @dataclass
@@ -73,3 +75,18 @@ def chaussee_warnings(cfg: DesignConfig) -> List[str]:
     if cfg.pl_jour is None and cfg.classe_trafic is None:
         return []
     return _resolve(cfg)[2]
+
+
+def chaussee_label(structure: PavementStructure) -> str:
+    """``Chaussée TC4 / P2 : 6 EB + 12 GBB + 25 GNB (43 cm)`` (§ 21.3)."""
+    layers = " + ".join(f"{e} {m}" for m, e in structure.layers)
+    return (f"Chaussée {structure.classe_trafic} / {structure.classe_plateforme} : "
+            f"{layers} ({structure.total_cm} cm)")
+
+
+def chaussee_edition_label() -> str:
+    """The catalogue edition printed on outputs; never the bare TO_CONFIRM marker (§ 21.1)."""
+    edition = CHAUSSEE_EDITION.strip()
+    if not edition or TO_CONFIRM in edition:
+        return "Catalogue chaussées — édition non confirmée"
+    return edition

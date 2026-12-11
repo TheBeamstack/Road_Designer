@@ -44,6 +44,7 @@ import matplotlib.patheffects as pe
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch, Polygon as MplPolygon, Rectangle
 
+from .chaussee import chaussee_edition_label, chaussee_label
 from .config import custom_label, edition_label, preset_label
 from .cross_section import devers_diagram, devers_label, devers_pct
 
@@ -283,6 +284,9 @@ def _cover_page(pdf: PdfPages, design: "RoadDesign", title: str,
                                             cfg.pdf_pt_v_scale,
                                             default="auto (1:1)")),
     ]
+    if design.chaussee is not None:   # § 21.3: the label over the edition, in one row
+        info_rows.append(("Chaussée",
+                          f"{chaussee_label(design.chaussee)}\n{chaussee_edition_label()}"))
     row_top = info_y + info_h - 0.045
     row_step = (info_h - 0.050) / max(len(info_rows), 1)
     for k, (lbl, val) in enumerate(info_rows):
@@ -291,7 +295,7 @@ def _cover_page(pdf: PdfPages, design: "RoadDesign", title: str,
                 fontsize=FS_ROW, family="sans-serif",
                 color="#5A5A5A", va="center")
         ax.text(BOX_LEFT + (BOX_RIGHT - BOX_LEFT) * 0.42, y, val,
-                fontsize=FS_ROW, family="monospace",
+                fontsize=FS_ROW - 2 if "\n" in val else FS_ROW, family="monospace",
                 color="#1C1C1C", va="center", fontweight="bold")
         # subtle divider
         if k < len(info_rows) - 1:
@@ -1283,6 +1287,9 @@ def _render_pt_page(pdf: PdfPages, design: "RoadDesign", sec,
              fontsize=9, ha="center", color="#5A5A5A")
     fig.text(0.5, 0.850, devers_label(sec.devers),
              fontsize=9, ha="center", color="#5A5A5A")
+    if design.chaussee is not None:
+        fig.text(0.5, 0.830, chaussee_label(design.chaussee),
+                 fontsize=9, ha="center", color="#5A5A5A")
 
     # Footer with areas + scales
     fig.text(0.5, 0.06,

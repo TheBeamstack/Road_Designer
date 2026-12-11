@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Union
 import io
 import pandas as pd
 
+from .chaussee import chaussee_edition_label
 from .config import custom_label, edition_label
 from .road_design import devers_at_pk
 
@@ -139,6 +140,34 @@ def _write_book(design: "RoadDesign", target: Union[Path, io.BytesIO]) -> None:
             for k, msg in enumerate(design.tangent_warnings, start=2):
                 ws2.cell(row=k, column=1, value=msg)
             ws2.column_dimensions["A"].width = 80
+
+        if design.chaussee is not None:
+            _write_chaussee_sheet(xl.book.create_sheet("Structure de chaussée"), design)
+
+
+def _write_chaussee_sheet(ws, design: "RoadDesign") -> None:
+    """One row per layer, the total, the classes, the traffic data and the edition (§ 21.3)."""
+    s, cfg = design.chaussee, design.cfg
+    rows = [("Couche", "Matériau", "Épaisseur (cm)")]
+    rows += [(k, m, e) for k, (m, e) in enumerate(s.layers, start=1)]
+    rows += [
+        ("Total", None, s.total_cm),
+        (),
+        ("Classe de trafic", s.classe_trafic),
+        ("Classe de plateforme", s.classe_plateforme),
+        ("pl_jour (PL/j)", "—" if cfg.pl_jour is None else cfg.pl_jour),
+        ("taux_croissance", cfg.taux_croissance),
+        ("duree_vie (ans)", cfg.duree_vie),
+        ("N (PL cumulés)", "—" if s.trafic_cumule is None else round(s.trafic_cumule)),
+        ("Édition", chaussee_edition_label()),
+    ]
+    for r, row in enumerate(rows, start=1):
+        for c, v in enumerate(row, start=1):
+            if v is not None:
+                ws.cell(row=r, column=c, value=v)
+    ws.column_dimensions["A"].width = 24
+    ws.column_dimensions["B"].width = 44
+    ws.column_dimensions["C"].width = 16
 
 
 def write_csv(design: "RoadDesign", out_path: Union[str, Path]) -> Path:
