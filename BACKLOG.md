@@ -45,6 +45,7 @@
 | T-039 | done | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
 | T-040 | done | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
 | T-041 | done | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
+| T-042 | ready | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -548,6 +549,20 @@
 - verify: bash scripts/verify.sh
 - depends-on: T-039 · area: frontend · machine: box · risk: normal
 - milestone: M-roaddesigner-07
+
+### T-042 — config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme
+- outcome: pavement_structure(cfg) returns the §21.1 catalogue's structure for the §21.2 traffic and plateforme classes, build_design sets it as design.chaussee, and with neither pl_jour nor classe_trafic set no output changes
+- implements: docs/INVARIANTS.md §21.1, §21.2, §21.3, §6, §3, §5
+- done-when: road_designer/config.py gains CHAUSSEE_EDITION, TRAFFIC_CLASSES (TC1–TC6 from 0, 0.3, 1, 3, 6 and 12 million PL) and CHAUSSEE_TABLE with the 24 structures of the §21.1 table as (matériau, épaisseur en cm) layers top-down, each entry a value and a source in REFT_TABLE's shape, the edition and every source TO-CONFIRM
+- done-when: DesignConfig gains pl_jour, taux_croissance (0.04), duree_vie (20), classe_trafic and classe_plateforme, pl_jour and both classes defaulting to None
+- done-when: road_designer/chaussee.py pavement_structure(cfg) returns None with neither pl_jour nor classe_trafic set, else a PavementStructure (classe_trafic, classe_plateforme, trafic_cumule, layers, total_cm) with N and the computed class of §21.2, τ = 0 included; build_design sets it as design.chaussee
+- done-when: once a structure is designed, a missing or unknown classe_plateforme or an unknown classe_trafic is a ValueError from build_design naming the field and its accepted values; a given classe_trafic differing from the class computed from pl_jour adds one warning to design.tangent_warnings, e.g. Classe de trafic imposée TC3, calculée TC4 (300 PL/j, 4 %, 20 ans)
+- done-when: tests pin pl_jour = 300 and P2 with the defaults to TC4 and 6 EB + 12 GBB + 25 GNB (43 cm), every §21.1 table value, the τ = 0 case, the warning, each ValueError, and that with neither field set the samples' sections, cubatures and warnings are unchanged
+- done-when: §3 and §5 of CLAUDE.md and docs/INVARIANTS.md list road_designer/chaussee.py
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-08
 
 ## Discovered
 
