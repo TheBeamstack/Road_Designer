@@ -1638,7 +1638,7 @@
     "title": "The CLI, the backend and the SPA form accept the nine presets",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   }
  },
  "schema": 1

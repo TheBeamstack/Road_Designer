@@ -44,7 +44,7 @@
 | T-038 | done | A LandXML spiral first, last or next to another spiral builds, its dévers taken from its own end curvatures | backend | box | normal | — |
 | T-039 | done | config.py carries the ICTAAL and ARP tables and their six presets beside REFT | backend | box | normal | — |
 | T-040 | done | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
-| T-041 | review | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
+| T-041 | done | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
