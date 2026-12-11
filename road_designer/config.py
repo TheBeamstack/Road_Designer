@@ -79,7 +79,7 @@ class DesignConfig:
 
     # ── REFT category & speed ────────────────────────────────────────────
     design_speed: float = 90.0           # km/h
-    road_category: str = "CAT_1"         # "CAT_1" | "CAT_2" | "CAT_3"
+    road_category: str = "CAT_1"         # any of PRESET_NAMES (§ 20.1)
 
     # ── Horizontal alignment ─────────────────────────────────────────────
     road_width: float = 7.0              # total carriageway width [m]
@@ -256,8 +256,75 @@ def reft_custom_label(count: int) -> str:
     return f"Valeurs hors REFT : {count}" if count > 0 else ""
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# ICTAAL and ARP presets (INVARIANTS § 20.1), in REFT_TABLE's shape. Every edition,
+# source and value is a TO-CONFIRM placeholder recalled from the ICTAAL (Cerema, 2015)
+# and the ARP (SETRA, 1994), not a checked citation. clothoid_l_min is
+# 6 · r_plan_min^0.4 rounded; min_tangent_length and min_straight_tangent, which
+# neither document sets, are the REFT category's of the nearest design_speed.
+# ─────────────────────────────────────────────────────────────────────────────
+
+ICTAAL_EDITION: str = TO_CONFIRM
+ARP_EDITION: str = TO_CONFIRM
+
+ICTAAL_TABLE: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "ICTAAL_L1": _figures(design_speed=130.0, r_summit=12500.0, r_sag=4200.0, max_pente=5.0,
+                          min_tangent_length=120.0, min_straight_tangent=50.0, r_plan_min=600.0,
+                          clothoid_l_min=78.0, devers_max=0.07, r_devers_min=1000.0,
+                          r_non_deverse=1500.0, d_arret=260.0, h_oeil=1.00, h_obstacle=0.15),
+    "ICTAAL_L2": _figures(design_speed=110.0, r_summit=6000.0, r_sag=3000.0, max_pente=6.0,
+                          min_tangent_length=120.0, min_straight_tangent=50.0, r_plan_min=400.0,
+                          clothoid_l_min=66.0, devers_max=0.07, r_devers_min=650.0,
+                          r_non_deverse=1000.0, d_arret=190.0, h_oeil=1.00, h_obstacle=0.15),
+}
+
+ARP_TABLE: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "ARP_R60": _figures(design_speed=60.0, r_summit=1500.0, r_sag=1500.0, max_pente=7.0,
+                        min_tangent_length=80.0, min_straight_tangent=30.0, r_plan_min=120.0,
+                        clothoid_l_min=41.0, devers_max=0.07, r_devers_min=450.0,
+                        r_non_deverse=600.0, d_arret=70.0, h_oeil=1.00, h_obstacle=0.15),
+    "ARP_R80": _figures(design_speed=80.0, r_summit=3000.0, r_sag=2200.0, max_pente=6.0,
+                        min_tangent_length=100.0, min_straight_tangent=50.0, r_plan_min=240.0,
+                        clothoid_l_min=54.0, devers_max=0.07, r_devers_min=650.0,
+                        r_non_deverse=900.0, d_arret=105.0, h_oeil=1.00, h_obstacle=0.15),
+    "ARP_T80": _figures(design_speed=80.0, r_summit=4500.0, r_sag=2200.0, max_pente=6.0,
+                        min_tangent_length=100.0, min_straight_tangent=50.0, r_plan_min=240.0,
+                        clothoid_l_min=54.0, devers_max=0.07, r_devers_min=650.0,
+                        r_non_deverse=900.0, d_arret=105.0, h_oeil=1.00, h_obstacle=0.15),
+    "ARP_T100": _figures(design_speed=100.0, r_summit=10000.0, r_sag=3000.0, max_pente=5.0,
+                         min_tangent_length=120.0, min_straight_tangent=50.0, r_plan_min=425.0,
+                         clothoid_l_min=68.0, devers_max=0.07, r_devers_min=900.0,
+                         r_non_deverse=1300.0, d_arret=160.0, h_oeil=1.00, h_obstacle=0.15),
+}
+
+# Standard → its table; the one place a preset name is resolved to its standard.
+_STANDARD_TABLES: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
+    "REFT": REFT_TABLE,
+    "ICTAAL": ICTAAL_TABLE,
+    "ARP": ARP_TABLE,
+}
+PRESET_NAMES: Tuple[str, ...] = tuple(n for t in _STANDARD_TABLES.values() for n in t)
+
+
+def standard_of(category: str) -> str:
+    """The standard of a preset name: ``REFT``, ``ICTAAL`` or ``ARP`` (§ 20.1)."""
+    for standard, table in _STANDARD_TABLES.items():
+        if category in table:
+            return standard
+    raise ValueError(f"Unknown preset '{category}'. Choose from {list(PRESET_NAMES)}.")
+
+
+def preset_label(category: str) -> str:
+    """``REFT CAT_1``, ``ICTAAL L1``, ``ARP R80``, … (§ 20.1)."""
+    standard = standard_of(category)
+    if standard == "REFT":
+        return f"REFT {category}"
+    return f"{standard} {category[len(standard) + 1:]}"
+
+
 def _preset_from_table(category: str) -> DesignConfig:
-    figures = {name: fig["value"] for name, fig in REFT_TABLE[category].items()}
+    table = _STANDARD_TABLES[standard_of(category)]
+    figures = {name: fig["value"] for name, fig in table[category].items()}
     return DesignConfig(road_category=category, **figures)
 
 
@@ -267,16 +334,6 @@ REFT_CAT_3: DesignConfig = _preset_from_table("CAT_3")
 
 
 def get_preset(name: str) -> DesignConfig:
-    """Lookup a REFT preset by name. Used by the Streamlit UI sidebar."""
-    presets = {
-        "CAT_1": REFT_CAT_1,
-        "CAT_2": REFT_CAT_2,
-        "CAT_3": REFT_CAT_3,
-    }
-    if name not in presets:
-        raise ValueError(
-            f"Unknown REFT preset '{name}'. Choose from {list(presets)}."
-        )
-    # Return a copy so the caller can mutate freely
-    from copy import deepcopy
-    return deepcopy(presets[name])
+    """A fresh copy of any of the nine presets (§ 17.1, § 20.1)."""
+    standard_of(name)  # raises ValueError listing the nine
+    return _preset_from_table(name)
