@@ -1354,7 +1354,8 @@ free viewer opens. Labels stay French (§ 11); settings go in `config.py` (§ 6)
 - A test reads the file back with a regular-expression STEP reader and pins, on `samples/` and on
   `sample_axe_clothoide.txt`: every `#n` reference resolves; every written X and Y is below `10⁴` in absolute value;
   the horizontal `SegmentLength`s sum to `end_pk − pk0` within 1 mm; each vertical `StartHeight` is
-  `v_align.get_z(pk0 + StartDistAlong)` within 1 mm, and so is the height each vertical segment gives at its
+  `v_align.get_z(pk0 + StartDistAlong)` within 1 mm, except at an overlap's cut, where `get_z` gives the earlier
+  curve and `StartHeight` the later parabola (§ 22.2), and so is the height each vertical segment gives at its
   midpoint, on a fixture whose REFT floor makes two curves overlap.
 - Which free viewers draw an `IfcAlignment` is the owner's check (`docs/MILESTONES.toml`): the chaussée's face set
   shows in any viewer that reads IFC 4.3.
