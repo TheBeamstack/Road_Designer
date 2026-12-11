@@ -4,11 +4,11 @@ next: builder (box) — T-044
 
 ## Claims
 
-- T-043 zayd on task/T-043-the-xlsx-both-pdf-covers-and-every-profi
+none
 
 ## Review
 
-none
+- T-043 PR #67 by zayd — reviewer (box): PR #67
 
 ## Awaiting approval (R93)
 

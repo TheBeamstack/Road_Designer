@@ -1672,7 +1672,7 @@
    "blockers": [],
    "branch": "task/T-043-the-xlsx-both-pdf-covers-and-every-profi",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 67,
    "spec": {
     "area": "backend",
     "depends_on": "T-042",
@@ -1692,7 +1692,7 @@
     "title": "The XLSX, both PDF covers and every profil en travers name the chaussée structure",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-044": {
    "approved": "",

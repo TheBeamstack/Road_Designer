@@ -46,7 +46,7 @@
 | T-040 | done | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
 | T-041 | done | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
 | T-042 | done | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
-| T-043 | claimed | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
+| T-043 | review | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
 | T-044 | ready | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
