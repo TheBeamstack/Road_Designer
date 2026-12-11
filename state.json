@@ -527,6 +527,16 @@
    "status": "row",
    "text": "devers_at_pk assumes a ClothoidSegment has a neighbour on both sides (true for the axe grammar, §18.1), but a LandXML alignment (§19.1, PR #54) may end or start with a <Spiral>: one ending with a Spiral raises IndexError at segs[i + 1] (build_design crashes at the last station), one starting with a Spiral silently reads segs[-1], the last element, as its predecessor; reproduced by a reviewer probe (Line+Spiral INF->200 ccw, devers_at_pk at PK 130) on PR #54 head 2220577; §19.1 does not say whether such a Spiral is a parse error, as §18.1 makes a first/last/adjacent K",
    "where": "road_designer/road_design.py:265"
+  },
+  {
+   "at": "2026-12-11T09:08Z",
+   "by": "brahim",
+   "harm": "user",
+   "id": "disc:8",
+   "main": "c21223abfea08f3e5cef1193d78bd004972c3f6f",
+   "status": "open",
+   "text": "A non-positive duree_vie (the SPA posts 0 when the field is cleared) or pl_jour is not rejected: N = 0 picks TC1, the weakest structure, silently; §21.2 should make it a ValueError naming the field (found by hmdnah reading PR #68)",
+   "where": "road_designer/chaussee.py:50"
   }
  ],
  "lane": "Road_Designer",
