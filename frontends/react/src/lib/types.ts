@@ -2,7 +2,17 @@
 // and the backend are separate deployables; see CLAUDE.md's three-surface
 // architecture section).
 
-export type RoadCategory = "CAT_1" | "CAT_2" | "CAT_3";
+import presetTable from "./presets.json";
+
+// The nine presets of road_designer/config.py's PRESET_NAMES, in order (INVARIANTS § 20.1).
+export const ROAD_CATEGORIES = [
+  "CAT_1", "CAT_2", "CAT_3",
+  "ICTAAL_L1", "ICTAAL_L2",
+  "ARP_R60", "ARP_R80", "ARP_T80", "ARP_T100",
+] as const;
+export type RoadCategory = (typeof ROAD_CATEGORIES)[number];
+export const STANDARDS = ["REFT", "ICTAAL", "ARP"] as const;
+export type Standard = (typeof STANDARDS)[number];
 export type ClothoidMode = "file" | "compute";
 
 export interface TypicalSectionIn {
@@ -119,12 +129,10 @@ export interface PreviewPayload {
   };
 }
 
-// REFT presets — mirrors road_designer/config.py's REFT_CAT_1/2/3 defaults,
-// used only to prefill the form; the backend re-derives the authoritative
-// preset via get_preset(road_category) and only applies the fields the user
-// actually touched (see DesignConfigIn.to_design_config in schemas.py).
-export const REFT_PRESETS: Record<RoadCategory, {
-  label: string;
+// Presets — mirror road_designer/config.py's get_preset(), used only to prefill the form;
+// the backend re-derives the authoritative preset via get_preset(road_category).
+// tests/test_spa_presets.py keeps presets.json equal to the engine.
+export interface Preset {
   r_summit: number;
   r_sag: number;
   max_radius: number;
@@ -139,32 +147,21 @@ export const REFT_PRESETS: Record<RoadCategory, {
   d_arret: number;
   h_oeil: number;
   h_obstacle: number;
-}> = {
-  CAT_1: {
-    label: "CAT 1 — 80-100 km/h",
-    r_summit: 3000, r_sag: 1500, max_radius: 6000,
-    max_pente: 6, min_tangent_length: 120, min_straight_tangent: 50, r_plan_min: 425,
-    clothoid_l_min: 68, devers_max: 0.07, r_devers_min: 900, r_non_deverse: 1300,
-    d_arret: 130, h_oeil: 1.0, h_obstacle: 0.15,
-  },
-  CAT_2: {
-    label: "CAT 2 — 60-80 km/h",
-    r_summit: 1500, r_sag: 1000, max_radius: 6000,
-    max_pente: 7, min_tangent_length: 100, min_straight_tangent: 50, r_plan_min: 240,
-    clothoid_l_min: 54, devers_max: 0.07, r_devers_min: 650, r_non_deverse: 900,
-    d_arret: 85, h_oeil: 1.0, h_obstacle: 0.15,
-  },
-  CAT_3: {
-    label: "CAT 3 — 40-60 km/h",
-    r_summit: 750, r_sag: 500, max_radius: 6000,
-    max_pente: 8, min_tangent_length: 80, min_straight_tangent: 30, r_plan_min: 120,
-    clothoid_l_min: 41, devers_max: 0.07, r_devers_min: 450, r_non_deverse: 600,
-    d_arret: 50, h_oeil: 1.0, h_obstacle: 0.15,
-  },
-};
+}
+
+const TABLE: Record<Standard, Record<string, Preset>> = presetTable;
+
+/** Each standard's presets, in the engine's order (§ 20.3 groups the select by standard). */
+export const PRESET_GROUPS = Object.fromEntries(
+  STANDARDS.map((s) => [s, Object.keys(TABLE[s]) as RoadCategory[]]),
+) as Record<Standard, RoadCategory[]>;
+
+export const PRESETS = Object.fromEntries(
+  STANDARDS.flatMap((s) => Object.entries(TABLE[s])),
+) as Record<RoadCategory, Preset>;
 
 export function defaultDesignConfig(): DesignConfigIn {
-  const p = REFT_PRESETS.CAT_1;
+  const p = PRESETS.CAT_1;
   return {
     road_category: "CAT_1",
     road_width: 7.0,

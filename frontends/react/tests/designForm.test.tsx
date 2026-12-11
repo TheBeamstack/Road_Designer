@@ -7,7 +7,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DesignForm, type DesignFormSubmitPayload } from "../src/components/DesignForm";
 import { LangProvider } from "../src/i18n";
 import { translate, type Lang } from "../src/i18n/lang";
-import { REFT_PRESETS, defaultDesignConfig } from "../src/lib/types";
+import {
+  PRESETS,
+  PRESET_GROUPS,
+  ROAD_CATEGORIES,
+  STANDARDS,
+  defaultDesignConfig,
+} from "../src/lib/types";
 
 vi.mock("@/lib/api", () => ({
   ApiError: class ApiError extends Error {},
@@ -106,7 +112,7 @@ describe("§17.4 the form exposes r_plan_min and follows the category preset", (
     const rPlan = () => byLabel<HTMLInputElement>("form.rPlanMin.label");
     const category = byLabel<HTMLSelectElement>("form.category.label");
 
-    expect(Number(rPlan().value)).toBe(REFT_PRESETS.CAT_1.r_plan_min);
+    expect(Number(rPlan().value)).toBe(PRESETS.CAT_1.r_plan_min);
 
     const setInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
     await act(async () => {
@@ -120,7 +126,7 @@ describe("§17.4 the form exposes r_plan_min and follows the category preset", (
         category.value = cat;
         category.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      expect(Number(rPlan().value)).toBe(REFT_PRESETS[cat].r_plan_min);
+      expect(Number(rPlan().value)).toBe(PRESETS[cat].r_plan_min);
     }
 
     await act(async () => root.unmount());
@@ -128,16 +134,16 @@ describe("§17.4 the form exposes r_plan_min and follows the category preset", (
   });
 
   it("mirrors config.py's §18 presets", () => {
-    const presets = [REFT_PRESETS.CAT_1, REFT_PRESETS.CAT_2, REFT_PRESETS.CAT_3];
+    const presets = [PRESETS.CAT_1, PRESETS.CAT_2, PRESETS.CAT_3];
     expect(presets.map((p) => [p.clothoid_l_min, p.devers_max, p.r_devers_min, p.r_non_deverse]))
       .toEqual([[68, 0.07, 900, 1300], [54, 0.07, 650, 900], [41, 0.07, 450, 600]]);
     expect(defaultDesignConfig().clothoid_mode).toBe("file");
   });
 
   it("mirrors config.py's r_plan_min presets", () => {
-    expect([REFT_PRESETS.CAT_1, REFT_PRESETS.CAT_2, REFT_PRESETS.CAT_3].map((p) => p.r_plan_min))
+    expect([PRESETS.CAT_1, PRESETS.CAT_2, PRESETS.CAT_3].map((p) => p.r_plan_min))
       .toEqual([425, 240, 120]);
-    expect(defaultDesignConfig().r_plan_min).toBe(REFT_PRESETS.CAT_1.r_plan_min);
+    expect(defaultDesignConfig().r_plan_min).toBe(PRESETS.CAT_1.r_plan_min);
   });
 });
 
@@ -195,7 +201,7 @@ describe("§18.4 the form exposes clothoid_mode and the four §18 figures", () =
     await goTo(2);
     for (const cat of ["CAT_1", "CAT_2", "CAT_3"] as const) {
       await choose("form.category.label", cat);
-      const p = REFT_PRESETS[cat];
+      const p = PRESETS[cat];
       expect(shown()).toEqual({
         mode: "file", l: p.clothoid_l_min, dPct: Math.round(p.devers_max * 1e4) / 100,
         rdm: p.r_devers_min, rnd: p.r_non_deverse,
@@ -230,7 +236,7 @@ describe("§19.3 the form exposes the three sight-distance figures and accepts a
   afterEach(() => vi.unstubAllGlobals());
 
   it("mirrors config.py's §19 presets", () => {
-    const presets = [REFT_PRESETS.CAT_1, REFT_PRESETS.CAT_2, REFT_PRESETS.CAT_3];
+    const presets = [PRESETS.CAT_1, PRESETS.CAT_2, PRESETS.CAT_3];
     expect(presets.map((p) => [p.d_arret, p.h_oeil, p.h_obstacle]))
       .toEqual([[130, 1.0, 0.15], [85, 1.0, 0.15], [50, 1.0, 0.15]]);
     const d = defaultDesignConfig();
@@ -297,7 +303,7 @@ describe("§19.3 the form exposes the three sight-distance figures and accepts a
         select.value = cat;
         select.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      const p = REFT_PRESETS[cat];
+      const p = PRESETS[cat];
       expect(shown()).toEqual([p.d_arret, p.h_oeil, p.h_obstacle]);
     }
     await type("form.dArret.label", "160");
@@ -327,5 +333,105 @@ describe("§19.3 the form exposes the three sight-distance figures and accepts a
     expect((body.get("axe") as File).name).toBe("trace.xml");
     const sent = JSON.parse(body.get("config") as string);
     expect([sent.d_arret, sent.h_oeil, sent.h_obstacle]).toEqual([160, 1.1, 0.35]);
+  });
+});
+
+describe("§20.3 the category select lists the nine presets grouped by standard", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps PRESETS keyed by the nine categories, grouped in the engine's order", () => {
+    expect(Object.keys(PRESETS)).toEqual([...ROAD_CATEGORIES]);
+    expect(STANDARDS.flatMap((s) => PRESET_GROUPS[s])).toEqual([...ROAD_CATEGORIES]);
+  });
+
+  it.each(["en", "fr"] as const)("prefills every figure from ICTAAL_L1 and ARP_R80 and posts road_category (%s)", async (lang) => {
+    vi.stubGlobal("navigator", { ...navigator, language: lang === "fr" ? "fr-FR" : "en-US" });
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const onSubmit = vi.fn<(p: DesignFormSubmitPayload) => void>();
+    await act(async () => {
+      root.render(
+        <LangProvider>
+          <DesignForm onSubmit={onSubmit} submitting={false} />
+        </LangProvider>,
+      );
+    });
+    const goTo = async (n: number) => {
+      const btn = container.querySelectorAll("ol button")[n - 1] as HTMLButtonElement;
+      await act(async () => btn.click());
+    };
+    const byLabel = <T extends HTMLElement>(key: Parameters<typeof translate>[1]) => {
+      const text = translate(lang, key);
+      expect(text).not.toBe(key);
+      const label = [...container.querySelectorAll("label")].find((l) =>
+        l.textContent?.startsWith(text),
+      )!;
+      return document.getElementById(label.htmlFor) as T;
+    };
+    const num = (key: Parameters<typeof translate>[1]) => Number(byLabel<HTMLInputElement>(key).value);
+    const shown = () => ({
+      r_summit: num("form.rSummit.label"),
+      r_sag: num("form.rSag.label"),
+      max_radius: num("form.maxRadius.label"),
+      max_pente: num("form.maxPente.label"),
+      min_tangent_length: num("form.minTangent.label"),
+      min_straight_tangent: num("form.minStraight.label"),
+      r_plan_min: num("form.rPlanMin.label"),
+      clothoid_l_min: num("form.clothoidLMin.label"),
+      devers_max: num("form.deversMax.label") / 100,
+      r_devers_min: num("form.rDeversMin.label"),
+      r_non_deverse: num("form.rNonDeverse.label"),
+      d_arret: num("form.dArret.label"),
+      h_oeil: num("form.hOeil.label"),
+      h_obstacle: num("form.hObstacle.label"),
+    });
+
+    await goTo(2);
+    const select = byLabel<HTMLSelectElement>("form.category.label");
+    const groups = [...select.querySelectorAll("optgroup")];
+    expect(groups.map((g) => g.label)).toEqual(
+      STANDARDS.map((s) => translate(lang, `form.category.group.${s}` as const)),
+    );
+    expect(groups.map((g) => [...g.querySelectorAll("option")].map((o) => o.value)))
+      .toEqual(STANDARDS.map((s) => PRESET_GROUPS[s]));
+    for (const o of select.querySelectorAll("option")) {
+      const key = `form.category.${o.value}` as Parameters<typeof translate>[1];
+      expect(o.textContent).toBe(translate(lang, key));
+      expect(o.textContent).not.toBe(key);
+    }
+
+    for (const cat of ["ICTAAL_L1", "ARP_R80"] as const) {
+      await act(async () => {
+        select.value = cat;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(shown()).toEqual(PRESETS[cat]);
+    }
+
+    await goTo(4);
+    const company = byLabel<HTMLInputElement>("form.company.label");
+    const setInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      setInput.call(company, "BET Test");
+      company.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const generate = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    await act(async () => generate.click());
+    await act(async () => root.unmount());
+    container.remove();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const payload = onSubmit.mock.calls[0][0];
+    expect(payload.config.road_category).toBe("ARP_R80");
+
+    const api = await vi.importActual<typeof import("../src/lib/api")>("../src/lib/api");
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      new Response(JSON.stringify({ job_id: "j", status: "queued" }), { status: 202 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await api.createDesign(payload);
+    const sent = JSON.parse((fetchMock.mock.calls[0][1].body as FormData).get("config") as string);
+    expect(sent.road_category).toBe("ARP_R80");
+    expect(sent.r_summit).toBe(PRESETS.ARP_R80.r_summit);
   });
 });

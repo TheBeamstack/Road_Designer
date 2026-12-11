@@ -9,19 +9,19 @@ REFT_CAT_1 config.
 Usage
 -----
     python main.py [--axe AXE.txt] [--terrain TERRAIN.csv] [--out OUTDIR]
-                   [--category CAT_1|CAT_2|CAT_3]
+                   [--category CAT_1|…|ARP_T100]   (any of the nine presets)
 """
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-from road_designer.config import get_preset
+from road_designer.config import PRESET_NAMES, get_preset
 from road_designer.road_design import build_design
 from road_designer.samples_api import sample_axe_path, sample_terrain_path
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Road Designer V 1.0 — CLI")
     parser.add_argument("--axe", default=None,
                         help="Path to the axe file "
@@ -32,8 +32,8 @@ def main():
     parser.add_argument("--out", default="output",
                         help="Output directory")
     parser.add_argument("--category", default="CAT_1",
-                        choices=("CAT_1", "CAT_2", "CAT_3"),
-                        help="REFT road category preset")
+                        choices=PRESET_NAMES,
+                        help="Design preset: REFT, ICTAAL or ARP (INVARIANTS § 20.1)")
     parser.add_argument("--company", required=True,
                         help="Company name (mandatory — appears as the "
                              "header on every PDF page)")
@@ -41,7 +41,11 @@ def main():
                         help="Project name (cartouche)")
     parser.add_argument("--designer", default="",
                         help="Designer / engineer name (cartouche)")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     args.axe = args.axe or str(sample_axe_path())
     args.terrain = args.terrain or str(sample_terrain_path())

@@ -18,7 +18,12 @@ from pydantic import BaseModel, Field, field_validator
 
 from road_designer.config import CartoucheInfo, DesignConfig, TypicalSection, get_preset
 
-RoadCategory = Literal["CAT_1", "CAT_2", "CAT_3"]
+# The nine presets of config.PRESET_NAMES (INVARIANTS § 20.1); a test keeps the two equal.
+RoadCategory = Literal[
+    "CAT_1", "CAT_2", "CAT_3",
+    "ICTAAL_L1", "ICTAAL_L2",
+    "ARP_R60", "ARP_R80", "ARP_T80", "ARP_T100",
+]
 
 
 class TypicalSectionIn(BaseModel):
