@@ -1692,7 +1692,7 @@
     "title": "The XLSX, both PDF covers and every profil en travers name the chaussée structure",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-044": {
    "approved": "",
