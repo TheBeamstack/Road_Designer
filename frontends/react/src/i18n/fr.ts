@@ -93,6 +93,17 @@ export const fr: Record<MessageKey, string> = {
   "form.ptExtent.label": "Étendue PT ± [m] (0 = auto)",
   "form.ptExtent.hint": "Défaut = 1.5 × largeur de chaussée par côté.",
 
+  "form.chaussee.title": "Structure de chaussée",
+  "form.plJour.label": "Poids lourds par jour, sens le plus chargé (PL/j)",
+  "form.plJour.hint": "Année de mise en service. Vide, sans classe de trafic, aucune chaussée n'est dimensionnée.",
+  "form.tauxCroissance.label": "Taux de croissance du trafic [%/an]",
+  "form.dureeVie.label": "Durée de vie [ans]",
+  "form.classeTrafic.label": "Classe de trafic imposée",
+  "form.classeTrafic.hint": "Remplace la classe calculée à partir des PL/j.",
+  "form.classePlateforme.label": "Classe de plateforme",
+  "form.classePlateforme.hint": "Obligatoire dès que PL/j ou une classe de trafic est renseigné.",
+  "form.classe.none": "—",
+
   "form.layout.title": "Mise en page / PDF",
   "form.sheetLength.label": "Longueur par planche A1 [m]",
   "form.hScale.label": "Échelle H DXF",

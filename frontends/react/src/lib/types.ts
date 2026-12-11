@@ -14,6 +14,11 @@ export type RoadCategory = (typeof ROAD_CATEGORIES)[number];
 export const STANDARDS = ["REFT", "ICTAAL", "ARP"] as const;
 export type Standard = (typeof STANDARDS)[number];
 export type ClothoidMode = "file" | "compute";
+// config.py's TRAFFIC_CLASSES and PLATEFORME_CLASSES (INVARIANTS § 21.1).
+export const CLASSES_TRAFIC = ["TC1", "TC2", "TC3", "TC4", "TC5", "TC6"] as const;
+export type ClasseTrafic = (typeof CLASSES_TRAFIC)[number];
+export const CLASSES_PLATEFORME = ["P1", "P2", "P3", "P4"] as const;
+export type ClassePlateforme = (typeof CLASSES_PLATEFORME)[number];
 
 export interface TypicalSectionIn {
   crown_slope_pct: number;
@@ -72,6 +77,13 @@ export interface DesignConfigIn {
   h_obstacle: number | null;
   max_grade_change: number | null;
   vertical_band_ratio: number | null;
+
+  // Chaussée (§ 21.2); designed only when pl_jour or classe_trafic is set.
+  pl_jour: number | null;
+  taux_croissance: number; // fraction, like the engine
+  duree_vie: number;
+  classe_trafic: ClasseTrafic | null;
+  classe_plateforme: ClassePlateforme | null;
 
   h_scale: number;
   v_scale: number;
@@ -183,6 +195,11 @@ export function defaultDesignConfig(): DesignConfigIn {
     h_obstacle: p.h_obstacle,
     max_grade_change: 0.005,
     vertical_band_ratio: 0.13,
+    pl_jour: null,
+    taux_croissance: 0.04,
+    duree_vie: 20,
+    classe_trafic: null,
+    classe_plateforme: null,
     h_scale: 1.0,
     v_scale: 10.0,
     typical_section: {

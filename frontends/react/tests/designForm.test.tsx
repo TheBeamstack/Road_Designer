@@ -8,6 +8,8 @@ import { DesignForm, type DesignFormSubmitPayload } from "../src/components/Desi
 import { LangProvider } from "../src/i18n";
 import { translate, type Lang } from "../src/i18n/lang";
 import {
+  CLASSES_PLATEFORME,
+  CLASSES_TRAFIC,
   PRESETS,
   PRESET_GROUPS,
   ROAD_CATEGORIES,
@@ -433,5 +435,110 @@ describe("§20.3 the category select lists the nine presets grouped by standard"
     const sent = JSON.parse((fetchMock.mock.calls[0][1].body as FormData).get("config") as string);
     expect(sent.road_category).toBe("ARP_R80");
     expect(sent.r_summit).toBe(PRESETS.ARP_R80.r_summit);
+  });
+});
+
+describe("§21.3 the form exposes the five chaussée fields", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  type Key = Parameters<typeof translate>[1];
+  interface Ui {
+    type: (key: Key, value: string) => Promise<void>;
+    choose: (key: Key, value: string) => Promise<void>;
+    options: (key: Key) => string[];
+  }
+
+  /** Renders the form, lets `fill` act on step 3, fills the company name, returns the POSTed config. */
+  async function postedConfig(lang: Lang, fill: (ui: Ui) => Promise<void>) {
+    vi.stubGlobal("navigator", { ...navigator, language: lang === "fr" ? "fr-FR" : "en-US" });
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const onSubmit = vi.fn<(p: DesignFormSubmitPayload) => void>();
+    await act(async () => {
+      root.render(
+        <LangProvider>
+          <DesignForm onSubmit={onSubmit} submitting={false} />
+        </LangProvider>,
+      );
+    });
+    const goTo = async (n: number) => {
+      const btn = container.querySelectorAll("ol button")[n - 1] as HTMLButtonElement;
+      await act(async () => btn.click());
+    };
+    const byLabel = <T extends HTMLElement>(key: Key) => {
+      const text = translate(lang, key);
+      expect(text).not.toBe(key);
+      const label = [...container.querySelectorAll("label")].find((l) =>
+        l.textContent?.startsWith(text),
+      )!;
+      return document.getElementById(label.htmlFor) as T;
+    };
+    const setInput = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    const ui: Ui = {
+      type: async (key, value) => {
+        const input = byLabel<HTMLInputElement>(key);
+        await act(async () => {
+          setInput.call(input, value);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      },
+      choose: async (key, value) => {
+        const select = byLabel<HTMLSelectElement>(key);
+        await act(async () => {
+          select.value = value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      },
+      options: (key) =>
+        [...byLabel<HTMLSelectElement>(key).querySelectorAll("option")].map((o) => o.value),
+    };
+
+    await goTo(3);
+    await fill(ui);
+    await goTo(4);
+    await ui.type("form.company.label", "BET Test");
+    const generate = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    await act(async () => generate.click());
+    await act(async () => root.unmount());
+    container.remove();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    const api = await vi.importActual<typeof import("../src/lib/api")>("../src/lib/api");
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      new Response(JSON.stringify({ job_id: "j", status: "queued" }), { status: 202 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await api.createDesign(onSubmit.mock.calls[0][0]);
+    return JSON.parse((fetchMock.mock.calls[0][1].body as FormData).get("config") as string);
+  }
+
+  it.each(["en", "fr"] as const)("posts the five fields onto the request (%s)", async (lang) => {
+    const sent = await postedConfig(lang, async (ui) => {
+      expect(ui.options("form.classeTrafic.label")).toEqual(["", ...CLASSES_TRAFIC]);
+      expect(ui.options("form.classePlateforme.label")).toEqual(["", ...CLASSES_PLATEFORME]);
+      await ui.type("form.plJour.label", "300");
+      await ui.type("form.tauxCroissance.label", "5");
+      await ui.type("form.dureeVie.label", "15");
+      await ui.choose("form.classeTrafic.label", "TC5");
+      await ui.choose("form.classePlateforme.label", "P2");
+    });
+    expect(sent.pl_jour).toBe(300);
+    expect(sent.taux_croissance).toBeCloseTo(0.05, 12);
+    expect(sent.duree_vie).toBe(15);
+    expect([sent.classe_trafic, sent.classe_plateforme]).toEqual(["TC5", "P2"]);
+  });
+
+  it("leaves a class unset when its empty choice is picked back", async () => {
+    const sent = await postedConfig("en", async (ui) => {
+      await ui.choose("form.classeTrafic.label", "TC3");
+      await ui.choose("form.classePlateforme.label", "P4");
+      await ui.choose("form.classeTrafic.label", "");
+      await ui.choose("form.classePlateforme.label", "");
+      await ui.type("form.plJour.label", "120");
+      await ui.type("form.plJour.label", "");
+    });
+    expect([sent.pl_jour, sent.classe_trafic, sent.classe_plateforme]).toEqual([null, null, null]);
+    const d = defaultDesignConfig();
+    expect([sent.taux_croissance, sent.duree_vie]).toEqual([d.taux_croissance, d.duree_vie]);
   });
 });

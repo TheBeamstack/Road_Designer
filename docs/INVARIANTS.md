@@ -419,7 +419,7 @@ Auto-cap (in `_render_pt_page`): if the user-forced scales produce a drawing big
 
 ### Top-level entry points
 
-- **`main.py`** — `argparse` CLI: `--axe`, `--terrain`, `--out`, `--category`, `--company` (required), `--projet`, `--designer`. Defaults to bundled samples.
+- **`main.py`** — `argparse` CLI: `--axe`, `--terrain`, `--out`, `--category`, `--company` (required), `--projet`, `--designer`, `--pl-jour`, `--classe-trafic`, `--classe-plateforme` (§ 21.3). Defaults to bundled samples.
 - **`app.py`** — Streamlit UI. Sidebar groups: 1. Données d'entrée (sample / upload / synthetic) → 2. Catégorie REFT → 3. Paramètres de conception (Géométrie horizontale, Ligne rouge, Section type, Mise en page / PDF, Cartouche). Tabs: Calcul + téléchargements (4 download buttons), Tableau (st.dataframe of the XLSX), Aperçus (matplotlib previews of profile + Bruckner), Aide (rendered `docs/INPUT_FORMAT.md`). Generate button is **disabled until `company_name` is filled**.
 
 ---

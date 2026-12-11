@@ -297,3 +297,51 @@ def test_arp_r80_reaches_build_design_with_its_preset_figures(
     assert cfg.road_category == "ARP_R80"
     for name in REFT_FIGURES:
         assert getattr(cfg, name) == ARP_TABLE["ARP_R80"][name]["value"], name
+
+
+_CHAUSSEE_FIELDS = ("pl_jour", "taux_croissance", "duree_vie", "classe_trafic", "classe_plateforme")
+
+
+def test_chaussee_classes_admit_the_catalogue_classes():
+    from typing import get_args
+
+    from backend.app.schemas import ClassePlateforme, ClasseTrafic
+    from road_designer.config import PLATEFORME_CLASSES, TRAFFIC_CLASSES
+
+    assert get_args(ClasseTrafic) == tuple(TRAFFIC_CLASSES)
+    assert get_args(ClassePlateforme) == PLATEFORME_CLASSES
+
+
+def test_pl_jour_and_plateforme_reach_build_design(client, monkeypatch, axe_path, terrain_path):
+    cfg = _cfg_build_design_receives(client, monkeypatch, axe_path, terrain_path,
+                                     {"pl_jour": 300, "classe_plateforme": "P2"})
+    assert (cfg.pl_jour, cfg.classe_plateforme, cfg.classe_trafic) == (300.0, "P2", None)
+
+
+def test_omitted_chaussee_fields_take_the_engine_defaults():
+    from backend.app.schemas import DesignConfigIn
+    from road_designer.config import DesignConfig
+
+    cfg = DesignConfigIn.model_validate({"cartouche": {"company_name": "X"}}).to_design_config()
+    for name in _CHAUSSEE_FIELDS:
+        assert getattr(cfg, name) == getattr(DesignConfig(), name), name
+
+
+def test_posted_chaussee_fields_reach_the_design_config():
+    from backend.app.schemas import DesignConfigIn
+
+    posted = dict(pl_jour=450.0, taux_croissance=0.05, duree_vie=15,
+                  classe_trafic="TC5", classe_plateforme="P3")
+    cfg = DesignConfigIn.model_validate(
+        dict(cartouche=dict(company_name="X"), **posted)).to_design_config()
+    assert {name: getattr(cfg, name) for name in _CHAUSSEE_FIELDS} == posted
+
+
+@pytest.mark.parametrize("field, value", [("classe_trafic", "TC7"), ("classe_plateforme", "P5")])
+def test_unknown_chaussee_class_is_rejected(field, value):
+    from pydantic import ValidationError
+
+    from backend.app.schemas import DesignConfigIn
+
+    with pytest.raises(ValidationError):
+        DesignConfigIn.model_validate({"cartouche": {"company_name": "X"}, field: value})
