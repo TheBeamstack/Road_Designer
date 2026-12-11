@@ -1554,7 +1554,7 @@
     "title": "config.py carries the ICTAAL and ARP tables and their six presets beside REFT",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-040": {
    "approved": "",
