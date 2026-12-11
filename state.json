@@ -1572,8 +1572,16 @@
     "B-20261211-01"
    ],
    "branch": "task/T-040-warnings-custom-values-and-edition-label",
-   "holder": "zayd",
+   "holder": "",
    "pr": 62,
+   "released": [
+    {
+     "at": "2026-12-11T01:36Z",
+     "by": "brahim",
+     "holder": "zayd",
+     "reason": "steward corrects done-when 1: §20.2 listed § 18 by mistake, its operative phrase is 'every warning that names its category' and no § 18 warning names one (hmdnah, B-20261211-01); PR #62 and its branch kept"
+    }
+   ],
    "spec": {
     "area": "backend",
     "depends_on": "T-039",
@@ -1592,7 +1600,7 @@
     "title": "Warnings, custom values and edition labels name the preset's own standard",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "ready"
   },
   "T-041": {
    "approved": "",

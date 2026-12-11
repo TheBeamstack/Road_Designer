@@ -1,10 +1,10 @@
 # STATE — Road_Designer, rendered from `state.json` by scripts/state.py; never edited by hand
 
-next: builder (box) — T-041
+next: builder (box) — T-040
 
 ## Claims
 
-- T-040 zayd on task/T-040-warnings-custom-values-and-edition-label
+none
 
 ## Review
 
