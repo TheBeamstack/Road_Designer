@@ -552,7 +552,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 47,
+ "next_id": 48,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1789,6 +1789,32 @@
     "outcome": "write_ifc(design, path) and to_ifc_bytes(design) write an ISO 10303-21 IFC4X3_ADD2 file with IfcProject, IfcSite, IfcRoad and IfcAlignment Axe, whose IfcAlignmentHorizontal and FootPrint follow every segment, coordinates relative to (E0, N0)",
     "risk": "normal",
     "title": "ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-047": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-046",
+    "done_when": [
+     "IfcAlignmentVertical nests CONSTANTGRADIENT segments between curves and PARABOLICARC over each, RadiusOfCurvature = L / (g2 − g1), StartDistAlong = pk − pk0, StartHeight = v_align.get_z, then a segment of length 0",
+     "where two curves overlap the earlier runs to its end and the later starts there, its StartHeight and StartGradient from its own parabola at that PK, and each overlap adds one warning to design.tangent_warnings, e.g. Ligne rouge IFC : raccordements chevauchants, PK 0+420",
+     "the Axis representation is an IfcGradientCurve on the IfcCompositeCurve of T-046, its vertical segments IfcCurveSegment on IfcLine and IfcPolynomialCurve",
+     "a test pins, on samples/ and on sample_axe_clothoide.txt, each vertical StartHeight equal to v_align.get_z(pk0 + StartDistAlong) within 1 mm except at an overlap cut, and the height each vertical segment gives at its midpoint likewise, on a fixture whose REFT floor makes two curves overlap; and the overlap warning on that fixture",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §22.2, §22.3, §7.2, §17.4",
+    "machine": "box",
+    "milestone": "M-roaddesigner-09",
+    "outcome": "IfcAlignmentVertical nests the ligne rouge as get_z evaluates it, overlapping curves cut and warned per §22.2, and the alignment Axis is an IfcGradientCurve on the horizontal composite curve",
+    "risk": "normal",
+    "title": "The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"
