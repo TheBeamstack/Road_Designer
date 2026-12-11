@@ -51,6 +51,7 @@
 | T-045 | ready | build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset | backend | box | normal | — |
 | T-046 | ready | ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment | backend | box | normal | — |
 | T-047 | blocked | The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve | backend | box | normal | T-046 |
+| T-048 | blocked | The IFC file carries the chaussée as an IfcCourse with a triangulated face set | backend | box | normal | T-046 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -627,6 +628,17 @@
 - done-when: where two curves overlap the earlier runs to its end and the later starts there, its StartHeight and StartGradient from its own parabola at that PK, and each overlap adds one warning to design.tangent_warnings, e.g. Ligne rouge IFC : raccordements chevauchants, PK 0+420
 - done-when: the Axis representation is an IfcGradientCurve on the IfcCompositeCurve of T-046, its vertical segments IfcCurveSegment on IfcLine and IfcPolynomialCurve
 - done-when: a test pins, on samples/ and on sample_axe_clothoide.txt, each vertical StartHeight equal to v_align.get_z(pk0 + StartDistAlong) within 1 mm except at an overlap cut, and the height each vertical segment gives at its midpoint likewise, on a fixture whose REFT floor makes two curves overlap; and the overlap warning on that fixture
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-046 · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-09
+
+### T-048 — The IFC file carries the chaussée as an IfcCourse with a triangulated face set
+- outcome: IfcCourse Chaussée (PAVEMENT) is contained in the road, its Body one open IfcTriangulatedFaceSet through bord gauche, axe and bord droit of the projet at every dense PK
+- implements: docs/INVARIANTS.md §22.2, §18.3, §21.3
+- done-when: IfcCourse Chaussée with PredefinedType PAVEMENT is contained in IfcRoad Route, its Description the §21.3 label when design.chaussee is set and absent otherwise
+- done-when: its Body is one open IfcTriangulatedFaceSet: 3 points per dense PK (bord chaussée gauche, axe, bord chaussée droit, the §18.3 dévers applied about z_axis), 4 triangles between two consecutive PKs
+- done-when: a test pins on samples/ the point count 3·N and triangle count 4·(N−1) for N dense PKs, the axis point Z equal to v_align.get_z within 1 mm, each bord Z equal to the projet section edge within 1 mm on a curve with dévers, and the Description with and without a chaussée
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: T-046 · area: backend · machine: box · risk: normal

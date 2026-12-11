@@ -552,7 +552,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 48,
+ "next_id": 49,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1815,6 +1815,31 @@
     "outcome": "IfcAlignmentVertical nests the ligne rouge as get_z evaluates it, overlapping curves cut and warned per §22.2, and the alignment Axis is an IfcGradientCurve on the horizontal composite curve",
     "risk": "normal",
     "title": "The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-048": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-046",
+    "done_when": [
+     "IfcCourse Chaussée with PredefinedType PAVEMENT is contained in IfcRoad Route, its Description the §21.3 label when design.chaussee is set and absent otherwise",
+     "its Body is one open IfcTriangulatedFaceSet: 3 points per dense PK (bord chaussée gauche, axe, bord chaussée droit, the §18.3 dévers applied about z_axis), 4 triangles between two consecutive PKs",
+     "a test pins on samples/ the point count 3·N and triangle count 4·(N−1) for N dense PKs, the axis point Z equal to v_align.get_z within 1 mm, each bord Z equal to the projet section edge within 1 mm on a curve with dévers, and the Description with and without a chaussée",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §22.2, §18.3, §21.3",
+    "machine": "box",
+    "milestone": "M-roaddesigner-09",
+    "outcome": "IfcCourse Chaussée (PAVEMENT) is contained in the road, its Body one open IfcTriangulatedFaceSet through bord gauche, axe and bord droit of the projet at every dense PK",
+    "risk": "normal",
+    "title": "The IFC file carries the chaussée as an IfcCourse with a triangulated face set",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

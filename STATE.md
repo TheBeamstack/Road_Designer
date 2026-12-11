@@ -17,6 +17,7 @@ none
 ## BLOCKED
 
 - T-047 — depends on T-046 (ready)
+- T-048 — depends on T-046 (ready)
 
 ## Open blockers
 
