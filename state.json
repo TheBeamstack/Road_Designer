@@ -531,7 +531,7 @@
  ],
  "lane": "Road_Designer",
  "layout": [],
- "next_id": 43,
+ "next_id": 44,
  "parked": [
   "- 2026-11-27 The React app builds on tailwindcss 4 — frontends/react uses tailwindcss 4 with @tailwindcss/postcss, its postcss.config.js and tailwind config migrated, and the UI renders as before · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind",
   "- 2026-11-27 The React app builds on vite 8 with a vite-8-compatible @vitejs/plugin-react — frontends/react pins vite 8.x and an @vitejs/plugin-react whose peer range includes it, in one lockfile, and the build output is unchanged in shape · implements: docs/INVARIANTS.md §15 frontends/react/ — Vite + React + TypeScript + Tailwind"
@@ -1663,6 +1663,33 @@
     "outcome": "pavement_structure(cfg) returns the §21.1 catalogue's structure for the §21.2 traffic and plateforme classes, build_design sets it as design.chaussee, and with neither pl_jour nor classe_trafic set no output changes",
     "risk": "normal",
     "title": "config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme",
+    "verify": "bash scripts/verify.sh"
+   },
+   "status": "ready"
+  },
+  "T-043": {
+   "approved": "",
+   "blockers": [],
+   "branch": "",
+   "holder": "",
+   "pr": 0,
+   "spec": {
+    "area": "backend",
+    "depends_on": "T-042",
+    "done_when": [
+     "one helper builds the §21.3 label from design.chaussee, e.g. Chaussée TC4 / P2 : 6 EB + 12 GBB + 25 GNB (43 cm)",
+     "the XLSX gains a sheet Structure de chaussée: one row per layer (Couche, Matériau, Épaisseur (cm)), the total, both classes, pl_jour, taux_croissance, duree_vie, N and the edition, printed Catalogue chaussées — édition non confirmée while TO-CONFIRM",
+     "both PDF covers' INFORMATIONS PROJET box gains a Chaussée row with the label and the edition",
+     "each profil en travers PDF page and each DXF PT_xx layout shows the label, on layer PT_TEXT in the DXF",
+     "tests pin the sheet's rows, the cover row, the PT page text and the PT_TEXT entity for pl_jour = 300 and P2, and that none of them appears with neither pl_jour nor classe_trafic set",
+     "bash scripts/verify.sh passes"
+    ],
+    "implements": "docs/INVARIANTS.md §21.3, §21.1, §9, §8",
+    "machine": "box",
+    "milestone": "M-roaddesigner-08",
+    "outcome": "with a structure designed, the XLSX carries a Structure de chaussée sheet, both PDF covers a Chaussée row, and every profil en travers in PDF and DXF the §21.3 label; with none designed no output changes",
+    "risk": "normal",
+    "title": "The XLSX, both PDF covers and every profil en travers name the chaussée structure",
     "verify": "bash scripts/verify.sh"
    },
    "status": "ready"

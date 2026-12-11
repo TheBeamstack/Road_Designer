@@ -16,7 +16,7 @@ none
 
 ## BLOCKED
 
-none
+- T-043 — depends on T-042 (ready)
 
 ## Open blockers
 

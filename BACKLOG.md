@@ -46,6 +46,7 @@
 | T-040 | done | Warnings, custom values and edition labels name the preset's own standard | backend | box | normal | T-039 |
 | T-041 | done | The CLI, the backend and the SPA form accept the nine presets | frontend | box | normal | T-039 |
 | T-042 | ready | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
+| T-043 | blocked | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
@@ -562,6 +563,19 @@
 - done-when: bash scripts/verify.sh passes
 - verify: bash scripts/verify.sh
 - depends-on: — · area: backend · machine: box · risk: normal
+- milestone: M-roaddesigner-08
+
+### T-043 — The XLSX, both PDF covers and every profil en travers name the chaussée structure
+- outcome: with a structure designed, the XLSX carries a Structure de chaussée sheet, both PDF covers a Chaussée row, and every profil en travers in PDF and DXF the §21.3 label; with none designed no output changes
+- implements: docs/INVARIANTS.md §21.3, §21.1, §9, §8
+- done-when: one helper builds the §21.3 label from design.chaussee, e.g. Chaussée TC4 / P2 : 6 EB + 12 GBB + 25 GNB (43 cm)
+- done-when: the XLSX gains a sheet Structure de chaussée: one row per layer (Couche, Matériau, Épaisseur (cm)), the total, both classes, pl_jour, taux_croissance, duree_vie, N and the edition, printed Catalogue chaussées — édition non confirmée while TO-CONFIRM
+- done-when: both PDF covers' INFORMATIONS PROJET box gains a Chaussée row with the label and the edition
+- done-when: each profil en travers PDF page and each DXF PT_xx layout shows the label, on layer PT_TEXT in the DXF
+- done-when: tests pin the sheet's rows, the cover row, the PT page text and the PT_TEXT entity for pl_jour = 300 and P2, and that none of them appears with neither pl_jour nor classe_trafic set
+- done-when: bash scripts/verify.sh passes
+- verify: bash scripts/verify.sh
+- depends-on: T-042 · area: backend · machine: box · risk: normal
 - milestone: M-roaddesigner-08
 
 ## Discovered
