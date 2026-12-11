@@ -1697,8 +1697,8 @@
   "T-044": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-044-the-cli-the-backend-and-the-spa-form-tak",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -1718,7 +1718,7 @@
     "title": "The CLI, the backend and the SPA form take the chaussée fields",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   }
  },
  "schema": 1
