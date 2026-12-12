@@ -4,11 +4,11 @@ next: builder (box) — T-049
 
 ## Claims
 
-- T-048 zayd on task/T-048-the-ifc-file-carries-the-chauss-e-as-an
+none
 
 ## Review
 
-none
+- T-048 PR #73 by zayd — reviewer (box): PR #73
 
 ## Awaiting approval (R93)
 

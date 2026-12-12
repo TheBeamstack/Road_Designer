@@ -1824,7 +1824,7 @@
    "blockers": [],
    "branch": "task/T-048-the-ifc-file-carries-the-chauss-e-as-an",
    "holder": "zayd",
-   "pr": 0,
+   "pr": 73,
    "spec": {
     "area": "backend",
     "depends_on": "T-046",
@@ -1842,7 +1842,7 @@
     "title": "The IFC file carries the chaussée as an IfcCourse with a triangulated face set",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "claimed"
+   "status": "review"
   },
   "T-049": {
    "approved": "",
