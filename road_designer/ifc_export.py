@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-BCL-1.1
 # SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-"""IFC 4.3 export of the tracé (INVARIANTS § 22.1, § 22.2).
+"""IFC 4.3 export of the tracé and the ligne rouge (INVARIANTS § 22.1, § 22.2).
 
 Plain ISO 10303-21 text written from Python: no IFC library is a dependency
 (§ 22.1). Coordinates are relative to ``(E0, N0)``, the PK0 station rounded
@@ -217,6 +217,131 @@ def _horizontal(st: _Step, design, origin, axis2d) -> Tuple[int, int]:
     return horizontal, composite
 
 
+def _vertical_pieces(v_align) -> List[list]:
+    """The ligne rouge cut where ``get_z`` changes formula: ``[pk_a, pk_b, key]``.
+
+    ``key`` is ``("curve", j)`` or ``("tangent", i)``; ``get_z`` takes the first
+    curve containing a PK, so where curves overlap the earlier runs to its end.
+    """
+    pvi = v_align.pvi
+    lo, hi = float(pvi[0, 0]), float(pvi[-1, 0])
+    cuts = {float(p) for p in pvi[:, 0]}
+    for c in v_align.curves:
+        cuts.update(min(max(float(c[k]), lo), hi) for k in ("start", "end"))
+    cuts = sorted(cuts)
+    pieces: List[list] = []
+    for a, b in zip(cuts, cuts[1:]):
+        if b - a < 1e-9:
+            continue
+        mid = 0.5 * (a + b)
+        key = next((("curve", j) for j, c in enumerate(v_align.curves)
+                    if c["start"] <= mid <= c["end"]), None)
+        if key is None:
+            i = int(np.searchsorted(pvi[:, 0], mid)) - 1
+            key = ("tangent", min(max(i, 0), len(pvi) - 2))
+        if pieces and pieces[-1][2] == key:
+            pieces[-1][1] = b
+        else:
+            pieces.append([a, b, key])
+    return pieces
+
+
+def _piece_profile(v_align, key):
+    """``(z(pk), g(pk), radius)`` of one piece, as ``get_z`` evaluates it."""
+    kind, n = key
+    if kind == "tangent":
+        pk_i, z_i = v_align.pvi[n]
+        g = v_align.grades[n]
+        return (lambda pk: z_i + g * (pk - pk_i)), (lambda pk: g), None
+    c = v_align.curves[n]
+    g1, g2, length = c["g1"], v_align.grades[c["pvi_idx"]], c["L"]
+    y_pvc = v_align.pvi[c["pvi_idx"], 1] - g1 * length / 2.0
+
+    def z(pk):
+        x = pk - c["start"]
+        return y_pvc + g1 * x + (g2 - g1) / (2 * length) * x * x
+
+    def g(pk):
+        return g1 + (g2 - g1) * (pk - c["start"]) / length
+
+    return z, g, length / (g2 - g1)
+
+
+def ifc_vertical_warnings(v_align) -> List[str]:
+    """One warning per curve that starts inside an earlier one (§ 22.2)."""
+    from .axe_parser import format_pk
+
+    warnings, reach = [], float("-inf")
+    hi = float(v_align.pvi[-1, 0])
+    for c in v_align.curves:
+        if c["start"] < reach:
+            cut = min(reach, c["end"], hi)
+            warnings.append(
+                f"Ligne rouge IFC : raccordements chevauchants, PK {format_pk(cut)}")
+        reach = max(reach, c["end"])
+    return warnings
+
+
+def _vertical(st: _Step, design, axis2d) -> Tuple[int, List[int]]:
+    """IfcAlignmentVertical and the IfcCurveSegments of the gradient curve (§ 22.2)."""
+    va, pk0 = design.v_align, design.pk0
+    rows = []
+    for a, b, key in _vertical_pieces(va):
+        z, g, radius = _piece_profile(va, key)
+        rows.append((a, b - a, z(a), g(a), g(b), z(b), radius))
+    end = float(va.pvi[-1, 0])
+    g_end = rows[-1][4] if rows else 0.0
+    end_z = va.get_z(end)
+    rows.append((end, 0.0, end_z, g_end, g_end, end_z, None))
+
+    origin = st.add("IFCCARTESIANPOINT", _reals((0.0, 0.0)))
+    unit_vec = st.add("IFCVECTOR", _ref(st.add("IFCDIRECTION", _reals((1.0, 0.0)))),
+                      _real(1.0))
+    business, geometric = [], []
+    for i, (pk, length, h0, g0, g1, h1, radius) in enumerate(rows):
+        kind = "CONSTANTGRADIENT" if radius is None else "PARABOLICARC"
+        params = st.add(
+            "IFCALIGNMENTVERTICALSEGMENT", "$", "$", _real(pk - pk0), _real(length),
+            _real(h0), _real(g0), _real(g1),
+            "$" if radius is None else _real(radius), f".{kind}.")
+        business.append(st.add(
+            "IFCALIGNMENTSEGMENT", st.guid(f"vseg{i}"), "$", "$", "$", "$", "$", "$",
+            _ref(params)))
+
+        # Distance along / height plane; parameters run in horizontal distance.
+        p = st.add("IFCCARTESIANPOINT", _reals((pk - pk0, h0)))
+        norm = sqrt(1.0 + g0 * g0)
+        place = st.add("IFCAXIS2PLACEMENT2D", _ref(p),
+                       _ref(st.add("IFCDIRECTION", _reals((1.0 / norm, g0 / norm)))))
+        if radius is None:
+            parent = st.add("IFCLINE", _ref(origin), _ref(unit_vec))
+        else:
+            parent = st.add("IFCPOLYNOMIALCURVE", _ref(axis2d), _reals((0.0, 1.0)),
+                            _reals((0.0, g0, 1.0 / (2.0 * radius))), "$")
+        if i == len(rows) - 1:
+            transition = "DISCONTINUOUS"
+        else:
+            nxt = rows[i + 1]
+            if abs(h1 - nxt[2]) > 1e-6:
+                transition = "DISCONTINUOUS"
+            elif abs(g1 - nxt[3]) > 1e-9:
+                transition = "CONTINUOUS"
+            elif radius == nxt[6]:
+                transition = "CONTSAMEGRADIENTSAMECURVATURE"
+            else:
+                transition = "CONTSAMEGRADIENT"
+        geometric.append(st.add(
+            "IFCCURVESEGMENT", f".{transition}.", _ref(place),
+            f"IFCLENGTHMEASURE({_real(0.0)})", f"IFCLENGTHMEASURE({_real(length)})",
+            _ref(parent)))
+
+    vertical = st.add("IFCALIGNMENTVERTICAL", st.guid("vertical"), "$", "$", "$",
+                      "$", "$", "$")
+    st.add("IFCRELNESTS", st.guid("nests-vertical-segments"), "$", "$", "$",
+           _ref(vertical), _refs(business))
+    return vertical, geometric
+
+
 def _build(design) -> _Step:
     cfg = design.cfg
     projet = cfg.cartouche.projet
@@ -232,6 +357,8 @@ def _build(design) -> _Step:
     footprint_ctx = st.add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", "'FootPrint'",
                            "'Model'", "*", "*", "*", "*", _ref(context), "$",
                            ".MODEL_VIEW.", "$")
+    axis_ctx = st.add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", "'Axis'", "'Model'",
+                      "*", "*", "*", "*", _ref(context), "$", ".MODEL_VIEW.", "$")
     metre = st.add("IFCSIUNIT", "*", ".LENGTHUNIT.", "$", ".METRE.")
     radian = st.add("IFCSIUNIT", "*", ".PLANEANGLEUNIT.", "$", ".RADIAN.")
     units = st.add("IFCUNITASSIGNMENT", _refs((metre, radian)))
@@ -252,14 +379,19 @@ def _build(design) -> _Step:
                   _ref(road_place), "$", "$", ".ELEMENT.", "$")
 
     horizontal, composite = _horizontal(st, design, origin, axis2d)
+    vertical, gradient_segments = _vertical(st, design, axis2d)
+    gradient = st.add("IFCGRADIENTCURVE", _refs(gradient_segments), ".F.",
+                      _ref(composite), "$")
+    axis = st.add("IFCSHAPEREPRESENTATION", _ref(axis_ctx), "'Axis'", "'Curve3D'",
+                  _refs((gradient,)))
     footprint = st.add("IFCSHAPEREPRESENTATION", _ref(footprint_ctx),
                        "'FootPrint'", "'Curve2D'", _refs((composite,)))
-    shape = st.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", _refs((footprint,)))
+    shape = st.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", _refs((axis, footprint)))
     align_place = st.add("IFCLOCALPLACEMENT", "$", _ref(wcs))
     alignment = st.add("IFCALIGNMENT", st.guid("alignment"), "$", "'Axe'", "$", "$",
                        _ref(align_place), _ref(shape), "$")
     st.add("IFCRELNESTS", st.guid("nests-layouts"), "$", "$", "$", _ref(alignment),
-           _refs((horizontal,)))
+           _refs((horizontal, vertical)))
 
     # PK0 referent: its station in Pset_Stationing (§ 22.2).
     _, x0, y0 = design.station_vertices[0]
