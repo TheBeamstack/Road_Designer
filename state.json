@@ -1796,8 +1796,8 @@
   "T-047": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-047-the-ifc-file-carries-the-ligne-rouge-as",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1817,7 +1817,7 @@
     "title": "The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-048": {
    "approved": "",
