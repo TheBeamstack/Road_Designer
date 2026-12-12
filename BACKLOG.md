@@ -50,7 +50,7 @@
 | T-044 | done | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
 | T-045 | done | build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset | backend | box | normal | — |
 | T-046 | done | ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment | backend | box | normal | — |
-| T-047 | claimed | The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve | backend | box | normal | T-046 |
+| T-047 | review | The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve | backend | box | normal | T-046 |
 | T-048 | ready | The IFC file carries the chaussée as an IfcCourse with a triangulated face set | backend | box | normal | T-046 |
 | T-049 | ready | build_design, the CLI, the backend and the SPA deliver the IFC file | frontend | box | normal | T-046 |
 

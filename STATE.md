@@ -4,11 +4,11 @@ next: builder (box) — T-048
 
 ## Claims
 
-- T-047 zayd on task/T-047-the-ifc-file-carries-the-ligne-rouge-as
+none
 
 ## Review
 
-none
+- T-047 PR #72 by zayd — reviewer (box): PR #72
 
 ## Awaiting approval (R93)
 
