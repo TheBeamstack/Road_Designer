@@ -14,8 +14,9 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
+from road_designer.chaussee import check_traffic_inputs
 from road_designer.config import CartoucheInfo, DesignConfig, TypicalSection, get_preset
 
 # The nine presets of config.PRESET_NAMES (INVARIANTS § 20.1); a test keeps the two equal.
@@ -132,6 +133,13 @@ class DesignConfigIn(BaseModel):
     # Terrain: either a file is uploaded (see the /designs multipart form),
     # or these synth params are used to generate one server-side.
     synth_terrain: Optional[SynthTerrainParams] = None
+
+    @model_validator(mode="after")
+    def _traffic_inputs_in_range(self) -> "DesignConfigIn":
+        # The engine's own § 21.2 range check, surfaced as a 422 when the structure is designed.
+        if self.pl_jour is not None or self.classe_trafic is not None:
+            check_traffic_inputs(self.to_design_config())
+        return self
 
     def to_design_config(self) -> DesignConfig:
         base = get_preset(self.road_category)

@@ -517,16 +517,22 @@ export function DesignForm({
               label={t("form.tauxCroissance.label")}
               type="number"
               step={0.5}
-              value={+(cfg.taux_croissance * 100).toFixed(4)}
-              onChange={(e) => patch({ taux_croissance: Number(e.target.value) / 100 })}
+              value={cfg.taux_croissance == null ? "" : +(cfg.taux_croissance * 100).toFixed(4)}
+              onChange={(e) =>
+                patch({
+                  taux_croissance: e.target.value === "" ? null : Number(e.target.value) / 100,
+                })
+              }
             />
             <Field
               label={t("form.dureeVie.label")}
               type="number"
               step={1}
               min={1}
-              value={cfg.duree_vie}
-              onChange={(e) => patch({ duree_vie: Number(e.target.value) })}
+              value={cfg.duree_vie ?? ""}
+              onChange={(e) =>
+                patch({ duree_vie: e.target.value === "" ? null : Number(e.target.value) })
+              }
             />
             <Select
               label={t("form.classeTrafic.label")}
