@@ -541,4 +541,14 @@ describe("§21.3 the form exposes the five chaussée fields", () => {
     const d = defaultDesignConfig();
     expect([sent.taux_croissance, sent.duree_vie]).toEqual([d.taux_croissance, d.duree_vie]);
   });
+
+  it("sends a cleared number field as unset, never 0", async () => {
+    const sent = await postedConfig("en", async (ui) => {
+      await ui.type("form.plJour.label", "300");
+      await ui.type("form.plJour.label", "");
+      await ui.type("form.tauxCroissance.label", "");
+      await ui.type("form.dureeVie.label", "");
+    });
+    expect([sent.pl_jour, sent.taux_croissance, sent.duree_vie]).toEqual([null, null, null]);
+  });
 });

@@ -37,14 +37,28 @@ def _num(x: float) -> str:
     return f"{round(x, 2):g}".replace(".", ",")
 
 
+def check_traffic_inputs(cfg: DesignConfig) -> None:
+    """Raise ValueError naming the field and its range for an out-of-range traffic input (§ 21.2)."""
+    if cfg.pl_jour is not None and not cfg.pl_jour >= 0:
+        raise ValueError(f"pl_jour = {cfg.pl_jour} hors plage ; valeurs acceptées : pl_jour ≥ 0")
+    d = cfg.duree_vie
+    if isinstance(d, bool) or not isinstance(d, (int, float)) or not float(d).is_integer() or d < 1:
+        raise ValueError(f"duree_vie = {d} hors plage ; valeurs acceptées : entier ≥ 1")
+    if not cfg.taux_croissance > -1:
+        raise ValueError(f"taux_croissance = {cfg.taux_croissance} hors plage ; "
+                         f"valeurs acceptées : taux_croissance > -1")
+
+
 def _resolve(cfg: DesignConfig) -> Tuple[Optional[str], Optional[float], List[str]]:
-    """(computed class or None, N or None, warnings); raises ValueError on an unknown class."""
+    """(computed class or None, N or None, warnings); raises ValueError on an unknown class or
+    an out-of-range traffic input."""
     if cfg.classe_trafic is not None and cfg.classe_trafic not in TRAFFIC_CLASSES:
         raise ValueError(f"classe_trafic '{cfg.classe_trafic}' inconnue ; "
                          f"valeurs acceptées : {list(TRAFFIC_CLASSES)}")
     if cfg.classe_plateforme not in PLATEFORME_CLASSES:
         given = "absente" if cfg.classe_plateforme is None else f"'{cfg.classe_plateforme}' inconnue"
         raise ValueError(f"classe_plateforme {given} ; valeurs acceptées : {list(PLATEFORME_CLASSES)}")
+    check_traffic_inputs(cfg)
     if cfg.pl_jour is None:
         return None, None, []
     n = cumulated_traffic(cfg.pl_jour, cfg.taux_croissance, cfg.duree_vie)

@@ -337,6 +337,34 @@ def test_posted_chaussee_fields_reach_the_design_config():
     assert {name: getattr(cfg, name) for name in _CHAUSSEE_FIELDS} == posted
 
 
+def test_duree_vie_zero_with_pl_jour_is_a_plain_422(client, axe_path, terrain_path):
+    config = json.dumps({"cartouche": {"company_name": "X"}, "pl_jour": 300, "duree_vie": 0,
+                         "classe_plateforme": "P2"})
+    with open(axe_path, "rb") as af, open(terrain_path, "rb") as tf:
+        resp = client.post(
+            "/designs",
+            files={"axe": ("a.txt", af, "text/plain"), "terrain": ("t.csv", tf, "text/csv")},
+            data={"config": config},
+        )
+    assert resp.status_code == 422, resp.text
+    [err] = resp.json()["detail"]
+    assert set(err) == {"type", "loc", "msg"}
+    assert "duree_vie" in err["msg"] and "entier ≥ 1" in err["msg"]
+
+
+@pytest.mark.parametrize("field, value", [("pl_jour", -1), ("duree_vie", 0), ("taux_croissance", -1)])
+def test_out_of_range_traffic_input_is_rejected_only_when_designed(field, value):
+    from pydantic import ValidationError
+
+    from backend.app.schemas import DesignConfigIn
+
+    base = {"cartouche": {"company_name": "X"}, field: value}
+    with pytest.raises(ValidationError, match=field):
+        DesignConfigIn.model_validate({**base, "classe_trafic": "TC3"})
+    if field != "pl_jour":  # a set pl_jour designs the structure
+        DesignConfigIn.model_validate(base)
+
+
 @pytest.mark.parametrize("field, value", [("classe_trafic", "TC7"), ("classe_plateforme", "P5")])
 def test_unknown_chaussee_class_is_rejected(field, value):
     from pydantic import ValidationError

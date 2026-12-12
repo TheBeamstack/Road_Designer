@@ -80,8 +80,9 @@ export interface DesignConfigIn {
 
   // Chaussée (§ 21.2); designed only when pl_jour or classe_trafic is set.
   pl_jour: number | null;
-  taux_croissance: number; // fraction, like the engine
-  duree_vie: number;
+  // null (a cleared field) is sent unset, so the backend keeps the engine default (§ 21.2).
+  taux_croissance: number | null; // fraction, like the engine
+  duree_vie: number | null;
   classe_trafic: ClasseTrafic | null;
   classe_plateforme: ClassePlateforme | null;
 

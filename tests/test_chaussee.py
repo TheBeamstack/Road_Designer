@@ -112,6 +112,35 @@ def test_bad_class_is_value_error_from_build_design(kwargs, field, axe_path, ter
     assert accepted in str(err.value)
 
 
+_OUT_OF_RANGE = [
+    ("pl_jour", -1.0, "pl_jour ≥ 0"),
+    ("duree_vie", 0, "entier ≥ 1"),
+    ("duree_vie", 2.5, "entier ≥ 1"),
+    ("taux_croissance", -1.0, "taux_croissance > -1"),
+]
+
+
+@pytest.mark.parametrize("designed", [{"pl_jour": 300}, {"classe_trafic": "TC3"}])
+@pytest.mark.parametrize("field, value, accepted", _OUT_OF_RANGE)
+def test_out_of_range_traffic_input_is_value_error_from_build_design(
+        field, value, accepted, designed, axe_path, terrain_path, tmp_path):
+    cfg = deepcopy(REFT_CAT_1)
+    cfg.cartouche.company_name = "X"
+    cfg.classe_plateforme = "P2"
+    for k, v in {**designed, field: value}.items():
+        setattr(cfg, k, v)
+    with pytest.raises(ValueError, match=field) as err:
+        build_design(cfg, axe_path, terrain_path, tmp_path)
+    assert accepted in str(err.value)
+
+
+@pytest.mark.parametrize("field, value", [(f, v) for f, v, _ in _OUT_OF_RANGE if f != "pl_jour"])
+def test_out_of_range_traffic_input_is_ignored_without_a_structure(field, value):
+    # A set pl_jour designs the structure, so only the other two can be out of range here.
+    cfg = DesignConfig(classe_plateforme="P2", **{field: value})
+    assert pavement_structure(cfg) is None and chaussee_warnings(cfg) == []
+
+
 @pytest.fixture(scope="module")
 def built(axe_path, terrain_path, tmp_path_factory):
     def run(**kwargs):
