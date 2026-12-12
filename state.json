@@ -1847,8 +1847,8 @@
   "T-049": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-049-build-design-the-cli-the-backend-and-the",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "frontend",
@@ -1869,7 +1869,7 @@
     "title": "build_design, the CLI, the backend and the SPA deliver the IFC file",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   }
  },
  "schema": 1
