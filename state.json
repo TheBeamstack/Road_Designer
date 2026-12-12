@@ -1842,7 +1842,7 @@
     "title": "The IFC file carries the chaussée as an IfcCourse with a triangulated face set",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-049": {
    "approved": "",
