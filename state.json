@@ -1769,8 +1769,8 @@
   "T-046": {
    "approved": "",
    "blockers": [],
-   "branch": "",
-   "holder": "",
+   "branch": "task/T-046-ifc-export-py-writes-an-ifc-4-3-file-wit",
+   "holder": "zayd",
    "pr": 0,
    "spec": {
     "area": "backend",
@@ -1791,7 +1791,7 @@
     "title": "ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "ready"
+   "status": "claimed"
   },
   "T-047": {
    "approved": "",
