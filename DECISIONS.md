@@ -50,6 +50,24 @@
 - ANSWER: continue
 - answered: 2026-12-04T15:04Z
 
+## D-20261212-01 Culverts (M-roaddesigner-10): sizing method and automatic placement at TN low points
+- opened: 2026-12-12T07:51Z
+- by: brahim
+- item: M-roaddesigner-10
+- asks: whether culverts are sized by the rational method (Montana rainfall, Kirpich time of concentration, Manning-Strickler barrel capacity) and placed by default at every TN low point as well as at the PKs you give
+- context: The spec PR for V1.3.0 part 1 (CLAUDE.md and docs/INVARIANTS.md section 23) makes two engineering choices your directions do not settle.
+      Method: the flow is Q = C.i.A/3.6 with the Montana intensity of a 10-year return period and Kirpich's time of concentration; the culvert is the smallest bus or dalot of a catalogue whose Manning-Strickler capacity at 80 % filling carries Q. Every figure ships marked TO-CONFIRM (P-20261202-03) and outputs print that the method's edition is unconfirmed.
+      Placement: by default (mode auto) the engine also places a culvert at every TN low point of the profile; one with no catchment you gave gets the smallest section and a warning. Mode list places only your culverts; mode off places none.
+      as-specified: builders start on section 23 as written.
+      list-only: same method, but the default mode becomes list, so outputs change only when you give culverts.
+      other: you name another method or rule in free-text (e.g. a DRCR guide formula); the steward rewrites section 23 before any row is cut.
+- options: as-specified | list-only | other
+- default-if-silent: as-specified
+- expires: 2026-12-19
+- directions-read: P-20261202-01, P-20261202-02, P-20261202-03 — none answers this
+- ANSWER:
+- answered: -
+
 ## P-20261202-01 The order of the approved milestones after V1.1.0 part 1
 - opened: 2026-12-02T22:05Z
 - by: brahim
