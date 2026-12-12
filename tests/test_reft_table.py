@@ -21,7 +21,8 @@ FIGURES = {"design_speed", "r_summit", "r_sag", "max_pente",
 # Fields added to DesignConfig after bccb669 (§ 17.2, § 18.2, § 18.3, § 18.4, § 19.2).
 _ADDED = ("r_plan_min", "clothoid_mode", "clothoid_l_min", "devers_max", "r_devers_min",
           "r_non_deverse", "devers_row_height", "d_arret", "h_oeil", "h_obstacle",
-          "pl_jour", "taux_croissance", "duree_vie", "classe_trafic", "classe_plateforme")
+          "pl_jour", "taux_croissance", "duree_vie", "classe_trafic", "classe_plateforme",
+          "ifc_filename", "ifc_origin_round", "ifc_crs")
 
 # Every DesignConfig field of the presets at main bccb669, before REFT_TABLE existed.
 _BASE = dict(

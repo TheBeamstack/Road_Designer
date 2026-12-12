@@ -187,6 +187,11 @@ class DesignConfig:
     pdf_pt_filename: str = "profils_en_travers.pdf"   # Step 9 — one page per PT
     pdf_dpi: int = 200                                 # render quality
 
+    # ── IFC (INVARIANTS § 22.1) ─────────────────────────────────────────
+    ifc_filename: str = "road_design.ifc"
+    ifc_origin_round: float = 1000.0   # local origin = PK0 rounded down, m
+    ifc_crs: Optional[str] = None      # IfcProjectedCRS name; None → generic name
+
     def to_dict(self) -> Dict[str, Any]:
         """JSON-serialisable snapshot — used by the Streamlit UI to remember
         the last session and by tests to pin a config."""

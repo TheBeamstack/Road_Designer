@@ -154,6 +154,7 @@ Road_designe/
 │   ├── excel_export.py            ← XLSX/CSV writers
 │   ├── visibility.py              ← stopping sight distance on the ligne rouge (§ 19.2)
 │   ├── chaussee.py                ← chaussée structure from traffic and plateforme (§ 21.2)
+│   ├── ifc_export.py              ← IFC 4.3 file of the tracé, written as plain STEP text (§ 22)
 │   └── samples_api.py             ← sample-file paths + synthetic-terrain wrapper
 │
 ├── samples/                       ← shipped sample data (gitignored exceptions)
@@ -400,6 +401,10 @@ Auto-cap (in `_render_pt_page`): if the user-forced scales produce a drawing big
 ### `road_designer/chaussee.py` (≈ 80 lines)
 
 - `pavement_structure(cfg)` → `PavementStructure` or `None`, and `chaussee_warnings(cfg)` — § 21.2.
+
+### `road_designer/ifc_export.py` (≈ 300 lines)
+
+- `write_ifc(design, path)` and `to_ifc_bytes(design)` — § 22.
 
 ### `road_designer/samples_api.py` (≈ 80 lines)
 
