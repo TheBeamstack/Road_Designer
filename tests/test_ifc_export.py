@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-BCL-1.1
 # SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-"""IFC 4.3 file: project structure, alignment and ligne rouge (INVARIANTS § 22.1, § 22.2)."""
+"""IFC 4.3 file: project structure, alignment, ligne rouge and chaussée (INVARIANTS § 22.1, § 22.2)."""
 from __future__ import annotations
 
 import re
@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from road_designer.axe_parser import ArcSegment, ClothoidSegment, format_pk
+from road_designer.chaussee import chaussee_label, pavement_structure
 from road_designer.config import REFT_CAT_1, DesignConfig
 from road_designer.design_logic import VerticalAlignment
 from road_designer.ifc_export import ifc_vertical_warnings, to_ifc_bytes, write_ifc
@@ -329,7 +330,9 @@ def test_axis_is_a_gradient_curve_on_the_footprint(built):
     (axis,) = [(n, a) for n, a in _of(insts, "IFCSHAPEREPRESENTATION")
                if a[1] == "'Axis'"]
     assert axis[1][2] == "'Curve3D'" and _tuple(axis[1][3]) == [f"#{gradient[0]}"]
-    (shape,) = _of(insts, "IFCPRODUCTDEFINITIONSHAPE")
+    (alignment,) = _of(insts, "IFCALIGNMENT")
+    shape = insts[_ref(alignment[1][6])]
+    assert shape[0] == "IFCPRODUCTDEFINITIONSHAPE"
     assert f"#{axis[0]}" in _tuple(shape[1][2])
     rows = _vertical_rows(insts)
     for p, c in rows:
@@ -398,3 +401,91 @@ def test_overlap_warning_on_a_hand_built_ligne_rouge():
     assert spans == pytest.approx([40, 160, 140, 260])
     assert ifc_vertical_warnings(va) == [
         "Ligne rouge IFC : raccordements chevauchants, PK 0+160"]
+
+
+# ── chaussée (§ 22.2, § 18.3, § 21.3) ─────────────────────────────────────
+
+def _course(insts):
+    (course,) = _of(insts, "IFCCOURSE")
+    return course
+
+
+def test_course_is_a_pavement_contained_in_the_road(design):
+    assert design.chaussee is None
+    _, insts = _read(to_ifc_bytes(design))
+    n, a = _course(insts)
+    assert a[2] == r"'Chauss\X2\00E9\X0\e'" and a[3] == "$" and a[8] == ".PAVEMENT."
+    (road,) = _of(insts, "IFCROAD")
+    (rel,) = _of(insts, "IFCRELCONTAINEDINSPATIALSTRUCTURE")
+    assert _tuple(rel[1][4]) == [f"#{n}"] and rel[1][5] == f"#{road[0]}"
+
+
+def test_course_description_is_the_chaussee_label(design, monkeypatch):
+    cfg = deepcopy(design.cfg)
+    cfg.pl_jour, cfg.classe_plateforme = 300.0, "P2"
+    monkeypatch.setattr(design, "chaussee", pavement_structure(cfg))
+    assert chaussee_label(design.chaussee) == \
+        "Chaussée TC4 / P2 : 6 EB + 12 GBB + 25 GNB (43 cm)"
+    _, insts = _read(to_ifc_bytes(design))
+    assert _course(insts)[1][3] == \
+        r"'Chauss\X2\00E9\X0\e TC4 / P2 : 6 EB + 12 GBB + 25 GNB (43 cm)'"
+
+
+def _face_set(insts):
+    """(points (n, 3) as written, 1-based triangles) of the course's Body."""
+    _, a = _course(insts)
+    shape = insts[_ref(a[6])]
+    (body,) = [insts[_ref(r)] for r in _tuple(shape[1][2])]
+    assert body[1][1:3] == ["'Body'", "'Tessellation'"]
+    (faces,) = [insts[_ref(r)] for r in _tuple(body[1][3])]
+    assert faces[0] == "IFCTRIANGULATEDFACESET" and faces[1][2] == ".F."
+    coords = insts[_ref(faces[1][0])]
+    assert coords[0] == "IFCCARTESIANPOINTLIST3D"
+    pts = np.array([[float(v) for v in g.split(",")]
+                    for g in re.findall(r"\(([^()]*)\)", coords[1][0])])
+    tris = [tuple(int(v) for v in g.split(","))
+            for g in re.findall(r"\(([^()]*)\)", faces[1][3])]
+    return pts, tris
+
+
+def test_face_set_follows_the_projet_with_its_devers(design):
+    from road_designer.cross_section import section_at_pk
+    from road_designer.road_design import devers_at_pk
+
+    _, insts = _read(to_ifc_bytes(design))
+    pts, tris = _face_set(insts)
+    pks = design.dense_pks
+    n = len(pks)
+    assert pts.shape == (3 * n, 3) and len(tris) == 4 * (n - 1)
+    assert {i for t in tris for i in t} == set(range(1, 3 * n + 1))
+    assert np.abs(pts[:, :2]).max() < 1e4
+    e0, n0 = _origin(design)
+    pts = pts + np.array([e0, n0, 0.0])
+    for i, pk in enumerate(pks):
+        x, y, _, _ = _tangent(design, float(pk))  # the segment geometry, as section_at_pk
+        assert pts[3 * i + 1] == pytest.approx([x, y, design.v_align.get_z(pk)], abs=1e-3)
+    for a, b, c in tris:  # counter-clockwise from above: the surface faces up
+        u, v = pts[b - 1] - pts[a - 1], pts[c - 1] - pts[a - 1]
+        assert u[0] * v[1] - u[1] * v[0] > 0
+    crown = design.cfg.typical_section.crown_slope
+    tilted = [i for i, pk in enumerate(pks)
+              if abs(devers_at_pk(design, float(pk))[0] - crown) > 1e-3]
+    assert tilted, "the samples must carry a curve with dévers"
+    half = design.cfg.typical_section.chaussee_width / 2
+    for i in tilted[::max(1, len(tilted) // 15)] + [0, n - 1]:
+        sec = section_at_pk(design, float(pks[i]))
+        (tl, zl), (tr, zr) = [(t, z) for t, z, label in sec.projet_break_points
+                              if label == "bord chaussée"]
+        assert (tl, tr) == pytest.approx((-half, half))
+        left, axis, right = pts[3 * i:3 * i + 3]
+        assert (left[2], right[2]) == pytest.approx((zl, zr), abs=1e-3)
+        _, _, tx, ty = _tangent(design, float(pks[i]))
+        for edge, side in ((left, 1.0), (right, -1.0)):
+            off = edge[:2] - axis[:2]
+            assert np.hypot(*off) == pytest.approx(half, abs=1e-6)
+            assert side * (tx * off[1] - ty * off[0]) == pytest.approx(half, abs=1e-6)
+
+
+def _tangent(design, pk):
+    from road_designer.cross_section import _axis_point_and_tangent
+    return _axis_point_and_tangent(design, pk)

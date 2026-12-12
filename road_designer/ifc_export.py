@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-BCL-1.1
 # SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-"""IFC 4.3 export of the tracé and the ligne rouge (INVARIANTS § 22.1, § 22.2).
+"""IFC 4.3 export of the tracé, the ligne rouge and the chaussée (INVARIANTS § 22.1, § 22.2).
 
 Plain ISO 10303-21 text written from Python: no IFC library is a dependency
 (§ 22.1). Coordinates are relative to ``(E0, N0)``, the PK0 station rounded
@@ -342,6 +342,57 @@ def _vertical(st: _Step, design, axis2d) -> Tuple[int, List[int]]:
     return vertical, geometric
 
 
+def chaussee_surface(design) -> Tuple[np.ndarray, List[Tuple[int, int, int]]]:
+    """Bord gauche, axe, bord droit of the projet at every dense PK (§ 22.2, § 18.3).
+
+    Returns absolute ``(x, y, z)`` points, 3 per PK, and 1-based triangles,
+    4 between two PKs, counter-clockwise seen from above.
+    """
+    from .cross_section import _axis_point_and_tangent, build_projet_polyline
+    from .geometry_engine import compute_normal
+    from .road_design import devers_at_pk
+
+    ts = design.cfg.typical_section
+    points = []
+    for pk, z_axis in zip(design.dense_pks, design.dense_proj_z):
+        x, y, dx, dy = _axis_point_and_tangent(design, float(pk))
+        nx, ny = -compute_normal(dx, dy)  # t < 0 is left, as in section_at_pk
+        edges = [(t, z) for t, z, label in
+                 build_projet_polyline(ts, float(z_axis), devers_at_pk(design, float(pk)))
+                 if label == "bord chaussée"]
+        (t_l, z_l), (t_r, z_r) = edges
+        points += [(x + nx * t_l, y + ny * t_l, z_l), (x, y, float(z_axis)),
+                   (x + nx * t_r, y + ny * t_r, z_r)]
+    triangles = []
+    for i in range(len(design.dense_pks) - 1):
+        l0, a0, r0 = 3 * i + 1, 3 * i + 2, 3 * i + 3
+        l1, a1, r1 = l0 + 3, a0 + 3, r0 + 3
+        triangles += [(l0, a0, a1), (l0, a1, l1), (a0, r0, r1), (a0, r1, a1)]
+    return np.array(points, dtype=float), triangles
+
+
+def _course(st: _Step, design, origin, body_ctx, road_place, wcs) -> int:
+    """IfcCourse ``Chaussée`` whose Body is an open IfcTriangulatedFaceSet (§ 22.2)."""
+    from .chaussee import chaussee_label
+
+    points, triangles = chaussee_surface(design)
+    local = points - np.array([origin[0], origin[1], 0.0])
+    coords = st.add("IFCCARTESIANPOINTLIST3D",
+                    "(" + ",".join(_reals(p) for p in local) + ")", "$")
+    faces = st.add("IFCTRIANGULATEDFACESET", _ref(coords), "$", ".F.",
+                   "(" + ",".join("(" + ",".join(str(n) for n in t) + ")"
+                                  for t in triangles) + ")", "$")
+    body = st.add("IFCSHAPEREPRESENTATION", _ref(body_ctx), "'Body'",
+                  "'Tessellation'", _refs((faces,)))
+    shape = st.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", _refs((body,)))
+    place = st.add("IFCLOCALPLACEMENT", _ref(road_place), _ref(wcs))
+    description = (_str(chaussee_label(design.chaussee))
+                   if getattr(design, "chaussee", None) is not None else "$")
+    return st.add("IFCCOURSE", st.guid("course-chaussee"), "$",
+                  _str("Chaussée"), description, "$", _ref(place), _ref(shape), "$",
+                  ".PAVEMENT.")
+
+
 def _build(design) -> _Step:
     cfg = design.cfg
     projet = cfg.cartouche.projet
@@ -358,6 +409,8 @@ def _build(design) -> _Step:
                            "'Model'", "*", "*", "*", "*", _ref(context), "$",
                            ".MODEL_VIEW.", "$")
     axis_ctx = st.add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", "'Axis'", "'Model'",
+                      "*", "*", "*", "*", _ref(context), "$", ".MODEL_VIEW.", "$")
+    body_ctx = st.add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", "'Body'", "'Model'",
                       "*", "*", "*", "*", _ref(context), "$", ".MODEL_VIEW.", "$")
     metre = st.add("IFCSIUNIT", "*", ".LENGTHUNIT.", "$", ".METRE.")
     radian = st.add("IFCSIUNIT", "*", ".PLANEANGLEUNIT.", "$", ".RADIAN.")
@@ -416,6 +469,10 @@ def _build(design) -> _Step:
            _ref(site), _refs((road,)))
     st.add("IFCRELREFERENCEDINSPATIALSTRUCTURE", st.guid("references-road"), "$",
            "$", "$", _refs((alignment,)), _ref(road))
+
+    course = _course(st, design, origin, body_ctx, road_place, wcs)
+    st.add("IFCRELCONTAINEDINSPATIALSTRUCTURE", st.guid("contains-road"), "$", "$",
+           "$", _refs((course,)), _ref(road))
     return st
 
 
