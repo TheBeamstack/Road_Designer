@@ -10,6 +10,7 @@ export const STAGES_EN: Record<string, string> = {
   cubatures: "Earthworks (cubatures)",
   DXF: "DXF",
   XLSX: "XLSX",
+  IFC: "IFC",
   "PDF plan": "Plan PDF",
   "PDF profils en travers": "Cross-sections PDF",
 };

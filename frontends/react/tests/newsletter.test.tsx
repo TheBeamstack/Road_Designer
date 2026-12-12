@@ -28,7 +28,7 @@ vi.mock("../src/lib/download", () => ({ startDownload: vi.fn() }));
 const JOB: JobStatus = {
   job_id: "j1",
   status: "done",
-  files: { dxf: "/f/dxf", xlsx: "/f/xlsx", pdf_plan: "/f/pdf_plan", pdf_pt: "/f/pdf_pt" },
+  files: { dxf: "/f/dxf", xlsx: "/f/xlsx", pdf_plan: "/f/pdf_plan", pdf_pt: "/f/pdf_pt", ifc: "/f/ifc" },
   warnings: null,
   error: null,
 } as JobStatus;

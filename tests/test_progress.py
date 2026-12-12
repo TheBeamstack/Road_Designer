@@ -15,6 +15,7 @@ STAGES = [
     "cubatures",
     "DXF",
     "XLSX",
+    "IFC",
     "PDF plan",
     "PDF profils en travers",
 ]
@@ -52,6 +53,14 @@ def test_each_pdf_reports_every_page(runs):
         assert pages == [(k, total) for k in range(1, total + 1)]
     assert calls[-1][0] == "PDF profils en travers"
     assert calls[-1][1] == calls[-1][2]
+
+
+def test_ifc_is_written_and_returned(runs, cfg):
+    _, with_cb, _ = runs
+    path = with_cb["ifc"]
+    assert path.name == cfg.ifc_filename
+    assert path.parent == with_cb["xlsx"].parent
+    assert path.read_text(encoding="ascii").startswith("ISO-10303-21;")
 
 
 def test_output_unchanged_without_progress(runs):

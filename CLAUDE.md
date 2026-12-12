@@ -336,7 +336,7 @@ The orchestrator. `RoadDesign(terrain_csv, axe_txt, cfg)`:
 - Computes cross-sections with `all_sections(design)` (Step 7), once: `write_dxf` and the PT PDF reuse `design.sections`.
 - Computes cubatures with `compute_cubatures(design)` — automatically uses the polygon-true areas (Step 7b) because `design.section_areas` is now populated.
 - Writes DXF, XLSX, plan PDF, PT PDF.
-- Returns `{dxf, xlsx, pdf_plan, pdf_pt, warnings}`.
+- Returns `{dxf, xlsx, pdf_plan, pdf_pt, ifc, warnings}`.
 
 ### `road_designer/cubature.py` (≈ 190 lines)
 
@@ -801,7 +801,7 @@ constructed `RoadDesign` instance — so `backend/app/routers/preview.py` can re
 Bruckner data via the engine's existing public getters (`get_plan_axis`, `get_profile_data`,
 etc.) without re-deriving them or adding new engine computation. The second is keyword-only
 `progress=None`: a callable invoked as `progress(stage)` at each of `tracé et ligne rouge`,
-`profils en travers`, `cubatures`, `DXF`, `XLSX`, `PDF plan`, `PDF profils en travers`, and as
+`profils en travers`, `cubatures`, `DXF`, `XLSX`, `IFC`, `PDF plan`, `PDF profils en travers`, and as
 `progress(stage, page, pages)` after each PDF page (`pages` counts the cover), forwarded through
 the `progress` kwarg of `write_plan_pdf` / `write_pt_pdf`; `backend/app/jobs.py` stores it for
 `GET /designs/{id}`. Default behavior and the
@@ -828,7 +828,7 @@ the independent variable, etc.) still applies untouched to any future engine wor
   immediately; the actual `build_design()` call runs in a worker thread. `GET /designs/{id}`
   reports `queued|running|done|error`, the running job's `stage`/`page`/`pages` (null while
   queued), plus warnings once done. `GET /designs/{id}/files/{kind}`
-  streams one of `dxf|xlsx|pdf_plan|pdf_pt`. `GET /designs/{id}/preview` returns the JSON the
+  streams one of `dxf|xlsx|pdf_plan|pdf_pt|ifc`. `GET /designs/{id}/preview` returns the JSON the
   React SVG charts consume (built via `return_design=True`).
 - **CORS** is controlled by the `ALLOWED_ORIGIN` env var (comma-separated); unset, it defaults to
   `https://rd.beam-stack.com`, so a missing variable fails closed; local dev sets it explicitly.

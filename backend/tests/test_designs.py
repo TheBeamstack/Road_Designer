@@ -92,6 +92,7 @@ def test_job_lifecycle_and_file_downloads(client, done_job):
         ("xlsx", "application/vnd"),
         ("pdf_plan", "application/pdf"),
         ("pdf_pt", "application/pdf"),
+        ("ifc", "application/x-step"),
     ):
         url = status["files"][kind]
         resp = client.get(url)
@@ -99,6 +100,14 @@ def test_job_lifecycle_and_file_downloads(client, done_job):
         assert len(resp.content) > 0
         if content_type_prefix:
             assert resp.headers["content-type"].startswith(content_type_prefix)
+
+
+def test_ifc_download_is_step(client, done_job):
+    resp = client.get(f"/designs/{done_job}/files/ifc")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("application/x-step")
+    assert resp.content.startswith(b"ISO-10303-21;")
+    assert b"FILE_SCHEMA(('IFC4X3_ADD2'))" in resp.content
 
 
 def test_unknown_file_kind_404s(client, done_job):

@@ -154,6 +154,7 @@ export const en = {
   "job.download.xlsx": "XLSX",
   "job.download.pdfPlan": "Plan PDF",
   "job.download.pdfPt": "Cross-sections PDF",
+  "job.download.ifc": "IFC 4.3",
   "job.warnings": "{count} REFT warning(s)",
 
   "preview.unavailable": "Preview unavailable: {error}",

@@ -33,6 +33,7 @@ const DOWNLOADS: { kind: keyof NonNullable<JobStatus["files"]>; label: MessageKe
   { kind: "xlsx", label: "job.download.xlsx", filename: "tableau_profil_en_long.xlsx" },
   { kind: "pdf_plan", label: "job.download.pdfPlan", filename: "plan_par_sections.pdf" },
   { kind: "pdf_pt", label: "job.download.pdfPt", filename: "profils_en_travers.pdf" },
+  { kind: "ifc", label: "job.download.ifc", filename: "road_design.ifc" },
 ];
 
 function DownloadIcon() {

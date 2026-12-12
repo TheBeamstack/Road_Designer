@@ -153,6 +153,7 @@ export const fr: Record<MessageKey, string> = {
   "job.download.xlsx": "XLSX",
   "job.download.pdfPlan": "PDF Plan",
   "job.download.pdfPt": "PDF Profils en travers",
+  "job.download.ifc": "IFC 4.3",
   "job.warnings": "{count} avertissement(s) REFT",
 
   "preview.unavailable": "Aperçu indisponible : {error}",

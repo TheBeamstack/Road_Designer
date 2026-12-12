@@ -88,6 +88,7 @@ def main():
     print(f"  XLSX     : {result['xlsx']}")
     print(f"  PDF plan : {result['pdf_plan']}")
     print(f"  PDF PT   : {result['pdf_pt']}")
+    print(f"  IFC      : {result['ifc']}")
     if result["warnings"]:
         print(f"  REFT warnings: {len(result['warnings'])} (see XLSX sheet 2)")
 

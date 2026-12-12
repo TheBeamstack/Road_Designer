@@ -767,7 +767,7 @@ def build_design(
     *,
     progress: Optional[Callable[..., None]] = None,
 ) -> dict:
-    """Build a full design and write DXF + XLSX into ``out_dir``.
+    """Build a full design and write DXF, XLSX, IFC and both PDFs into ``out_dir``.
 
     Returns a dict with paths to the generated artifacts. If
     ``return_design`` is True, the dict also carries the constructed
@@ -795,6 +795,7 @@ def build_design(
     from .cubature import compute_cubatures
     from .dxf_export import write_dxf
     from .excel_export import write_xlsx
+    from .ifc_export import write_ifc
     from .pdf_direct import write_plan_pdf, write_pt_pdf
 
     out_dir = Path(out_dir)
@@ -824,11 +825,14 @@ def build_design(
     xlsx_path = out_dir / cfg.xlsx_filename
     pdf_plan_path = out_dir / cfg.pdf_plan_filename
     pdf_pt_path = out_dir / cfg.pdf_pt_filename
+    ifc_path = out_dir / cfg.ifc_filename
 
     report("DXF")
     write_dxf(design, dxf_path)
     report("XLSX")
     write_xlsx(design, xlsx_path)
+    report("IFC")
+    write_ifc(design, ifc_path)
     report("PDF plan")
     write_plan_pdf(dxf_path, pdf_plan_path, design,
                    progress=lambda page, pages: report("PDF plan", page, pages))
@@ -841,6 +845,7 @@ def build_design(
         "xlsx": xlsx_path,
         "pdf_plan": pdf_plan_path,
         "pdf_pt": pdf_pt_path,
+        "ifc": ifc_path,
         "warnings": design.tangent_warnings,
     }
     if return_design:
