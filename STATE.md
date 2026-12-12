@@ -8,7 +8,7 @@ none
 
 ## Review
 
-- T-047 PR #72 by zayd — reviewer (box): PR #72
+none
 
 ## Awaiting approval (R93)
 

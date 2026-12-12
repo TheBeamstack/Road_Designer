@@ -1817,7 +1817,7 @@
     "title": "The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve",
     "verify": "bash scripts/verify.sh"
    },
-   "status": "review"
+   "status": "done"
   },
   "T-048": {
    "approved": "",
