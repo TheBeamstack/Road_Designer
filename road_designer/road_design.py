@@ -27,6 +27,7 @@ from .axe_parser import (AlignmentParser, ArcSegment, ClothoidSegment, LineSegme
 from .config import REFT_FIGURES, DesignConfig, get_preset, preset_label
 from .design_logic import VerticalAlignment
 from .geometry_engine import offset_points, rotate_points, rotate_vector
+from .ifc_export import ifc_vertical_warnings
 from .mnt_engine import TerrainModel
 from .visibility import sight_distance_warnings
 
@@ -411,6 +412,7 @@ class RoadDesign:
         self.tangent_warnings = self.v_align.check_curve_overlap(
             cfg.min_straight_tangent
         )
+        self.tangent_warnings += ifc_vertical_warnings(self.v_align)
         self.tangent_warnings += plan_radius_warnings(self.segments, cfg)
         self.tangent_warnings += self.parser.warnings
         self.tangent_warnings += compute_warnings

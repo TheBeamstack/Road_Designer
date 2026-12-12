@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-BCL-1.1
 # SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
-"""IFC 4.3 file: project structure and horizontal alignment (INVARIANTS § 22.1, § 22.2)."""
+"""IFC 4.3 file: project structure, alignment and ligne rouge (INVARIANTS § 22.1, § 22.2)."""
 from __future__ import annotations
 
 import re
@@ -8,16 +8,19 @@ from copy import deepcopy
 from math import atan2, floor
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from road_designer.axe_parser import ArcSegment, ClothoidSegment
+from road_designer.axe_parser import ArcSegment, ClothoidSegment, format_pk
 from road_designer.config import REFT_CAT_1, DesignConfig
-from road_designer.ifc_export import to_ifc_bytes, write_ifc
+from road_designer.design_logic import VerticalAlignment
+from road_designer.ifc_export import ifc_vertical_warnings, to_ifc_bytes, write_ifc
 from road_designer.road_design import RoadDesign
 from road_designer.samples_api import generate_synthetic_terrain
 
 CLOTHOIDE = Path(__file__).resolve().parent.parent / "samples" / "sample_axe_clothoide.txt"
 PROJET = "Route d'accès — Tranche 1"
+OVERLAP_FLOOR = 20000.0
 _LINE = re.compile(r"^#(\d+)=(\w+)\((.*)\);$")
 
 
@@ -84,9 +87,17 @@ def clothoide(tmp_path_factory):
     return RoadDesign(terrain, CLOTHOIDE, cfg)
 
 
-@pytest.fixture(params=["samples", "clothoide"])
-def built(request, design, clothoide):
-    d = design if request.param == "samples" else clothoide
+@pytest.fixture(scope="module")
+def overlap(axe_path, terrain_path):
+    """The samples with a REFT floor so high that adjacent curves overlap."""
+    cfg = deepcopy(REFT_CAT_1)
+    cfg.r_summit = cfg.r_sag = OVERLAP_FLOOR
+    return RoadDesign(terrain_path, axe_path, cfg)
+
+
+@pytest.fixture(params=["samples", "clothoide", "overlap"])
+def built(request, design, clothoide, overlap):
+    d = {"samples": design, "clothoide": clothoide, "overlap": overlap}[request.param]
     return d, *_read(to_ifc_bytes(d))
 
 
@@ -155,7 +166,9 @@ def test_radii_are_signed_left_positive_and_zero_on_straights(built):
 
 def test_footprint_composite_curve_follows_every_segment(built):
     d, _, insts = built
-    curves = _of(insts, "IFCCURVESEGMENT")
+    (composite,) = _of(insts, "IFCCOMPOSITECURVE")
+    members = {_ref(r) for r in _tuple(composite[1][0])}
+    curves = [(n, a) for n, a in _of(insts, "IFCCURVESEGMENT") if n in members]
     assert len(curves) == len(d.segments) + 1
     parents = {"IFCLINE": [], "IFCCIRCLE": [], "IFCCLOTHOID": []}
     for (_, a), seg in zip(curves, d.segments + [None]):
@@ -216,7 +229,8 @@ def test_project_structure_and_map_conversion(built):
     nests = {_ref(a[4]): _tuple(a[5]) for _, a in _of(insts, "IFCRELNESTS")
              if _ref(a[4]) == horizontal[0]}
     assert nests[horizontal[0]] == [
-        f"#{n}" for n, (e, _) in sorted(insts.items()) if e == "IFCALIGNMENTSEGMENT"]
+        f"#{n}" for n, (e, a) in sorted(insts.items()) if e == "IFCALIGNMENTSEGMENT"
+        and insts[_ref(a[7])][0] == "IFCALIGNMENTHORIZONTALSEGMENT"]
 
     (referent,) = _of(insts, "IFCREFERENT")
     assert referent[1][2] == "'PK0'" and referent[1][7] == ".STATION."
@@ -246,3 +260,141 @@ def test_config_defaults_and_write_matches_bytes(design, tmp_path):
     assert to_ifc_bytes(design) == data  # deterministic, GlobalIds included
     path = write_ifc(design, tmp_path / "x.ifc")
     assert path.read_bytes() == data
+
+
+# ── ligne rouge (§ 22.2) ───────────────────────────────────────────────────
+
+def _cuts(va):
+    """PKs where a curve starts inside an earlier one: get_z gives the earlier there."""
+    return [cut for cut, _ in _cut_curves(va)]
+
+
+def _cut_curves(va):
+    """``(cut PK, index of the curve starting inside an earlier one)`` pairs."""
+    cuts, reach = [], float("-inf")
+    for j, c in enumerate(va.curves):
+        if c["start"] < reach:
+            cuts.append((min(reach, c["end"], va.pvi[-1, 0]), j))
+        reach = max(reach, c["end"])
+    return cuts
+
+
+def _vertical_rows(insts):
+    """[(segment params args, IfcCurveSegment args)] of the vertical layout, in order."""
+    (vertical,) = _of(insts, "IFCALIGNMENTVERTICAL")
+    (nest,) = [a for _, a in _of(insts, "IFCRELNESTS") if _ref(a[4]) == vertical[0]]
+    params = [insts[_ref(insts[_ref(r)][1][7])] for r in _tuple(nest[5])]
+    assert {e for e, _ in params} == {"IFCALIGNMENTVERTICALSEGMENT"}
+    (gradient,) = _of(insts, "IFCGRADIENTCURVE")
+    curves = [insts[_ref(r)] for r in _tuple(gradient[1][0])]
+    assert len(curves) == len(params)
+    return [(p, c) for (_, p), (_, c) in zip(params, curves)]
+
+
+def test_vertical_segments_follow_get_z(built):
+    d, _, insts = built
+    va, pk0 = d.v_align, d.pk0
+    cuts = _cuts(va)
+    rows = _vertical_rows(insts)
+    along = [_num(p[2]) for p, _ in rows]
+    lengths = [_num(p[3]) for p, _ in rows]
+    assert along[0] == 0.0 and lengths[-1] == 0.0
+    assert along == pytest.approx([0.0] + list(np.cumsum(lengths[:-1])), abs=1e-6)
+    assert along[-1] == pytest.approx(va.pvi[-1, 0] - pk0, abs=1e-6)
+    radii = {round(c["L"] / (va.grades[c["pvi_idx"]] - c["g1"]), 6) for c in va.curves}
+    for p, _ in rows:
+        s, length, h0, g0, g1 = (_num(v) for v in p[2:7])
+        pk = pk0 + s
+        if not any(abs(pk - c) < 1e-6 for c in cuts):
+            assert h0 == pytest.approx(va.get_z(pk), abs=1e-3)
+        if p[8] == ".CONSTANTGRADIENT.":
+            assert p[7] == "$" and g0 == g1
+        else:
+            assert p[8] == ".PARABOLICARC."
+            radius = _num(p[7])
+            assert round(radius, 6) in radii
+            assert (g1 - g0) * radius == pytest.approx(length)
+        if length > 0:
+            t = length / 2
+            z_mid = h0 + g0 * t + (g1 - g0) / (2 * length) * t * t
+            assert z_mid == pytest.approx(va.get_z(pk + t), abs=1e-3)
+
+
+def test_axis_is_a_gradient_curve_on_the_footprint(built):
+    d, _, insts = built
+    va, pk0 = d.v_align, d.pk0
+    (composite,) = _of(insts, "IFCCOMPOSITECURVE")
+    (gradient,) = _of(insts, "IFCGRADIENTCURVE")
+    assert _ref(gradient[1][2]) == composite[0]
+    (axis,) = [(n, a) for n, a in _of(insts, "IFCSHAPEREPRESENTATION")
+               if a[1] == "'Axis'"]
+    assert axis[1][2] == "'Curve3D'" and _tuple(axis[1][3]) == [f"#{gradient[0]}"]
+    (shape,) = _of(insts, "IFCPRODUCTDEFINITIONSHAPE")
+    assert f"#{axis[0]}" in _tuple(shape[1][2])
+    rows = _vertical_rows(insts)
+    for p, c in rows:
+        s, length, h0, g0 = (_num(v) for v in p[2:6])
+        place = insts[_ref(c[1])][1]
+        loc = [float(v) for v in _tuple(insts[_ref(place[0])][1][0])]
+        assert loc == pytest.approx([s, h0])
+        dx, dy = (float(v) for v in _tuple(insts[_ref(place[1])][1][0]))
+        assert dy / dx == pytest.approx(g0, abs=1e-12)
+        assert _num(c[2]) == 0.0 and _num(c[3]) == pytest.approx(length)
+        entity, parent = insts[_ref(c[4])]
+        t = length / 2
+        if p[8] == ".CONSTANTGRADIENT.":
+            assert entity == "IFCLINE"
+            z_mid = h0 + dy / dx * t
+        else:
+            assert entity == "IFCPOLYNOMIALCURVE"
+            assert [float(v) for v in _tuple(parent[1])] == [0.0, 1.0]
+            c0, c1, c2 = (float(v) for v in _tuple(parent[2]))
+            assert c0 == 0.0 and c1 == pytest.approx(g0)
+            z_mid = h0 + c1 * t + c2 * t * t
+        if length > 0:
+            assert z_mid == pytest.approx(va.get_z(pk0 + s + t), abs=1e-3)
+    assert rows[-1][1][0] == ".DISCONTINUOUS."
+
+
+def test_overlapping_curves_are_cut_and_warned(overlap):
+    va = overlap.v_align
+    cuts = _cuts(va)
+    assert cuts, "the fixture's REFT floor must make two curves overlap"
+    warned = [w for w in overlap.tangent_warnings
+              if w.startswith("Ligne rouge IFC : raccordements chevauchants, PK ")]
+    assert warned == [
+        f"Ligne rouge IFC : raccordements chevauchants, PK {format_pk(c)}" for c in cuts]
+    _, insts = _read(to_ifc_bytes(overlap))
+    rows = [p for p, _ in _vertical_rows(insts)]
+    started = 0
+    for cut, j in _cut_curves(va):
+        after = cut + 1e-6
+        k = next((k for k, c in enumerate(va.curves)
+                  if c["start"] <= after <= c["end"]), None)
+        if k is None or k < j or cut >= va.pvi[-1, 0]:
+            continue  # hidden inside an earlier curve, or cut at the last PVI
+        lc = va.curves[k]
+        (p,) = [p for p in rows if abs(_num(p[2]) + overlap.pk0 - cut) < 1e-6]
+        started += 1
+        x = cut - lc["start"]
+        g2 = va.grades[lc["pvi_idx"]]
+        y_pvc = va.pvi[lc["pvi_idx"], 1] - lc["g1"] * lc["L"] / 2
+        assert _num(p[4]) == pytest.approx(
+            y_pvc + lc["g1"] * x + (g2 - lc["g1"]) / (2 * lc["L"]) * x * x)
+        assert _num(p[5]) == pytest.approx(lc["g1"] + (g2 - lc["g1"]) * x / lc["L"])
+    assert started, "at least one later curve must start at its cut"
+
+
+def test_no_overlap_no_warning(design):
+    assert not _cuts(design.v_align)
+    assert not [w for w in design.tangent_warnings if w.startswith("Ligne rouge IFC")]
+
+
+def test_overlap_warning_on_a_hand_built_ligne_rouge():
+    # Δg = ∓4 %: R_max = 0.95·100/0.04 = 2375 m is floored to 3000 m, L = 120 m.
+    va = VerticalAlignment([(0, 100), (100, 102), (200, 100), (300, 102)],
+                           min_summit=3000, min_sag=3000)
+    spans = [x for c in va.curves for x in (c["start"], c["end"])]
+    assert spans == pytest.approx([40, 160, 140, 260])
+    assert ifc_vertical_warnings(va) == [
+        "Ligne rouge IFC : raccordements chevauchants, PK 0+160"]
