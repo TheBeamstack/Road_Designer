@@ -45,6 +45,7 @@ FastAPI service on Hugging Face Spaces (`backend/`), and the local CLI (`python 
 20. [V 1.2.0 (part 1) — ICTAAL and ARP presets](#20-v-120-part-1--ictaal-and-arp-presets)
 21. [V 1.2.0 (part 2) — dimensionnement de chaussée](#21-v-120-part-2--dimensionnement-de-chaussée)
 22. [V 1.2.0 (part 3) — export IFC 4.3](#22-v-120-part-3--export-ifc-43)
+23. [V 1.3.0 (part 1) — ouvrages hydrauliques (buses, dalots)](#23-v-130-part-1--ouvrages-hydrauliques-buses-dalots)
 
 ---
 
@@ -345,7 +346,7 @@ The orchestrator. `RoadDesign(terrain_csv, axe_txt, cfg)`:
 - Builds the design.
 - Computes cross-sections with `all_sections(design)` (Step 7), once: `write_dxf` and the PT PDF reuse `design.sections`.
 - Computes cubatures with `compute_cubatures(design)` — automatically uses the polygon-true areas (Step 7b) because `design.section_areas` is now populated.
-- Writes DXF, XLSX, plan PDF, PT PDF.
+- Writes DXF, XLSX, IFC, plan PDF, PT PDF.
 - Returns `{dxf, xlsx, pdf_plan, pdf_pt, ifc, warnings}`.
 
 ### `road_designer/cubature.py` (≈ 190 lines)
@@ -458,6 +459,14 @@ class CartoucheInfo:
     echelle_v:       str = "1/100"
 
 @dataclass
+class OuvrageIn:                     # a given culvert, § 23.2
+    pk:              float
+    bassin_km2:      float
+    talweg_m:        float
+    pente_talweg:    float
+    c:               Optional[float] = None   # None → HYDRO_TABLE c_ruissellement
+
+@dataclass
 class DesignConfig:
     # REFT category & speed
     design_speed:           float = 90.0
@@ -542,6 +551,13 @@ class DesignConfig:
     ifc_filename:           str = "road_design.ifc"
     ifc_origin_round:       float = 1000.0   # local origin = PK0 rounded down, m
     ifc_crs:                Optional[str] = None  # IfcProjectedCRS name
+
+    # Ouvrages hydrauliques (§ 23)
+    ouvrages_mode:          str   = "auto"   # "auto" | "list" | "off", § 23.2
+    ouvrages:               List[OuvrageIn] = field(default_factory=list)  # given culverts, § 23.2
+    periode_retour:         int   = 10       # years, a MONTANA_TABLE key, § 23.3 (TO-CONFIRM)
+    ouvrage_fenetre:        float = 50.0     # low-point window, m, § 23.2 (TO-CONFIRM)
+    ouvrage_creux_min:      float = 0.5      # low-point depth, m, § 23.2 (TO-CONFIRM)
 ```
 
 **Rule for future edits:** any new design constant goes here. **Never** introduce module-level constants in business modules; accept a `DesignConfig` instance instead. Subdictionaries that need different defaults per REFT category go in the category-specific preset.
@@ -1364,3 +1380,81 @@ free viewer opens. Labels stay French (§ 11); settings go in `config.py` (§ 6)
   midpoint, on a fixture whose REFT floor makes two curves overlap.
 - Which free viewers draw an `IfcAlignment` is the owner's check (`docs/MILESTONES.toml`): the chaussée's face set
   shows in any viewer that reads IFC 4.3.
+
+---
+
+## 23. V 1.3.0 (part 1) — ouvrages hydrauliques (buses, dalots)
+
+Scope: M-roaddesigner-10. Culverts are placed on the profil en long, at the TN low points and at PKs the user gives,
+and each is sized by the cited method. Labels stay French (§ 11); figures go in `config.py` (§ 6), and a placeholder
+is `TO-CONFIRM` and ships marked (owner, P-20261202-03).
+
+### 23.1 The cited method
+
+- `config.py` gains `OUVRAGES_EDITION` (the road-drainage guide the method is cited from), `HYDRO_TABLE`,
+  `MONTANA_TABLE` and `OUVRAGES_CATALOGUE`, each entry a value and a `source`, the shape of `REFT_TABLE` (§ 17.1).
+- The edition, every source and every value are `TO-CONFIRM` placeholders recalled from the rational method, the
+  Montana law, Kirpich's formula and Manning–Strickler, not checked citations; outputs print
+  `Méthode ouvrages — édition non confirmée`, never the marker.
+- `HYDRO_TABLE`: `c_ruissellement` `0.5`, `kirpich_k` `0.0195`, `kirpich_a` `0.77`, `kirpich_b` `0.385`, `tc_min`
+  `5` min, `strickler` `70` (béton), `remplissage` `0.8`, `pente_min` `0.01`, `couverture_min` `0.5` m.
+- `MONTANA_TABLE[T]` gives `(a, b)` for the return periods `10`, `25`, `50` and `100` years: `a` `360`, `420`, `470`,
+  `520` and `b` `0.55` for each (`i` in mm/h, `t` in min).
+- `OUVRAGES_CATALOGUE` lists the sections, each a type (`buse` of diameter `Ø`, `dalot` of opening `B × H`) and a
+  number of cells: buses Ø `0.8`, `1.0`, `1.2`, `1.5` m; dalots `1×1`, `1.5×1.5`, `2×1.5`, `2×2`, `3×2`, `3×3` m;
+  then `2` and `3` dalots `3×3`. Labels read `Buse Ø1000`, `Dalot 2×1,5`, `2 Dalots 3×3`.
+
+### 23.2 Where culverts go
+
+- `DesignConfig.ouvrages_mode` is `"auto"` (default: TN low points plus the given culverts), `"list"` (the given
+  ones only) or `"off"` (none: no output changes).
+- `DesignConfig.ouvrages` is a list of `OuvrageIn` (`config.py`): `pk`, `bassin_km2` (catchment, km²), `talweg_m`
+  (length of the longest flow path, m), `pente_talweg` (its mean slope, fraction) and an optional `c` overriding
+  `c_ruissellement`.
+- A TN low point is a dense PK (§ 4) whose TN is the lowest within `± ouvrage_fenetre` m, the window inside the
+  alignment, and at least `ouvrage_creux_min` m below the highest TN on each side of it within that window; one
+  within `ouvrage_fenetre` of a given culvert is dropped for it. `ouvrage_fenetre` (`50.0` m) and
+  `ouvrage_creux_min` (`0.5` m) are `TO-CONFIRM` placeholders.
+- An unknown `ouvrages_mode`, a `periode_retour` not in `MONTANA_TABLE`, a given `pk` outside the alignment, or a
+  `bassin_km2`, `talweg_m`, `pente_talweg` or `c` ≤ 0 is a `ValueError` from `build_design` naming the field and
+  its accepted values, a 422 from the backend.
+
+### 23.3 Sizing
+
+- `t_c = max(tc_min, kirpich_k · talweg_m^kirpich_a · pente_talweg^(−kirpich_b))` min;
+  `i = a · t_c^(−b)` mm/h, `(a, b)` from `MONTANA_TABLE[periode_retour]`; `Q = c · i · bassin_km2 / 3.6` m³/s.
+  `DesignConfig.periode_retour` is `10` (`TO-CONFIRM`).
+- A section's capacity is its Manning–Strickler normal flow, times its cells, at depth `remplissage × H` (`H = Ø` for
+  a buse), with `strickler` and slope `I = max(pente_min, pente_talweg)`; the culvert is the catalogue section of
+  least capacity ≥ `Q`. A `Q` above the largest keeps the largest and adds a warning, e.g.
+  `Débit hors catalogue : PK 0+420, Q=230,0 m³/s > 202,7 m³/s (3 Dalots 3×3) — ouvrage d'art à étudier`.
+- A low point with no given culvert has no catchment: it gets the catalogue's first section and slope `pente_min`,
+  and a warning, e.g. `Ouvrage au point bas sans bassin versant : PK 0+420, Buse Ø800 (section minimale)`.
+- The culvert crosses the road square to the axis: its invert `z_fe` is the TN at its PK, its length the span of
+  `section_at_pk` between its two talus ends (§ 7.4), and its cover `z_projet − (z_fe + H)`; a cover below
+  `couverture_min` adds a warning, e.g. `Couverture insuffisante : PK 0+420, Buse Ø1000, 0,30 m < 0,50 m`.
+- Only the barrel's normal flow is checked: inlet control, headwater and the outlet need entrance and downstream data
+  neither input carries.
+- `design_ouvrages(design)` (`road_designer/ouvrages.py`) returns the list of `OuvrageResult` in PK order: `pk`,
+  `origine` (`donné` or `point bas`), `bassin_km2`, `t_c`, `i`, `Q`, `section` (its label), `capacite`, `pente`,
+  `longueur`, `z_fe` and `couverture`; `build_design` sets it as `design.ouvrages` after the profils en travers, with
+  no new progress stage.
+
+### 23.4 Where they show
+
+- Profil en long (plan PDF and DXF modelspace): each culvert is drawn at its PK at the profile's scales (a buse an
+  ellipse, a dalot a rectangle per cell), its invert at `z_fe`, labelled `OH n — <section> — PK 0+420`; plan (PDF and
+  DXF): a line across the emprise at its PK, labelled `OH n`. The DXF draws both on a new `OUVRAGES` layer
+  (colour 140, § 8).
+- The XLSX gains a sheet `Ouvrages hydrauliques`: one row per culvert with every `OuvrageResult` field, then
+  `periode_retour` and the edition (§ 23.1).
+- Both PDF covers' INFORMATIONS PROJET box gains an `Ouvrages hydrauliques` row: the count and `T = 10 ans`.
+- § 23.2 and § 23.3 warnings join `design.tangent_warnings` (§ 17.4). The profils en travers and the IFC file are
+  unchanged.
+- The CLI gains `--ouvrages-mode`, `--periode-retour` and a repeatable `--ouvrage PK,A,L,I[,C]`; the backend's
+  `DesignConfigIn` and the SPA's form expose the mode, the return period (a select) and the culvert list (an
+  editable table); the frozen Streamlit app takes the defaults (§ 15).
+- Tests pin: `A = 0.5` km², `L = 1200` m, `I = 0.02`, `T = 10` with the defaults to `t_c` 20.66 min, `i` 68.08 mm/h,
+  `Q` 4.73 m³/s and `Buse Ø1200` within 0.5 %; a synthetic TN with one V gives one low point at its PK within one
+  `profile_sampling` step, and a given culvert inside the window replaces it; one fixture each for the three
+  warnings; the sheet's rows and the DXF `OUVRAGES` entities on `samples/`.
