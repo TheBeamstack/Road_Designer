@@ -1,0 +1,298 @@
+# SPDX-License-Identifier: LicenseRef-BCL-1.1
+# SPDX-FileCopyrightText: 2026 Beamstack <https://beam-stack.com>
+"""IFC 4.3 export of the tracé (INVARIANTS § 22.1, § 22.2).
+
+Plain ISO 10303-21 text written from Python: no IFC library is a dependency
+(§ 22.1). Coordinates are relative to ``(E0, N0)``, the PK0 station rounded
+down to ``cfg.ifc_origin_round``; the ``IfcMapConversion`` carries them back.
+"""
+from __future__ import annotations
+
+import uuid
+from math import atan2, floor, isfinite, sqrt
+from pathlib import Path
+from typing import List, Tuple, Union
+
+import numpy as np
+
+from .axe_parser import ArcSegment, ClothoidSegment
+
+_GUID_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
+_CRS_DEFAULT = "Système de coordonnées du projet"
+
+
+# ── STEP value encoding ────────────────────────────────────────────────────
+
+def _str(text: str) -> str:
+    """STEP string literal; non-ASCII as ``\\X2\\…\\X0\\`` UTF-16 code units."""
+    out, run = [], []
+
+    def flush():
+        if run:
+            hexa = "".join(f"{u:04X}" for ch in run
+                           for u in _utf16_units(ch))
+            out.append(f"\\X2\\{hexa}\\X0\\")
+            run.clear()
+
+    for ch in str(text):
+        if 32 <= ord(ch) < 127:
+            flush()
+            out.append({"'": "''", "\\": "\\\\"}.get(ch, ch))
+        else:
+            run.append(ch)
+    flush()
+    return "'" + "".join(out) + "'"
+
+
+def _utf16_units(ch: str) -> List[int]:
+    data = ch.encode("utf-16-be")
+    return [int.from_bytes(data[i:i + 2], "big") for i in range(0, len(data), 2)]
+
+
+def _real(x: float) -> str:
+    x = float(x)
+    if not isfinite(x):
+        raise ValueError(f"IFC: non-finite real {x}")
+    if x == 0.0:
+        return "0."
+    s = repr(x)
+    if "e" in s:
+        mant, exp = s.split("e")
+        if "." not in mant:
+            mant += "."
+        return f"{mant}E{exp}"
+    return s if "." in s else s + "."
+
+
+def _ref(n: int) -> str:
+    return f"#{n}"
+
+
+def _refs(ns) -> str:
+    return "(" + ",".join(_ref(n) for n in ns) + ")"
+
+
+def _reals(xs) -> str:
+    return "(" + ",".join(_real(x) for x in xs) + ")"
+
+
+def _guid(seed: str) -> str:
+    """Deterministic 22-character IFC GlobalId from ``seed``."""
+    n = uuid.uuid5(uuid.NAMESPACE_URL, "road-designer-ifc:" + seed).int
+    chars = []
+    for _ in range(22):
+        chars.append(_GUID_CHARS[n % 64])
+        n //= 64
+    return "'" + "".join(reversed(chars)) + "'"
+
+
+class _Step:
+    """Numbered STEP instances, written in creation order."""
+
+    def __init__(self, seed: str):
+        self.lines: List[str] = []
+        self.seed = seed
+
+    def add(self, entity: str, *args: str) -> int:
+        self.lines.append(f"{entity}({','.join(args)});")
+        return len(self.lines)
+
+    def guid(self, role: str) -> str:
+        return _guid(f"{self.seed}|{role}")
+
+    def text(self, file_name: str) -> str:
+        head = [
+            "ISO-10303-21;",
+            "HEADER;",
+            "FILE_DESCRIPTION(('ViewDefinition [Alignment-basedView]'),'2;1');",
+            f"FILE_NAME({_str(file_name)},'',(''),(''),'Road Designer','Road Designer','');",
+            "FILE_SCHEMA(('IFC4X3_ADD2'));",
+            "ENDSEC;",
+            "DATA;",
+        ]
+        body = [f"#{i}={line}" for i, line in enumerate(self.lines, start=1)]
+        return "\n".join(head + body + ["ENDSEC;", "END-ISO-10303-21;", ""])
+
+
+# ── geometry helpers ───────────────────────────────────────────────────────
+
+def ifc_origin(design) -> Tuple[float, float]:
+    """``(E0, N0)``: the PK0 station rounded down to ``ifc_origin_round`` m."""
+    step = float(design.cfg.ifc_origin_round)
+    _, x0, y0 = design.station_vertices[0]
+    if step <= 0:
+        return 0.0, 0.0
+    return floor(x0 / step) * step, floor(y0 / step) * step
+
+
+def _heading(seg, d: float) -> float:
+    v = seg.direction_at_distance(d)
+    return atan2(float(v[1]), float(v[0]))
+
+
+def _radius(curvature: float) -> float:
+    """IFC radius of a signed curvature: left positive, 0 for a straight."""
+    return 0.0 if abs(curvature) < 1e-15 else 1.0 / curvature
+
+
+def _curvatures(seg) -> Tuple[float, float]:
+    """Signed curvature (left positive) at the start and end of ``seg``."""
+    if isinstance(seg, ClothoidSegment):
+        return seg.k_start, seg.k_end
+    if isinstance(seg, ArcSegment):
+        k = (1.0 if seg.sweep > 0 else -1.0) / abs(seg.radius)
+        return k, k
+    return 0.0, 0.0
+
+
+def _kind(seg) -> str:
+    if isinstance(seg, ClothoidSegment):
+        return "CLOTHOID"
+    if isinstance(seg, ArcSegment):
+        return "CIRCULARARC"
+    return "LINE"
+
+
+# ── the file ───────────────────────────────────────────────────────────────
+
+def _horizontal(st: _Step, design, origin, axis2d) -> Tuple[int, int]:
+    """IfcAlignmentHorizontal and the FootPrint IfcCompositeCurve (§ 22.2)."""
+    e0, n0 = origin
+    segs = design.segments
+    business, geometric = [], []
+    pt0 = st.add("IFCCARTESIANPOINT", _reals((0.0, 0.0)))
+    dir_x = st.add("IFCDIRECTION", _reals((1.0, 0.0)))
+    unit_vec = st.add("IFCVECTOR", _ref(dir_x), _real(1.0))
+
+    rows = []
+    for seg in segs:
+        k0, k1 = _curvatures(seg)
+        rows.append((seg.start, _heading(seg, 0.0), k0, k1,
+                     float(seg.end_pk - seg.start_pk), _kind(seg), seg))
+    last = segs[-1]
+    end = last.point_at_distance(last.length)
+    rows.append((end, _heading(last, last.length), 0.0, 0.0, 0.0, "LINE", None))
+
+    for i, (start, theta, k0, k1, length, kind, seg) in enumerate(rows):
+        p = st.add("IFCCARTESIANPOINT",
+                   _reals((float(start[0]) - e0, float(start[1]) - n0)))
+        params = st.add(
+            "IFCALIGNMENTHORIZONTALSEGMENT", "$", "$", _ref(p), _real(theta),
+            _real(_radius(k0)), _real(_radius(k1)), _real(length), "$", f".{kind}.")
+        business.append(st.add(
+            "IFCALIGNMENTSEGMENT", st.guid(f"hseg{i}"), "$", "$", "$", "$", "$", "$",
+            _ref(params)))
+
+        d = st.add("IFCDIRECTION", _reals((np.cos(theta), np.sin(theta))))
+        place = st.add("IFCAXIS2PLACEMENT2D", _ref(p), _ref(d))
+        start_at, seg_len = 0.0, length
+        if kind == "CIRCULARARC":
+            parent = st.add("IFCCIRCLE", _ref(axis2d), _real(1.0 / abs(k0)))
+            if k0 < 0:  # clockwise: the circle is run backwards
+                seg_len = -length
+        elif kind == "CLOTHOID" and k1 != k0:
+            # κ(s) = s / (A·|A|) on IfcClothoid; ours is κ0 + (κ1 − κ0)·t / L.
+            slope = (k1 - k0) / length
+            a_const = (1.0 if slope > 0 else -1.0) / sqrt(abs(slope))
+            start_at = k0 / slope
+            parent = st.add("IFCCLOTHOID", _ref(axis2d), _real(a_const))
+        else:
+            parent = st.add("IFCLINE", _ref(pt0), _ref(unit_vec))
+        if i == len(rows) - 1:
+            transition = "DISCONTINUOUS"
+        elif abs(k1 - rows[i + 1][2]) < 1e-9:
+            transition = "CONTSAMEGRADIENTSAMECURVATURE"
+        else:
+            transition = "CONTSAMEGRADIENT"
+        geometric.append(st.add(
+            "IFCCURVESEGMENT", f".{transition}.", _ref(place),
+            f"IFCLENGTHMEASURE({_real(start_at)})",
+            f"IFCLENGTHMEASURE({_real(seg_len)})", _ref(parent)))
+
+    horizontal = st.add("IFCALIGNMENTHORIZONTAL", st.guid("horizontal"), "$",
+                        "$", "$", "$", "$", "$")
+    st.add("IFCRELNESTS", st.guid("nests-horizontal-segments"), "$", "$", "$",
+           _ref(horizontal), _refs(business))
+    composite = st.add("IFCCOMPOSITECURVE", _refs(geometric), ".F.")
+    return horizontal, composite
+
+
+def _build(design) -> _Step:
+    cfg = design.cfg
+    projet = cfg.cartouche.projet
+    st = _Step(seed=f"{projet}|{design.pk0!r}")
+    origin = ifc_origin(design)
+
+    origin3d = st.add("IFCCARTESIANPOINT", _reals((0.0, 0.0, 0.0)))
+    wcs = st.add("IFCAXIS2PLACEMENT3D", _ref(origin3d), "$", "$")
+    axis2d = st.add("IFCAXIS2PLACEMENT2D",
+                    _ref(st.add("IFCCARTESIANPOINT", _reals((0.0, 0.0)))), "$")
+    context = st.add("IFCGEOMETRICREPRESENTATIONCONTEXT", "$", "'Model'", "3",
+                     _real(1e-5), _ref(wcs), "$")
+    footprint_ctx = st.add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", "'FootPrint'",
+                           "'Model'", "*", "*", "*", "*", _ref(context), "$",
+                           ".MODEL_VIEW.", "$")
+    metre = st.add("IFCSIUNIT", "*", ".LENGTHUNIT.", "$", ".METRE.")
+    radian = st.add("IFCSIUNIT", "*", ".PLANEANGLEUNIT.", "$", ".RADIAN.")
+    units = st.add("IFCUNITASSIGNMENT", _refs((metre, radian)))
+    project = st.add("IFCPROJECT", st.guid("project"), "$", _str(projet), "$", "$",
+                     "$", "$", _refs((context,)), _ref(units))
+
+    crs = st.add("IFCPROJECTEDCRS", _str(cfg.ifc_crs or _CRS_DEFAULT), "$", "$",
+                 "$", "$", "$", _ref(metre))
+    st.add("IFCMAPCONVERSION", _ref(context), _ref(crs), _real(origin[0]),
+           _real(origin[1]), _real(0.0), _real(1.0), _real(0.0), _real(1.0),
+           "$", "$")
+
+    site_place = st.add("IFCLOCALPLACEMENT", "$", _ref(wcs))
+    site = st.add("IFCSITE", st.guid("site"), "$", "'Site'", "$", "$",
+                  _ref(site_place), "$", "$", ".ELEMENT.", "$", "$", "$", "$", "$")
+    road_place = st.add("IFCLOCALPLACEMENT", _ref(site_place), _ref(wcs))
+    road = st.add("IFCROAD", st.guid("road"), "$", "'Route'", "$", "$",
+                  _ref(road_place), "$", "$", ".ELEMENT.", "$")
+
+    horizontal, composite = _horizontal(st, design, origin, axis2d)
+    footprint = st.add("IFCSHAPEREPRESENTATION", _ref(footprint_ctx),
+                       "'FootPrint'", "'Curve2D'", _refs((composite,)))
+    shape = st.add("IFCPRODUCTDEFINITIONSHAPE", "$", "$", _refs((footprint,)))
+    align_place = st.add("IFCLOCALPLACEMENT", "$", _ref(wcs))
+    alignment = st.add("IFCALIGNMENT", st.guid("alignment"), "$", "'Axe'", "$", "$",
+                       _ref(align_place), _ref(shape), "$")
+    st.add("IFCRELNESTS", st.guid("nests-layouts"), "$", "$", "$", _ref(alignment),
+           _refs((horizontal,)))
+
+    # PK0 referent: its station in Pset_Stationing (§ 22.2).
+    _, x0, y0 = design.station_vertices[0]
+    ref_pt = st.add("IFCCARTESIANPOINT",
+                    _reals((x0 - origin[0], y0 - origin[1], 0.0)))
+    ref_place = st.add("IFCLOCALPLACEMENT", _ref(align_place),
+                       _ref(st.add("IFCAXIS2PLACEMENT3D", _ref(ref_pt), "$", "$")))
+    referent = st.add("IFCREFERENT", st.guid("referent-pk0"), "$", "'PK0'", "$",
+                      "$", _ref(ref_place), "$", ".STATION.")
+    station = st.add("IFCPROPERTYSINGLEVALUE", "'Station'", "$",
+                     f"IFCLENGTHMEASURE({_real(design.pk0)})", "$")
+    pset = st.add("IFCPROPERTYSET", st.guid("pset-stationing"), "$",
+                  "'Pset_Stationing'", "$", _refs((station,)))
+    st.add("IFCRELDEFINESBYPROPERTIES", st.guid("defines-stationing"), "$", "$",
+           "$", _refs((referent,)), _ref(pset))
+    st.add("IFCRELNESTS", st.guid("nests-referents"), "$", "$", "$",
+           _ref(alignment), _refs((referent,)))
+
+    st.add("IFCRELAGGREGATES", st.guid("aggregates-project"), "$", "$", "$",
+           _ref(project), _refs((site, alignment)))
+    st.add("IFCRELAGGREGATES", st.guid("aggregates-site"), "$", "$", "$",
+           _ref(site), _refs((road,)))
+    st.add("IFCRELREFERENCEDINSPATIALSTRUCTURE", st.guid("references-road"), "$",
+           "$", "$", _refs((alignment,)), _ref(road))
+    return st
+
+
+def to_ifc_bytes(design) -> bytes:
+    """The IFC file as bytes (ASCII: non-ASCII text is ``\\X2\\``-encoded)."""
+    return _build(design).text(design.cfg.ifc_filename).encode("ascii")
+
+
+def write_ifc(design, path: Union[str, Path]) -> Path:
+    path = Path(path)
+    path.write_bytes(to_ifc_bytes(design))
+    return path
