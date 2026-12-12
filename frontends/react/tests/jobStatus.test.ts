@@ -15,6 +15,7 @@ const STAGES = [
   "cubatures",
   "DXF",
   "XLSX",
+  "IFC",
   "PDF plan",
   "PDF profils en travers",
 ];
@@ -27,7 +28,7 @@ function running(stage: string, page: number | null = null, pages: number | null
 }
 
 describe("§15/§16.1 backend stage names", () => {
-  it("keys the table by the seven stages build_design reports", () => {
+  it("keys the table by the eight stages build_design reports", () => {
     expect(Object.keys(STAGES_EN).sort()).toEqual([...STAGES].sort());
     const reported = new Set(
       [...read("road_designer/road_design.py").matchAll(/report\("([^"]+)"/g)].map((m) => m[1]),

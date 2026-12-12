@@ -70,6 +70,7 @@ def _run_build(job: Job) -> None:
             "xlsx": result["xlsx"],
             "pdf_plan": result["pdf_plan"],
             "pdf_pt": result["pdf_pt"],
+            "ifc": result["ifc"],
         }
         job.warnings = list(result["warnings"])
         job.design = result["design"]

@@ -213,6 +213,7 @@ class JobFiles(BaseModel):
     xlsx: str
     pdf_plan: str
     pdf_pt: str
+    ifc: str
 
 
 class JobStatus(BaseModel):

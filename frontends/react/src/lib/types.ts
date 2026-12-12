@@ -111,6 +111,7 @@ export interface JobFiles {
   xlsx: string;
   pdf_plan: string;
   pdf_pt: string;
+  ifc: string;
 }
 
 export interface JobStatus {

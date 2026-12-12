@@ -21,6 +21,7 @@ _FILE_KIND_META = {
     "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "pdf_plan": "application/pdf",
     "pdf_pt": "application/pdf",
+    "ifc": "application/x-step",
 }
 
 
