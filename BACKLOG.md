@@ -52,7 +52,7 @@
 | T-046 | done | ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment | backend | box | normal | — |
 | T-047 | done | The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve | backend | box | normal | T-046 |
 | T-048 | done | The IFC file carries the chaussée as an IfcCourse with a triangulated face set | backend | box | normal | T-046 |
-| T-049 | review | build_design, the CLI, the backend and the SPA deliver the IFC file | frontend | box | normal | T-046 |
+| T-049 | done | build_design, the CLI, the backend and the SPA deliver the IFC file | frontend | box | normal | T-046 |
 
 ### T-001 — The backend answers CORS only for https://rd.beam-stack.com unless ALLOWED_ORIGIN says otherwise
 - outcome: backend/app/main.py defaults ALLOWED_ORIGIN to https://rd.beam-stack.com instead of *, so an unset variable fails closed; local dev sets it explicitly
