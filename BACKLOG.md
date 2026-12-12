@@ -48,7 +48,7 @@
 | T-042 | done | config.py carries the chaussée catalogue and chaussee.py designs the structure from traffic and plateforme | backend | box | normal | — |
 | T-043 | done | The XLSX, both PDF covers and every profil en travers name the chaussée structure | backend | box | normal | T-042 |
 | T-044 | done | The CLI, the backend and the SPA form take the chaussée fields | frontend | box | normal | T-042 |
-| T-045 | claimed | build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset | backend | box | normal | — |
+| T-045 | review | build_design rejects an out-of-range pl_jour, duree_vie or taux_croissance and the SPA sends a cleared number as unset | backend | box | normal | — |
 | T-046 | ready | ifc_export.py writes an IFC 4.3 file with the project structure and the horizontal alignment | backend | box | normal | — |
 | T-047 | blocked | The IFC file carries the ligne rouge as IfcAlignmentVertical and the Axis as an IfcGradientCurve | backend | box | normal | T-046 |
 | T-048 | blocked | The IFC file carries the chaussée as an IfcCourse with a triangulated face set | backend | box | normal | T-046 |

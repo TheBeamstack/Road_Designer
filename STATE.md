@@ -4,11 +4,11 @@ next: builder (box) — T-046
 
 ## Claims
 
-- T-045 zayd on task/T-045-build-design-rejects-an-out-of-range-pl
+none
 
 ## Review
 
-none
+- T-045 PR #70 by zayd — reviewer (box): PR #70
 
 ## Awaiting approval (R93)
 
