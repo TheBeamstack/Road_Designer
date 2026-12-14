@@ -5,7 +5,7 @@ A Vite + React + TypeScript + Tailwind single-page app for Road-Designer V 1.0. 
 different UI, different deployment target. It talks to the FastAPI service in `backend/`
 over HTTP; it has no server-side code of its own.
 
-See the repo root `CLAUDE.md` § 15 ("Deployment architecture — three surfaces") for the full
+See `docs/INVARIANTS.md` § 15 ("Deployment architecture — three surfaces") for the full
 picture of how this fits with the Streamlit app and the FastAPI backend.
 
 ## Local development

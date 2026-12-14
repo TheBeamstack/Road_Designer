@@ -4,10 +4,10 @@ rendering (plan axis+edges, TN/projet profile, Bruckner curve).
 Built entirely from the ``RoadDesign`` instance's existing public API
 (``get_plan_axis``, ``get_plan_edges``, and the ``dense_pks`` /
 ``dense_ground_z`` / ``dense_proj_z`` / ``cubatures`` attributes populated by
-``RoadDesign.__init__`` — see CLAUDE.md § 5 road_design.py). No new engine
+``RoadDesign.__init__`` — see docs/INVARIANTS.md § 5 road_design.py). No new engine
 computation is added; this router only serialises arrays that already exist,
 made available via ``build_design(..., return_design=True)`` (the one
-additive engine hook, CLAUDE.md § "Three-surface architecture").
+additive engine hook, docs/INVARIANTS.md § "Three-surface architecture").
 """
 from __future__ import annotations
 

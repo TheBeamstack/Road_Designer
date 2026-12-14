@@ -2,7 +2,7 @@
 
 Paths are resolved via ``importlib.resources`` so the package works regardless
 of the current working directory — required by Streamlit Cloud (rule 9.2 in
-CLAUDE.md).
+docs/INVARIANTS.md).
 """
 from __future__ import annotations
 

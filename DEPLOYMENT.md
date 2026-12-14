@@ -159,7 +159,7 @@ push over HTTPS you need a token (not your account password):
 
 Hugging Face's Docker SDK requires the `Dockerfile` to sit at the **root** of the Space's own
 git repository, with `road_designer/`, `samples/`, and `backend/` as *siblings* it can `COPY` in
-(see the repo-root `Dockerfile` and `CLAUDE.md` § 15 for the full reasoning). That's already true
+(see the repo-root `Dockerfile` and `docs/INVARIANTS.md` § 15 for the full reasoning). That's already true
 of *this* repo's layout — but the Space is a **separate** git repository from your GitHub repo,
 so you can't just point Hugging Face at GitHub and expect it to pick the right subset of files.
 

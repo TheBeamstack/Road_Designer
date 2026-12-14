@@ -3,7 +3,7 @@
 The turn protocol is org-wide and lives in `$DIWAN/AGENTS.md`. This file is the product reference that
 used to be the root `AGENTS.md`, moved here when the repo adopted that protocol (only its own paths updated; diwan
 `docs/STUB-TEMPLATE.md`, "move it first"): what Road Designer is, the rules its code keeps (§ 4–§ 11),
-and its history. `CLAUDE.md` at the root holds the same text for Claude Code sessions. Paths, the gate
+and its history. `CLAUDE.md` at the root is a stub like `AGENTS.md`. Paths, the gate
 command and the git identity are in `.agent.toml`.
 
 ---
@@ -125,7 +125,7 @@ for how `backend/` and `frontends/` fit into the three-surface deployment story.
 
 ```
 Road_designe/
-├── CLAUDE.md                      ← this reference, for Claude Code sessions (copy: docs/INVARIANTS.md)
+├── CLAUDE.md                      ← stub, same as AGENTS.md (Claude Code loads it; keeps no copy)
 ├── AGENTS.md                      ← stub: the turn protocol is diwan's (`.agent.toml`)
 ├── README.md / README.fr.md       ← user-facing intro (English default + French, language nav at top)
 ├── DEPLOYMENT.md                  ← beginner-oriented step-by-step deploy guide (see § 15)

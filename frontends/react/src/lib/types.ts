@@ -1,5 +1,5 @@
 // Mirrors backend/app/schemas.py — keep in sync by hand (the two frontends
-// and the backend are separate deployables; see CLAUDE.md's three-surface
+// and the backend are separate deployables; see docs/INVARIANTS.md's three-surface
 // architecture section).
 
 import presetTable from "./presets.json";
