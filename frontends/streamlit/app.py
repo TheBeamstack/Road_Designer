@@ -13,7 +13,7 @@ root) or ``streamlit run app.py`` (from this directory).
 
 This file lives under ``frontends/streamlit/`` alongside the React+FastAPI
 frontend under ``frontends/react/`` — both are separate products sharing the
-same ``road_designer`` engine (see CLAUDE.md § "Three-surface architecture").
+same ``road_designer`` engine (see docs/INVARIANTS.md § "Three-surface architecture").
 Nothing below changed when this file moved except the two path fixups
 immediately below (repo-root import path, docs/ lookup).
 """

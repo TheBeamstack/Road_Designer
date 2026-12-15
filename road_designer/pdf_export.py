@@ -12,7 +12,7 @@ layout to a PDF page. A cover page is prepended in front of each PDF so the
 printed deliverable is self-describing.
 
 In-memory variants ``to_plan_pdf_bytes`` and ``to_pt_pdf_bytes`` are required
-by the Streamlit UI (rule 9.1 in CLAUDE.md).
+by the Streamlit UI (rule 9.1 in docs/INVARIANTS.md).
 """
 from __future__ import annotations
 

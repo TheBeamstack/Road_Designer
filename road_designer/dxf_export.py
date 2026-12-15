@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Layer colours — single source of truth, mirrored in CLAUDE.md §6
+# Layer colours — single source of truth, mirrored in docs/INVARIANTS.md §6
 # ─────────────────────────────────────────────────────────────────────────────
 
 LAYERS = {

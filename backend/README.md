@@ -4,7 +4,7 @@ The API layer for the React frontend (`frontends/react/`). Wraps the same
 `road_designer.road_design.build_design()` entry point the CLI and Streamlit app use — no
 engine logic lives here, only request handling, job tracking, and file streaming.
 
-See the repo root `CLAUDE.md` § 15 ("Deployment architecture — three surfaces") for how this
+See `docs/INVARIANTS.md` § 15 ("Deployment architecture — three surfaces") for how this
 fits with the other two surfaces, and § 6 for the `DesignConfig` contract this API mirrors.
 
 ## Local development

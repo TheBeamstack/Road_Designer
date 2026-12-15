@@ -65,7 +65,7 @@ produit séparé du Streamlit ci-dessus, partageant le même moteur `road_design
 `backend/README.md` et `frontends/react/README.md` pour le démarrage local, et
 [`DEPLOYMENT.md`](DEPLOYMENT.md) pour le guide de déploiement pas-à-pas (Hugging Face Spaces +
 Cloudflare Pages + mise à jour Streamlit Cloud ; Google Cloud Run documenté comme évolution
-future du backend), et `CLAUDE.md` § 15 pour l'architecture complète.
+future du backend), et `docs/INVARIANTS.md` § 15 pour l'architecture complète.
 
 ```bash
 # terminal 1 — API
@@ -164,7 +164,7 @@ samples/               ← fichiers d'exemple bundle
 docs/INPUT_FORMAT.md   ← grammaire des entrées
 tests/                 ← suite pytest moteur (41 tests)
 main.py                ← CLI
-CLAUDE.md / AGENTS.md  ← référence pour les sessions de maintenance
+docs/INVARIANTS.md     ← référence pour les sessions de maintenance
 
 backend/                ← API FastAPI (déploie sur Hugging Face Spaces, Docker)
 frontends/
@@ -172,7 +172,7 @@ frontends/
 └── react/               ← SPA Vite/React/TypeScript (déploie sur Cloudflare Pages)
 ```
 
-Voir [`CLAUDE.md`](CLAUDE.md) pour la description détaillée du pipeline, le vocabulaire civil
+Voir [`docs/INVARIANTS.md`](docs/INVARIANTS.md) pour la description détaillée du pipeline, le vocabulaire civil
 engineering, la convention des layers DXF, le contrat PDF, et § 15 pour l'architecture de
 déploiement des trois surfaces. Voir aussi `backend/README.md` et `frontends/react/README.md`
 pour le démarrage local et le déploiement de la paire React + FastAPI.

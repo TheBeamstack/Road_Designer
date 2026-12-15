@@ -59,7 +59,7 @@ Then open `http://localhost:8501`. Load the bundled example or your own files, a
 
 ### 2b. React UI + FastAPI API (alternative)
 
-A second, more "product"-style frontend (full form, interactive SVG previews, async job polling) lives in `frontends/react/` and talks to a FastAPI service in `backend/` — a separate product from the Streamlit app above, sharing the same `road_designer/` engine. See `backend/README.md` and `frontends/react/README.md` for local dev, [`DEPLOYMENT.md`](DEPLOYMENT.md) for the step-by-step deploy guide (Hugging Face Spaces + Cloudflare Pages + Streamlit Cloud update; Google Cloud Run documented as a later-promotion path for the backend), and `CLAUDE.md` § 15 for the full architecture.
+A second, more "product"-style frontend (full form, interactive SVG previews, async job polling) lives in `frontends/react/` and talks to a FastAPI service in `backend/` — a separate product from the Streamlit app above, sharing the same `road_designer/` engine. See `backend/README.md` and `frontends/react/README.md` for local dev, [`DEPLOYMENT.md`](DEPLOYMENT.md) for the step-by-step deploy guide (Hugging Face Spaces + Cloudflare Pages + Streamlit Cloud update; Google Cloud Run documented as a later-promotion path for the backend), and `docs/INVARIANTS.md` § 15 for the full architecture.
 
 ```bash
 # terminal 1 — API
@@ -156,7 +156,7 @@ samples/                 ← bundled example files
 docs/INPUT_FORMAT.md     ← input grammar
 tests/                   ← engine pytest suite (41 tests)
 main.py                  ← CLI
-CLAUDE.md / AGENTS.md    ← reference for maintenance sessions
+docs/INVARIANTS.md       ← reference for maintenance sessions
 
 backend/                 ← FastAPI API (deploys to Hugging Face Spaces, Docker)
 frontends/
@@ -164,7 +164,7 @@ frontends/
 └── react/               ← Vite/React/TypeScript SPA (deploys to Cloudflare Pages)
 ```
 
-See [`CLAUDE.md`](CLAUDE.md) for the detailed pipeline description, the civil-engineering vocabulary, the DXF layer convention, the PDF contract, and § 15 for the three-surface deployment architecture. See also `backend/README.md` and `frontends/react/README.md` for local dev and the React + FastAPI deploy.
+See [`docs/INVARIANTS.md`](docs/INVARIANTS.md) for the detailed pipeline description, the civil-engineering vocabulary, the DXF layer convention, the PDF contract, and § 15 for the three-surface deployment architecture. See also `backend/README.md` and `frontends/react/README.md` for local dev and the React + FastAPI deploy.
 
 ---
 

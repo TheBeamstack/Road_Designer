@@ -13,7 +13,6 @@ docs       = "docs"
 stop       = "docs/.loop-stop"           # .gitignore'd: a local signal reaching main halts every machine
 seats      = "docs/seats/README.md"
 blockers   = "docs/BLOCKERS.md"
-decisions  = "docs/DECISIONS.md"
 milestones = "docs/MILESTONES.toml"
 
 [commands]
